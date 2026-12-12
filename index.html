@@ -1,0 +1,2532 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>BazaarHub Nepal</title>
+  <style>
+    :root {
+      --bg: #f1f5f9;
+      --surface: #ffffff;
+      --ink: #0f172a;
+      --muted: #64748b;
+      --teal: #0f766e;
+      --blue: #1d4ed8;
+      --gold: #facc15;
+      --border: #e2e8f0;
+      --modal-bg: #0b1627;
+      --modal-card: #12233d;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    }
+
+    body {
+      background: var(--bg);
+      color: var(--ink);
+      padding-bottom: 102px;
+    }
+
+    .bh-header {
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      padding: 10px 12px;
+      position: sticky;
+      top: 0;
+      z-index: 40;
+    }
+
+    .bh-top-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      flex-wrap: wrap;
+      margin-bottom: 8px;
+    }
+
+    .bh-logo {
+      font-size: 1.25rem;
+      font-weight: 900;
+      color: var(--teal);
+      cursor: pointer;
+    }
+
+    .bh-controls {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .bh-select, .bh-btn-sell, .bh-btn-promo, .bh-btn-auth {
+      padding: 6px 10px;
+      border-radius: 999px;
+      font-size: 0.76rem;
+      font-weight: 700;
+      cursor: pointer;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--ink);
+    }
+
+    .bh-btn-auth {
+      background: #eff6ff;
+      border-color: #93c5fd;
+      color: #1d4ed8;
+    }
+
+    .bh-btn-promo {
+      background: #ecfeff;
+      border-color: #0ea5a4;
+      color: #0f766e;
+    }
+
+    .bh-btn-sell {
+      background: var(--gold);
+      border-color: var(--gold);
+      color: #0f172a;
+    }
+
+    .bh-search-box {
+      display: flex;
+      align-items: center;
+      border: 1.5px solid #cbd5e1;
+      border-radius: 10px;
+      background: #ffffff;
+      padding: 2px 8px;
+      gap: 4px;
+    }
+
+    .bh-search-input {
+      flex: 1;
+      border: none;
+      outline: none;
+      padding: 7px 4px;
+      font-size: 0.88rem;
+      background: transparent;
+      min-width: 0;
+    }
+
+    .bh-container {
+      max-width: 980px;
+      margin: 10px auto;
+      padding: 0 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .bh-plan-strip {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 8px;
+      background: #ffffff;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 8px 12px;
+      font-size: 0.78rem;
+    }
+
+    .bh-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 12px;
+    }
+
+    .bh-section-title {
+      font-size: 1rem;
+      font-weight: 800;
+      margin-bottom: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .bh-cat-strip {
+      display: flex;
+      gap: 7px;
+      overflow-x: auto;
+      padding-bottom: 4px;
+    }
+
+    .bh-cat-chip {
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 6px 12px;
+      background: #ffffff;
+      font-size: 0.76rem;
+      font-weight: 700;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    .bh-cat-chip.active {
+      background: #eff6ff;
+      border-color: var(--blue);
+      color: var(--blue);
+    }
+
+    .fresh-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+    }
+
+    @media (min-width: 680px) {
+      .fresh-grid {
+        grid-template-columns: repeat(3, 1fr);
+      }
+    }
+
+    .fresh-card {
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      background: #ffffff;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+
+    .fresh-card.boosted-card {
+      border: 2px solid #f59e0b;
+      background: #fffdf5;
+    }
+
+    .fresh-thumb-wrap {
+      position: relative;
+      height: 124px;
+      background: #e2e8f0;
+      cursor: pointer;
+    }
+
+    .fresh-thumb-img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    .featured-tag {
+      display: inline-block;
+      background: var(--gold);
+      color: #0f172a;
+      font-size: 0.64rem;
+      font-weight: 900;
+      padding: 2px 7px;
+      border-radius: 4px;
+      letter-spacing: 0.03em;
+    }
+
+    .fresh-thumb-wrap .featured-tag {
+      position: absolute;
+      top: 8px;
+      left: 8px;
+    }
+
+    .heart-btn {
+      position: absolute;
+      top: 6px;
+      right: 6px;
+      width: 30px;
+      height: 30px;
+      border-radius: 50%;
+      border: none;
+      background: #ffffff;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.18);
+      font-size: 0.95rem;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .fresh-body {
+      padding: 9px;
+      cursor: pointer;
+    }
+
+    .fresh-price {
+      font-size: 0.98rem;
+      font-weight: 900;
+      color: var(--ink);
+    }
+
+    .fresh-title {
+      font-size: 0.8rem;
+      color: #334155;
+      margin-top: 2px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .fresh-loc {
+      font-size: 0.7rem;
+      color: var(--muted);
+      margin-top: 4px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .fresh-card-foot {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      padding: 0 9px 9px;
+      font-size: 0.7rem;
+      color: var(--muted);
+    }
+
+    .mini-boost-btn {
+      border: 1px solid #d97706;
+      background: #fffbeb;
+      color: #92400e;
+      border-radius: 6px;
+      padding: 3px 7px;
+      font-size: 0.7rem;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    .detail-screen {
+      display: none;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      overflow: hidden;
+    }
+
+    .detail-topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 10px 12px;
+      border-bottom: 1px solid var(--border);
+      background: #ffffff;
+    }
+
+    .detail-hero-box {
+      background: #0f172a;
+      height: 220px;
+    }
+
+    .detail-hero-img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+    .views-strip {
+      background: #1e293b;
+      color: #f8fafc;
+      font-size: 0.78rem;
+      font-weight: 600;
+      padding: 8px 12px;
+      text-align: center;
+    }
+
+    .detail-section {
+      padding: 12px;
+      border-bottom: 6px solid #f1f5f9;
+    }
+
+    .verified-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      border: 1px solid #93c5fd;
+      background: #eff6ff;
+      color: var(--blue);
+      font-size: 0.72rem;
+      font-weight: 800;
+      padding: 2px 8px;
+      border-radius: 6px;
+      margin-left: 6px;
+    }
+
+    .map-distance-box {
+      margin-top: 8px;
+      padding: 10px;
+      border-radius: 10px;
+      background: #f0f9ff;
+      border: 1px solid #bae6fd;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .btn-open-map {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 7px 12px;
+      border-radius: 8px;
+      background: #0f766e;
+      color: #ffffff;
+      font-size: 0.78rem;
+      font-weight: 800;
+      text-decoration: none;
+    }
+
+    .info-row {
+      display: flex;
+      justify-content: space-between;
+      padding: 7px 0;
+      border-bottom: 1px solid #f1f5f9;
+      font-size: 0.84rem;
+    }
+
+    .info-row:last-child {
+      border-bottom: none;
+    }
+
+    .detail-sticky-footer {
+      position: fixed;
+      bottom: 54px;
+      left: 0;
+      right: 0;
+      background: #ffffff;
+      border-top: 1px solid var(--border);
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      padding: 8px 12px;
+      z-index: 44;
+    }
+
+    .btn-detail-chat {
+      padding: 10px;
+      border-radius: 8px;
+      border: 1.5px solid var(--blue);
+      background: #ffffff;
+      color: var(--blue);
+      font-weight: 800;
+      font-size: 0.88rem;
+      cursor: pointer;
+    }
+
+    .btn-detail-call {
+      padding: 10px;
+      border-radius: 8px;
+      border: none;
+      background: var(--blue);
+      color: #ffffff;
+      font-weight: 800;
+      font-size: 0.88rem;
+      text-decoration: none;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .olx-subtabs {
+      display: flex;
+      gap: 8px;
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 8px;
+      margin-bottom: 10px;
+      flex-wrap: wrap;
+    }
+
+    .olx-subtab-btn {
+      border: 1px solid var(--border);
+      background: #f8fafc;
+      color: var(--ink);
+      border-radius: 999px;
+      padding: 6px 12px;
+      font-size: 0.76rem;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    .olx-subtab-btn.active {
+      background: #eff6ff;
+      border-color: var(--blue);
+      color: var(--blue);
+    }
+
+    .thread-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+
+    .thread-item {
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 9px 10px;
+      background: #f8fafc;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      cursor: pointer;
+    }
+
+    .thread-item.active {
+      border-color: var(--blue);
+      background: #eff6ff;
+    }
+
+    .account-profile-card {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 12px;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      background: #f8fafc;
+      margin-bottom: 10px;
+      flex-wrap: wrap;
+    }
+
+    .account-menu-list {
+      display: flex;
+      flex-direction: column;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      overflow: hidden;
+    }
+
+    .account-menu-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 11px 12px;
+      background: #ffffff;
+      border-bottom: 1px solid var(--border);
+      font-size: 0.84rem;
+      font-weight: 700;
+      cursor: pointer;
+      text-align: left;
+      border-left: none;
+      border-right: none;
+      border-top: none;
+      width: 100%;
+    }
+
+    .account-menu-row:last-child {
+      border-bottom: none;
+    }
+
+    .log-item {
+      border: 1px solid #fecaca;
+      background: #fef2f2;
+      border-radius: 10px;
+      padding: 9px 10px;
+      margin-bottom: 8px;
+      font-size: 0.78rem;
+      color: #7f1d1d;
+    }
+
+    .support-direct-box {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-top: 8px;
+    }
+
+    .btn-support-call {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+      padding: 9px;
+      border-radius: 9px;
+      background: #16a34a;
+      color: #ffffff;
+      font-size: 0.8rem;
+      font-weight: 800;
+      text-decoration: none;
+    }
+
+    .btn-support-wa {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+      padding: 9px;
+      border-radius: 9px;
+      background: #25d366;
+      color: #052e16;
+      font-size: 0.8rem;
+      font-weight: 800;
+      text-decoration: none;
+    }
+
+    .offer-tab-bar {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      border-bottom: 1px solid var(--border);
+      margin-bottom: 10px;
+    }
+
+    .offer-tab-btn {
+      padding: 9px;
+      border: none;
+      background: none;
+      font-weight: 800;
+      font-size: 0.82rem;
+      color: var(--muted);
+      cursor: pointer;
+      border-bottom: 2.5px solid transparent;
+    }
+
+    .offer-tab-btn.active {
+      color: var(--blue);
+      border-bottom-color: var(--blue);
+    }
+
+    .offer-chips {
+      display: flex;
+      gap: 7px;
+      overflow-x: auto;
+      padding-bottom: 6px;
+      margin-bottom: 8px;
+    }
+
+    .offer-chip {
+      padding: 6px 11px;
+      border-radius: 999px;
+      border: 1px solid #cbd5e1;
+      background: #ffffff;
+      font-size: 0.78rem;
+      font-weight: 700;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    .offer-chip.active {
+      border-color: var(--blue);
+      background: #eff6ff;
+      color: var(--blue);
+    }
+
+    .make-offer-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 8px 10px;
+      margin-bottom: 8px;
+    }
+
+    .btn-make-offer {
+      background: var(--blue);
+      color: #ffffff;
+      border: none;
+      border-radius: 8px;
+      padding: 9px 14px;
+      font-weight: 800;
+      font-size: 0.82rem;
+      cursor: pointer;
+    }
+
+    .quick-help-row {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+      margin-bottom: 8px;
+    }
+
+    .quick-help-btn {
+      border: 1px solid #cbd5e1;
+      background: #f1f5f9;
+      color: #0f172a;
+      border-radius: 999px;
+      padding: 5px 10px;
+      font-size: 0.73rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .land-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 6px;
+      margin-top: 8px;
+    }
+
+    .land-grid input {
+      width: 100%;
+      padding: 7px;
+      border: 1px solid #cbd5e1;
+      border-radius: 8px;
+      font-size: 0.82rem;
+    }
+
+    .bh-bottom-nav {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      background: var(--surface);
+      border-top: 1px solid var(--border);
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      align-items: center;
+      padding: 6px 4px;
+      z-index: 45;
+    }
+
+    .bh-nav-btn {
+      background: none;
+      border: none;
+      font-size: 0.7rem;
+      font-weight: 700;
+      color: var(--muted);
+      cursor: pointer;
+      padding: 3px;
+    }
+
+    .bh-nav-btn.active {
+      color: var(--blue);
+    }
+
+    .bh-nav-plus {
+      width: 44px;
+      height: 44px;
+      border-radius: 50%;
+      border: 3px solid var(--gold);
+      background: var(--blue);
+      color: #ffffff;
+      font-size: 1.4rem;
+      font-weight: 800;
+      margin: 0 auto;
+      cursor: pointer;
+    }
+
+    .bh-modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(2, 6, 15, 0.78);
+      backdrop-filter: blur(4px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 12px;
+      z-index: 100;
+      overflow-y: auto;
+    }
+
+    .bh-modal-backdrop.open {
+      display: flex;
+    }
+
+    .bh-modal-box {
+      width: 100%;
+      max-width: 495px;
+      max-height: 92vh;
+      overflow-y: auto;
+      background: linear-gradient(180deg, #132642 0%, var(--modal-bg) 100%);
+      color: #f8fafc;
+      border: 1px solid rgba(245, 158, 11, 0.35);
+      border-radius: 22px;
+      padding: 18px 16px 22px;
+    }
+
+    .bh-modal-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 12px;
+    }
+
+    .bh-modal-close {
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      border: 1px solid rgba(148, 163, 184, 0.25);
+      background: var(--modal-card);
+      color: #f8fafc;
+      font-size: 1.1rem;
+      cursor: pointer;
+    }
+
+    .qr-box {
+      background: #ffffff;
+      color: #0f172a;
+      border-radius: 14px;
+      padding: 14px 12px;
+      margin-bottom: 12px;
+      text-align: center;
+    }
+
+    .qr-img-real {
+      max-width: 190px;
+      width: 100%;
+      height: auto;
+      margin: 0 auto 6px;
+      border-radius: 8px;
+      display: block;
+    }
+
+    .promo-card {
+      background: #0b192e;
+      border: 1px solid rgba(148, 163, 184, 0.25);
+      border-radius: 12px;
+      padding: 10px;
+      margin-bottom: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .promo-card.active-pack {
+      border-color: #22c55e;
+    }
+
+    .promo-select-btn {
+      padding: 7px 11px;
+      border-radius: 9px;
+      border: none;
+      background: #0ea5a4;
+      color: #041014;
+      font-weight: 800;
+      font-size: 0.78rem;
+      cursor: pointer;
+    }
+
+    .bh-field {
+      margin-bottom: 10px;
+    }
+
+    .bh-field label {
+      display: block;
+      font-size: 0.78rem;
+      color: #cbd5e1;
+      margin-bottom: 4px;
+      font-weight: 600;
+    }
+
+    .bh-field input, .bh-field select, .bh-field textarea {
+      width: 100%;
+      padding: 9px 11px;
+      border-radius: 10px;
+      border: 1px solid rgba(148, 163, 184, 0.25);
+      background: #07101d;
+      color: #f8fafc;
+      font-size: 0.88rem;
+    }
+
+    .bh-two-col {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+
+    .bh-submit {
+      width: 100%;
+      padding: 11px;
+      border-radius: 11px;
+      border: none;
+      background: linear-gradient(135deg, #f59e0b, #ea580c);
+      color: #091322;
+      font-weight: 800;
+      font-size: 0.9rem;
+      cursor: pointer;
+    }
+
+    .bh-msg {
+      margin-top: 8px;
+      font-size: 0.8rem;
+      padding: 8px 10px;
+      border-radius: 10px;
+      display: none;
+    }
+
+    .bh-msg.show.ok {
+      display: block;
+      background: rgba(34, 197, 94, 0.16);
+      color: #bbf7d0;
+    }
+
+    .bh-msg.show.err {
+      display: block;
+      background: rgba(239, 68, 68, 0.16);
+      color: #fecaca;
+    }
+
+    .bh-toast {
+      position: fixed;
+      top: 66px;
+      right: 12px;
+      max-width: 320px;
+      background: #0f172a;
+      color: #f8fafc;
+      border: 1px solid var(--gold);
+      border-radius: 10px;
+      padding: 9px 12px;
+      font-size: 0.78rem;
+      font-weight: 600;
+      z-index: 120;
+      display: none;
+    }
+
+    .bh-toast.show {
+      display: block;
+    }
+  </style>
+</head>
+<body>
+  <div class="bh-toast" id="bhToast"></div>
+
+  <header class="bh-header">
+    <div class="bh-top-row">
+      <div class="bh-logo" id="logoHome">BazaarHub</div>
+      <div class="bh-controls">
+        <button class="bh-btn-auth" id="openAuthBtn" type="button">🔐 Sign Up / ID</button>
+        <select class="bh-select" id="locationSelect" aria-label="District / All Nepal"></select>
+        <button class="bh-btn-promo" id="openPromoBtn" type="button">Promotion Mode</button>
+        <button class="bh-btn-sell" id="topSellBtn" type="button">+ SELL</button>
+      </div>
+    </div>
+
+    <div class="bh-search-box">
+      <span>🔍</span>
+      <input class="bh-search-input" id="searchInput" type="search" placeholder='Search "Cars", "Bikes", "Properties", city, ward...' />
+      <select id="categoryDropdown" style="border:none;background:transparent;font-size:0.76rem;font-weight:700;color:#334155;">
+        <option value="All">All</option>
+        <option value="Cars">Cars</option>
+        <option value="Bikes">Bikes</option>
+        <option value="Properties">Properties</option>
+        <option value="Mobiles">Mobiles</option>
+        <option value="Jobs">Jobs</option>
+        <option value="Electronics & Appliances">Electronics &amp; Appliances</option>
+        <option value="Furniture">Furniture</option>
+        <option value="Fashion">Fashion</option>
+        <option value="Pets">Pets</option>
+        <option value="Services">Services</option>
+      </select>
+    </div>
+  </header>
+
+  <main class="bh-container">
+    <div class="bh-plan-strip" id="planStatusBar">
+      <span id="planLabel"><strong>Posts:</strong> Starter Free (0/5)</span>
+      <span id="idStatusLabel"><strong>ID:</strong> Active (Unlinked)</span>
+      <span id="boostLabel"><strong>Boosts Left:</strong> 0</span>
+    </div>
+
+    <div id="homeView">
+      <section class="bh-card" style="margin-bottom:10px;">
+        <div class="bh-cat-strip" id="categoryStrip">
+          <button type="button" class="bh-cat-chip active" data-cat="All">All</button>
+          <button type="button" class="bh-cat-chip" data-cat="Cars">🚗 Cars</button>
+          <button type="button" class="bh-cat-chip" data-cat="Bikes">🏍️ Bikes</button>
+          <button type="button" class="bh-cat-chip" data-cat="Properties">🏢 Properties</button>
+          <button type="button" class="bh-cat-chip" data-cat="Mobiles">📱 Mobiles</button>
+          <button type="button" class="bh-cat-chip" data-cat="Jobs">💼 Jobs</button>
+          <button type="button" class="bh-cat-chip" data-cat="Electronics & Appliances">🧊 Electronics</button>
+          <button type="button" class="bh-cat-chip" data-cat="Furniture">🛋️ Furniture</button>
+          <button type="button" class="bh-cat-chip" data-cat="Fashion">👕 Fashion</button>
+          <button type="button" class="bh-cat-chip" data-cat="Pets">🐾 Pets</button>
+          <button type="button" class="bh-cat-chip" data-cat="Services">🛠️ Services</button>
+        </div>
+      </section>
+
+      <section class="bh-card">
+        <div class="bh-section-title">
+          <span id="freshHeading">Fresh recommendations • All Nepal</span>
+          <div style="display:flex;gap:6px;flex-wrap:wrap;">
+            <button type="button" class="bh-cat-chip" id="locateMeBtn">📍 Near Me</button>
+            <select id="sortSelect" style="border:1px solid var(--border);border-radius:8px;padding:4px 8px;font-size:0.76rem;font-weight:700;">
+              <option value="featured">Featured First</option>
+              <option value="nearest">Nearest First</option>
+              <option value="low">Price: Low to High</option>
+              <option value="high">Price: High to Low</option>
+            </select>
+          </div>
+        </div>
+        <div class="fresh-grid" id="freshGrid"></div>
+      </section>
+    </div>
+
+    <section class="detail-screen" id="detailScreen">
+      <div class="detail-topbar">
+        <button type="button" id="detailBackBtn" style="background:none;border:none;font-size:1rem;font-weight:800;cursor:pointer;">&lt;- Back</button>
+        <strong id="detailTopTitle" style="font-size:0.86rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:65%;">Ad Details</strong>
+        <button type="button" id="detailHeartBtn" style="background:none;border:none;font-size:1.2rem;cursor:pointer;">🤍</button>
+      </div>
+
+      <div class="detail-hero-box">
+        <img id="detailHeroImg" class="detail-hero-img" alt="Ad photo" />
+      </div>
+      <div class="views-strip">20 views in past hour - message the seller now!</div>
+
+      <div class="detail-section">
+        <span class="featured-tag" id="detailFeaturedBadge">FEATURED</span>
+        <span class="verified-pill">Verified User • Trust 94%</span>
+        <div id="detailTitleText" style="font-size:1.05rem;font-weight:800;margin-top:8px;"></div>
+        <div id="detailPriceText" style="font-size:1.3rem;font-weight:900;margin-top:6px;"></div>
+        <div id="detailLocText" style="font-size:0.8rem;color:var(--muted);margin-top:5px;"></div>
+
+        <div class="map-distance-box">
+          <div>
+            <div id="detailDistanceText" style="font-size:0.82rem;font-weight:800;color:#0c4a6e;">Distance: Calculating...</div>
+            <div id="detailExactAddrText" style="font-size:0.74rem;color:#334155;"></div>
+          </div>
+          <a id="detailOpenMapLink" href="https://www.google.com/maps" target="_blank" rel="noopener" class="btn-open-map">🗺️ Open Map</a>
+        </div>
+      </div>
+
+      <div class="detail-section">
+        <div style="font-weight:800;font-size:0.94rem;margin-bottom:6px;">Details</div>
+        <div id="detailDynamicRows"></div>
+      </div>
+
+      <div class="detail-section">
+        <div style="font-weight:800;font-size:0.94rem;margin-bottom:6px;">Nepal Land Area Estimator (Ropani–Aana)</div>
+        <div class="land-grid">
+          <input type="number" id="landRopani" min="0" placeholder="Ropani" />
+          <input type="number" id="landAana" min="0" max="15" placeholder="Aana" />
+          <input type="number" id="landPaisa" min="0" max="3" placeholder="Paisa" />
+          <input type="number" id="landDaam" min="0" max="3" placeholder="Daam" />
+        </div>
+        <div id="landResultText" style="font-size:0.78rem;color:#0f766e;font-weight:700;margin-top:6px;">Area: 0 sq.m • 0 sq.ft</div>
+      </div>
+
+      <div class="detail-section">
+        <div style="font-weight:800;font-size:0.94rem;margin-bottom:6px;">Description</div>
+        <div id="detailDescText" style="font-size:0.84rem;color:#334155;line-height:1.5;"></div>
+      </div>
+
+      <div class="detail-section">
+        <div style="font-weight:800;font-size:0.94rem;">Seller Details</div>
+        <div style="margin-top:6px;font-size:0.86rem;">
+          <strong id="sellerNameText">Bijay Adhikari</strong> • <span style="color:var(--muted);">9764504195</span>
+        </div>
+      </div>
+
+      <div class="detail-section">
+        <div style="display:flex;align-items:center;justify-content:space-between;">
+          <span id="detailAdIdText" style="font-size:0.78rem;font-weight:800;text-decoration:underline;">AD ID: 1001</span>
+          <button type="button" id="reportAdBtn" style="border:1.5px solid #dc2626;background:#ffffff;color:#dc2626;border-radius:8px;padding:6px 12px;font-weight:800;font-size:0.78rem;cursor:pointer;">Report Fake AD</button>
+        </div>
+      </div>
+
+      <div class="detail-section" style="padding-bottom:64px;">
+        <div style="font-weight:800;font-size:0.94rem;margin-bottom:8px;">Similar products</div>
+        <div class="fresh-grid" id="similarGrid"></div>
+      </div>
+
+      <div class="detail-sticky-footer">
+        <button type="button" class="btn-detail-chat" id="detailChatBtn">💬 Chat &amp; Offer</button>
+        <a class="btn-detail-call" id="detailCallLink" href="tel:9764504195">📞 Call</a>
+      </div>
+    </section>
+
+    <section class="bh-card" id="chatsView" style="display:none;">
+      <div class="bh-section-title">
+        <span>Chats</span>
+        <span style="font-size:0.74rem;color:var(--muted);">Buying • Selling</span>
+      </div>
+
+      <div class="olx-subtabs" id="chatFilterTabs">
+        <button type="button" class="olx-subtab-btn active" data-cfilter="ALL">ALL</button>
+        <button type="button" class="olx-subtab-btn" data-cfilter="BUYING">BUYING</button>
+        <button type="button" class="olx-subtab-btn" data-cfilter="SELLING">SELLING</button>
+      </div>
+
+      <div class="thread-list" id="chatThreadsList"></div>
+
+      <div style="display:flex;align-items:center;justify-content:space-between;padding:8px 0;border-top:1px solid var(--border);margin-bottom:8px;">
+        <div>
+          <strong id="chatPeerTitle">Bijay Adhikari</strong>
+          <div id="chatAdSubtitle" style="font-size:0.74rem;color:var(--muted);">Honda Dio Scooter Pokhara • NPR 145,000</div>
+        </div>
+        <a href="tel:9764504195" style="border:1.5px solid var(--blue);color:var(--blue);border-radius:8px;padding:5px 10px;font-size:0.78rem;font-weight:800;text-decoration:none;">📞 Call</a>
+      </div>
+
+      <div id="chatMessagesBox" style="background:#f8fafc;border:1px solid var(--border);border-radius:10px;padding:10px;min-height:100px;max-height:190px;overflow-y:auto;margin-bottom:10px;font-size:0.82rem;"></div>
+
+      <div class="offer-tab-bar">
+        <button type="button" class="offer-tab-btn active" id="tabMakeOffer">MAKE OFFER</button>
+        <button type="button" class="offer-tab-btn" id="tabDirectChat">CHAT</button>
+      </div>
+
+      <div id="makeOfferPanel">
+        <div class="offer-chips" id="offerChipsRow"></div>
+        <div class="make-offer-row">
+          <div style="font-size:1.05rem;font-weight:900;">NPR <span id="selectedOfferAmount">145,000</span></div>
+          <button type="button" class="btn-make-offer" id="sendOfferBtn">Make offer</button>
+        </div>
+      </div>
+
+      <form id="chatForm" style="display:flex;gap:6px;">
+        <input id="chatInput" type="text" placeholder="Type message..." style="flex:1;padding:9px 10px;border-radius:8px;border:1px solid #cbd5e1;font-size:0.85rem;" required />
+        <button type="submit" class="btn-make-offer">Send</button>
+      </form>
+    </section>
+
+    <section class="bh-card" id="myAdsView" style="display:none;">
+      <div class="bh-section-title">
+        <span>My Ads</span>
+        <button class="bh-btn-sell" id="myAdsSellBtn" type="button">+ SELL</button>
+      </div>
+
+      <div class="olx-subtabs" id="myAdsSubtabs">
+        <button type="button" class="olx-subtab-btn active" data-mtab="ALL_MY">ALL ADS</button>
+        <button type="button" class="olx-subtab-btn" data-mtab="FEATURED">FEATURED / BOOSTED</button>
+        <button type="button" class="olx-subtab-btn" data-mtab="SAVED">FAVOURITES</button>
+      </div>
+
+      <div id="myAdsGrid" class="fresh-grid"></div>
+    </section>
+
+    <section class="bh-card" id="accountView" style="display:none;">
+      <div class="bh-section-title"><span>Account &amp; Security</span></div>
+      <div id="accountSummaryBox"></div>
+    </section>
+
+    <section class="bh-card" id="securityLogsView" style="display:none;">
+      <div class="bh-section-title">
+        <span>🛡️ Hack Attempt &amp; Location Logs</span>
+        <button type="button" class="bh-cat-chip" id="backFromLogsBtn">&lt;- Account</button>
+      </div>
+      <div style="font-size:0.76rem;color:var(--muted);margin-bottom:10px;">
+        असफल लगइन/भेरिफिकेसन कोसिस, ब्यान भएको ID प्रयोग, वा शङ्कास्पद इन्पुटको समय र लोकेसन यहाँ देखिन्छ।
+      </div>
+      <div id="securityLogsList"></div>
+    </section>
+
+    <section class="bh-card" id="helpSupportView" style="display:none;">
+      <div class="bh-section-title">
+        <span>Help &amp; Support</span>
+        <button type="button" class="bh-cat-chip" id="backToAccountBtn">&lt;- Account</button>
+      </div>
+
+      <div style="background:#f8fafc;border:1px solid var(--border);border-radius:10px;padding:9px 11px;font-size:0.78rem;margin-bottom:10px;">
+        <strong>Auto-Reply Assistant:</strong> सरल प्रश्नको जवाफ वेबसाइटले तुरुन्त दिन्छ। <strong>Payment issue</strong> वा थप सहायता चाहिए सिधै Call वा WhatsApp मा सम्पर्क गर्न सक्नुहुन्छ।
+      </div>
+
+      <div class="quick-help-row">
+        <button type="button" class="quick-help-btn help-q-btn" data-hq="Google ID, FB ra Mobile ek choti matra kasari bind huncha?">One-Time ID Bind</button>
+        <button type="button" class="quick-help-btn help-q-btn" data-hq="Fake ad post garda ID kina ban huncha?">Fake Ad Ban Rule</button>
+        <button type="button" class="quick-help-btn help-q-btn" data-hq="eSewa payment issue bhayo, k garne?">Payment Issue</button>
+      </div>
+
+      <div id="helpChatBox" style="background:#f8fafc;border:1px solid var(--border);border-radius:10px;padding:10px;min-height:110px;max-height:200px;overflow-y:auto;margin-bottom:10px;font-size:0.82rem;"></div>
+
+      <form id="helpChatForm" style="display:flex;gap:6px;margin-bottom:8px;">
+        <input id="helpChatInput" type="text" placeholder="Ask help or report payment issue..." style="flex:1;padding:9px 10px;border-radius:8px;border:1px solid #cbd5e1;font-size:0.85rem;" required />
+        <button type="submit" class="btn-make-offer">Ask</button>
+      </form>
+
+      <div class="support-direct-box">
+        <a href="tel:9764504195" class="btn-support-call">📞 Direct Call: 9764504195</a>
+        <a href="https://wa.me/9779764504195?text=Namaste%20BazaarHub%20Support%2C%20I%20need%20help%20with%20payment%20on%209764504195." target="_blank" rel="noopener" class="btn-support-wa">💬 WhatsApp Message</a>
+      </div>
+    </section>
+  </main>
+
+  <nav class="bh-bottom-nav">
+    <button class="bh-nav-btn active" id="navHome" type="button">🏠 Home</button>
+    <button class="bh-nav-btn" id="navChats" type="button">💬 Chats</button>
+    <button class="bh-nav-plus" id="navPlus" type="button" title="Post Ad">+</button>
+    <button class="bh-nav-btn" id="navMyAds" type="button">📄 My Ads</button>
+    <button class="bh-nav-btn" id="navAccount" type="button">👤 Account</button>
+  </nav>
+
+  <!-- One-Time Sign Up & Connected ID Modal (Google ID + FB + Mobile) -->
+  <div class="bh-modal-backdrop" id="bhAuthModal">
+    <div class="bh-modal-box" role="dialog" aria-modal="true">
+      <div class="bh-modal-head">
+        <h2 style="font-size:1.05rem;font-weight:800;">One-Time ID Sign Up &amp; Binding</h2>
+        <button class="bh-modal-close" id="closeAuthModal" type="button">&times;</button>
+      </div>
+      <div style="font-size:0.75rem;color:#cbd5e1;margin-bottom:10px;line-height:1.45;">
+        एउटा <strong>Google ID</strong> एक पटक मात्र Sign Up हुन्छ। बनेको ID सँग <strong>FB</strong> र <strong>Mobile</strong> जोडिन्छ — अर्को नयाँ Sign Up मा त्यही Google/FB/Mobile प्रयोग गर्न मिल्दैन।
+      </div>
+
+      <form id="oneTimeSignUpForm">
+        <div class="bh-field">
+          <label for="authGoogleId">Google ID (Gmail) — One-Time Only *</label>
+          <input id="authGoogleId" type="email" placeholder="example@gmail.com" required />
+        </div>
+        <div class="bh-field">
+          <label for="authFbHandle">Connected Facebook Profile / ID *</label>
+          <input id="authFbHandle" type="text" placeholder="e.g. fb.com/username or FB ID" required />
+        </div>
+        <div class="bh-field">
+          <label for="authMobile">Connected Mobile Number (Nepal) *</label>
+          <input id="authMobile" type="tel" placeholder="e.g. 9764504195" required />
+        </div>
+        <div class="bh-field">
+          <label for="authPin">Security Passcode / PIN (min 4 chars) *</label>
+          <input id="authPin" type="password" placeholder="Set security PIN" required />
+        </div>
+        <button type="submit" class="bh-submit">Create &amp; Lock One-Time Account</button>
+        <div class="bh-msg" id="authMsg"></div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Promotion Mode Modal -->
+  <div class="bh-modal-backdrop" id="bhPromoModal">
+    <div class="bh-modal-box" role="dialog" aria-modal="true">
+      <div class="bh-modal-head">
+        <h2 style="font-size:1.08rem;font-weight:800;">Promotion Mode &amp; Payment</h2>
+        <button class="bh-modal-close" id="closePromoModal" type="button">&times;</button>
+      </div>
+
+      <div class="qr-box">
+        <img id="esewaQrImg" class="qr-img-real" src="qr.jpg" alt="Bijay Adhikari eSewa QR" />
+        <label style="display:inline-block;margin-top:6px;font-size:0.74rem;font-weight:700;color:#0f766e;cursor:pointer;">
+          Select qr.jpg if blocked by browser:
+          <input type="file" id="qrFileFallbackInput" accept="image/*" style="display:none;" />
+        </label>
+        <div style="font-weight:800;font-size:0.95rem;margin-top:6px;">Bijay Adhikari</div>
+        <div style="font-size:0.82rem;color:#334155;">9764504195</div>
+        <div style="font-size:0.72rem;color:#64748b;margin-top:3px;">Show this QR code to receive money</div>
+      </div>
+
+      <div class="promo-card" data-plan="Daily Boost Pass" data-price="15" data-days="1" data-boosts="1">
+        <div>
+          <div style="font-weight:800;color:#fde047;">Daily (1 Day) — NPR 15</div>
+          <div style="font-size:0.75rem;color:#e2e8f0;">Unlimited Posts • 1 Boost</div>
+        </div>
+        <button type="button" class="promo-select-btn" data-plan="Daily Boost Pass" data-price="15" data-days="1" data-boosts="1">Select</button>
+      </div>
+
+      <div class="promo-card active-pack" data-plan="Weekly Promotion" data-price="30" data-days="7" data-boosts="3">
+        <div>
+          <div style="font-weight:800;color:#f59e0b;">Weekly (7 Days) — NPR 30</div>
+          <div style="font-size:0.75rem;color:#e2e8f0;">Unlimited Posts • 3 Boosts</div>
+        </div>
+        <button type="button" class="promo-select-btn" data-plan="Weekly Promotion" data-price="30" data-days="7" data-boosts="3">Select</button>
+      </div>
+
+      <div class="promo-card" data-plan="Monthly Promotion" data-price="99" data-days="30" data-boosts="20">
+        <div>
+          <div style="font-weight:800;color:#0ea5a4;">Monthly (30 Days) — NPR 99</div>
+          <div style="font-size:0.75rem;color:#e2e8f0;">Unlimited Posts • 20 Boosts</div>
+        </div>
+        <button type="button" class="promo-select-btn" data-plan="Monthly Promotion" data-price="99" data-days="30" data-boosts="20">Select</button>
+      </div>
+
+      <div class="promo-card" data-plan="Quarterly Pro (90 Days)" data-price="249" data-days="90" data-boosts="60">
+        <div>
+          <div style="font-weight:800;color:#38bdf8;">Quarterly Pro (90 Days) — NPR 249</div>
+          <div style="font-size:0.75rem;color:#e2e8f0;">Unlimited Posts • 60 Boosts</div>
+        </div>
+        <button type="button" class="promo-select-btn" data-plan="Quarterly Pro (90 Days)" data-price="249" data-days="90" data-boosts="60">Select</button>
+      </div>
+
+      <form id="esewaVerifyForm" style="margin-top:10px;background:rgba(15,29,51,0.92);border:1px solid rgba(245,158,11,0.35);border-radius:12px;padding:12px;">
+        <div id="selectedPlanText" style="font-size:0.78rem;font-weight:700;color:#fbbf24;margin-bottom:8px;">
+          Selected: Weekly Promotion (NPR 30 to 9764504195)
+        </div>
+        <div class="bh-field">
+          <label for="esewaTxnInput">eSewa Transaction Code *</label>
+          <input id="esewaTxnInput" type="text" placeholder="e.g. ESW98412034" required />
+        </div>
+        <button type="submit" class="bh-submit">Verify eSewa Payment &amp; Activate</button>
+        <div class="bh-msg" id="promoMsg"></div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Post Ad Modal -->
+  <div class="bh-modal-backdrop" id="bhPostModal">
+    <div class="bh-modal-box" role="dialog" aria-modal="true">
+      <div class="bh-modal-head">
+        <h2 style="font-size:1.05rem;font-weight:800;">Post New Ad</h2>
+        <button class="bh-modal-close" id="closePostModal" type="button">&times;</button>
+      </div>
+      <div id="postRuleBanner" style="background:rgba(14,165,164,0.16);border:1px solid rgba(14,165,164,0.45);border-radius:10px;padding:8px 10px;font-size:0.76rem;margin-bottom:10px;color:#ccfbf1;"></div>
+      <form id="postAdForm">
+        <div class="bh-field">
+          <label for="newCat">Choose Category *</label>
+          <select id="newCat">
+            <option value="Cars">🚗 Cars</option>
+            <option value="Bikes">🏍️ Bikes</option>
+            <option value="Properties">🏢 Properties</option>
+            <option value="Mobiles">📱 Mobiles</option>
+            <option value="Jobs">💼 Jobs</option>
+            <option value="Electronics & Appliances">🧊 Electronics &amp; Appliances</option>
+            <option value="Furniture">🛋️ Furniture</option>
+            <option value="Fashion">👕 Fashion</option>
+            <option value="Pets">🐾 Pets</option>
+            <option value="Services">🛠️ Services</option>
+          </select>
+        </div>
+
+        <div class="bh-field">
+          <label for="newTitle" id="labelNewTitle">Ad Title *</label>
+          <input id="newTitle" type="text" placeholder="e.g. 5-Seater Sofa Set" required />
+        </div>
+
+        <div class="bh-field">
+          <label for="newPrice" id="labelNewPrice">Price (NPR) *</label>
+          <input id="newPrice" type="number" min="0" placeholder="25000" required />
+        </div>
+
+        <div class="bh-two-col">
+          <div class="bh-field">
+            <label for="newDistrict">District *</label>
+            <select id="newDistrict"></select>
+          </div>
+          <div class="bh-field">
+            <label for="newCity">City / Municipality *</label>
+            <select id="newCity"></select>
+          </div>
+        </div>
+
+        <div class="bh-two-col">
+          <div class="bh-field">
+            <label for="newWard">Ward No. *</label>
+            <input id="newWard" type="text" placeholder="e.g. Ward 18" required />
+          </div>
+          <div class="bh-field">
+            <label for="newPlace">Place / Tole *</label>
+            <input id="newPlace" type="text" placeholder="e.g. Sedi / Lakeside" required />
+          </div>
+        </div>
+
+        <div id="categorySpecificFields"></div>
+
+        <div class="bh-field">
+          <label for="newDesc">Description *</label>
+          <textarea id="newDesc" rows="2" placeholder="Write clear details..." required></textarea>
+        </div>
+        <button type="submit" class="bh-submit">Post Now</button>
+      </form>
+    </div>
+  </div>
+
+  <script>
+    const SUPPORT_PHONE = "9764504195";
+    const STORAGE_KEY = "bazaarhub_olx_security_ban_log_v1";
+    const DAY_MS = 24 * 60 * 60 * 1000;
+
+    const NEPAL_DISTRICTS = {
+      "Bhojpur": { lat: 27.175, lng: 87.049, cities: ["Bhojpur Municipality", "Shadananda Municipality", "Hatuwagadhi", "Ramprasad Rai"] },
+      "Dhankuta": { lat: 26.986, lng: 87.345, cities: ["Dhankuta Municipality", "Pakhribas Municipality", "Mahalaxmi Municipality", "Chaubise"] },
+      "Ilam": { lat: 26.909, lng: 87.928, cities: ["Ilam Municipality", "Suryodaya Municipality", "Deumai Municipality", "Mai Municipality"] },
+      "Jhapa": { lat: 26.641, lng: 87.895, cities: ["Birtamod Municipality", "Damak Municipality", "Mechinagar Municipality", "Bhadrapur Municipality", "Arjundhara Municipality"] },
+      "Khotang": { lat: 27.204, lng: 86.789, cities: ["Diktel Rupakot Majhuwagadhi", "Halesi Tuwachung Municipality", "Khotehang", "Aiselukharka"] },
+      "Morang": { lat: 26.452, lng: 87.271, cities: ["Biratnagar Metropolitan", "Sundarharaicha Municipality", "Belbari Municipality", "Pathari Shanischare", "Urlabari Municipality"] },
+      "Okhaldhunga": { lat: 27.316, lng: 86.502, cities: ["Siddhicharan Municipality", "Manebhanjyang", "Champadevi", "Molung"] },
+      "Panchthar": { lat: 27.136, lng: 87.669, cities: ["Phidim Municipality", "Hilihang", "Kummayak", "Falgunanda"] },
+      "Sankhuwasabha": { lat: 27.375, lng: 87.205, cities: ["Khandbari Municipality", "Chainpur Municipality", "Dharmadevi Municipality", "Makalu"] },
+      "Solukhumbu": { lat: 27.788, lng: 86.605, cities: ["Solududhkunda Municipality", "Khumbu Pasanglhamu", "Mapya Dudhkoshi", "Thulung Dudhkoshi"] },
+      "Sunsari": { lat: 26.664, lng: 87.272, cities: ["Itahari Sub-Metropolitan", "Dharan Sub-Metropolitan", "Inaruwa Municipality", "Barahachhetra Municipality", "Duhabi Municipality"] },
+      "Taplejung": { lat: 27.354, lng: 87.666, cities: ["Phungling Municipality", "Sidingba", "Meringden", "Pathibhara Yangwarak"] },
+      "Terhathum": { lat: 27.125, lng: 87.537, cities: ["Myanglung Municipality", "Laligurans Municipality", "Chhathar", "Menchayam"] },
+      "Udayapur": { lat: 26.956, lng: 86.508, cities: ["Triyuga Municipality", "Katari Municipality", "Chaudandigadhi Municipality", "Belaka Municipality"] },
+
+      "Bara": { lat: 27.083, lng: 85.033, cities: ["Kalaiya Sub-Metropolitan", "Jitpur Simara Sub-Metropolitan", "Nijgadh Municipality", "Mahagadhimai Municipality"] },
+      "Dhanusha": { lat: 26.728, lng: 85.926, cities: ["Janakpurdham Sub-Metropolitan", "Kshireshwornath Municipality", "Mithila Municipality", "Chhireshwornath"] },
+      "Mahottari": { lat: 26.631, lng: 85.799, cities: ["Jaleshwar Municipality", "Bardibas Municipality", "Gaushala Municipality", "Ramgopalpur Municipality"] },
+      "Parsa": { lat: 27.010, lng: 84.877, cities: ["Birgunj Metropolitan", "Pokhariya Municipality", "Bahudarmai Municipality", "Parsagadhi Municipality"] },
+      "Rautahat": { lat: 26.958, lng: 85.276, cities: ["Chandrapur Municipality", "Gaur Municipality", "Garuda Municipality", "Brindaban Municipality"] },
+      "Saptari": { lat: 26.601, lng: 86.753, cities: ["Rajbiraj Municipality", "Kanchanrup Municipality", "Khadak Municipality", "Shambhunath Municipality"] },
+      "Sarlahi": { lat: 26.966, lng: 85.562, cities: ["Malangwa Municipality", "Lalbandi Municipality", "Harion Municipality", "Barahathawa Municipality"] },
+      "Siraha": { lat: 26.654, lng: 86.208, cities: ["Lahan Municipality", "Siraha Municipality", "Golbazar Municipality", "Mirchaiya Municipality"] },
+
+      "Bhaktapur": { lat: 27.671, lng: 85.429, cities: ["Bhaktapur Municipality", "Madhyapur Thimi Municipality", "Suryabinayak Municipality", "Changunarayan Municipality"] },
+      "Chitwan": { lat: 27.529, lng: 84.354, cities: ["Bharatpur Metropolitan", "Ratnanagar Municipality", "Khairahani Municipality", "Rapti Municipality"] },
+      "Dhading": { lat: 27.866, lng: 84.906, cities: ["Nilkantha Municipality", "Dhunibesi Municipality", "Gajuri", "Benighat Rorang"] },
+      "Dolakha": { lat: 27.734, lng: 86.183, cities: ["Bhimeshwar Municipality", "Jiri Municipality", "Kalinchok", "Bigu"] },
+      "Kathmandu": { lat: 27.717, lng: 85.324, cities: ["Kathmandu Metropolitan", "Budhanilkantha Municipality", "Tarakeshwar Municipality", "Gokarneshwar Municipality", "Kirtipur Municipality"] },
+      "Kavrepalanchok": { lat: 27.625, lng: 85.521, cities: ["Dhulikhel Municipality", "Banepa Municipality", "Panauti Municipality", "Panchkhal Municipality"] },
+      "Lalitpur": { lat: 27.658, lng: 85.324, cities: ["Lalitpur Metropolitan", "Mahalaxmi Municipality", "Godawari Municipality", "Konjyosom"] },
+      "Makwanpur": { lat: 27.428, lng: 85.032, cities: ["Hetauda Sub-Metropolitan", "Thaha Municipality", "Bakaiya", "Manahari"] },
+      "Nuwakot": { lat: 27.916, lng: 85.161, cities: ["Bidur Municipality", "Belkotgadhi Municipality", "Kakani", "Likhu"] },
+      "Ramechhap": { lat: 27.326, lng: 86.087, cities: ["Manthali Municipality", "Ramechhap Municipality", "Umakunda", "Doramba"] },
+      "Rasuwa": { lat: 28.278, lng: 85.377, cities: ["Uttargaya", "Gosaikunda", "Amachodingmo", "Kalika"] },
+      "Sindhuli": { lat: 27.251, lng: 85.970, cities: ["Kamalamai Municipality", "Dudhauli Municipality", "Marin", "Sunkoshi"] },
+      "Sindhupalchok": { lat: 27.955, lng: 85.695, cities: ["Chautara Sangachokgadhi", "Melamchi Municipality", "Barhabise Municipality", "Indrawati"] },
+
+      "Baglung": { lat: 28.274, lng: 83.589, cities: ["Baglung Municipality", "Galkot Municipality", "Jaimini Municipality", "Dhorpatan Municipality"] },
+      "Gorkha": { lat: 28.000, lng: 84.633, cities: ["Gorkha Municipality", "Palungtar Municipality", "Aarughat", "Bhimsen Thapa"] },
+      "Kaski": { lat: 28.209, lng: 83.985, cities: ["Pokhara Metropolitan", "Annapurna Rural Municipality", "Machhapuchchhre", "Rupa"] },
+      "Lamjung": { lat: 28.234, lng: 84.374, cities: ["Besisahar Municipality", "Sundarbazar Municipality", "Madhya Nepal Municipality", "Rainas Municipality"] },
+      "Manang": { lat: 28.666, lng: 84.016, cities: ["Chame", "Manang Ngisyang", "Narpa Bhumi", "Neshyang"] },
+      "Mustang": { lat: 28.998, lng: 83.847, cities: ["Gharaphjong (Jomsom)", "Lo-Manthang", "Baragung Muktichhetra", "Thasang"] },
+      "Myagdi": { lat: 28.348, lng: 83.562, cities: ["Beni Municipality", "Annapurna", "Dhaulagiri", "Malika"] },
+      "Nawalpur": { lat: 27.703, lng: 84.132, cities: ["Kawasoti Municipality", "Gaindakot Municipality", "Devchuli Municipality", "Madhyabindu Municipality"] },
+      "Parbat": { lat: 28.225, lng: 83.694, cities: ["Kushma Municipality", "Phalewas Municipality", "Modi", "Jaljala"] },
+      "Syangja": { lat: 28.094, lng: 83.875, cities: ["Putalibazar Municipality", "Waling Municipality", "Chapakot Municipality", "Bhirkot Municipality"] },
+      "Tanahun": { lat: 27.971, lng: 84.259, cities: ["Vyas Municipality", "Bhanu Municipality", "Bhimad Municipality", "Shuklagandaki Municipality"] },
+
+      "Arghakhanchi": { lat: 27.939, lng: 83.118, cities: ["Sandhikharka Municipality", "Sitganga Municipality", "Bhumikasthan Municipality", "Chhatradev"] },
+      "Banke": { lat: 28.050, lng: 81.616, cities: ["Nepalgunj Sub-Metropolitan", "Kohalpur Municipality", "Rapti Sonari", "Baijanath"] },
+      "Bardiya": { lat: 28.333, lng: 81.333, cities: ["Gulariya Municipality", "Madhuwan Municipality", "Rajapur Municipality", "Thakurbaba Municipality"] },
+      "Dang": { lat: 28.111, lng: 82.299, cities: ["Ghorahi Sub-Metropolitan", "Tulsipur Sub-Metropolitan", "Lamahi Municipality", "Rapti"] },
+      "Eastern Rukum": { lat: 28.627, lng: 82.625, cities: ["Sisne", "Bhume", "Putha Uttarganga"] },
+      "Gulmi": { lat: 28.067, lng: 83.250, cities: ["Resunga Municipality", "Musikot Municipality", "Madane", "Malika"] },
+      "Kapilvastu": { lat: 27.547, lng: 83.050, cities: ["Kapilvastu Municipality", "Banganga Municipality", "Shivaraj Municipality", "Buddhabhumi Municipality"] },
+      "Palpa": { lat: 27.867, lng: 83.547, cities: ["Tansen Municipality", "Rampur Municipality", "Rainadevi Chhahara", "Rambha"] },
+      "Parasi": { lat: 27.530, lng: 83.670, cities: ["Ramgram Municipality", "Bardaghat Municipality", "Sunwal Municipality", "Sarawal"] },
+      "Pyuthan": { lat: 28.100, lng: 82.867, cities: ["Pyuthan Municipality", "Sworgadwary Municipality", "Gaumukhi", "Jhimruk"] },
+      "Rolpa": { lat: 28.367, lng: 82.633, cities: ["Rolpa Municipality", "Lungri", "Sunil Smriti", "Thawang"] },
+      "Rupandehi": { lat: 27.686, lng: 83.432, cities: ["Butwal Sub-Metropolitan", "Siddharthanagar Municipality", "Tilottama Municipality", "Devdaha Municipality", "Lumbini Sanskritik"] },
+
+      "Dailekh": { lat: 28.844, lng: 81.711, cities: ["Narayan Municipality", "Dullu Municipality", "Chamunda Bindrasaini Municipality", "Aathabis Municipality"] },
+      "Dolpa": { lat: 29.017, lng: 82.883, cities: ["Thuli Bheri Municipality", "Tripurasundari Municipality", "Shey Phoksundo", "Jagadulla"] },
+      "Humla": { lat: 29.967, lng: 81.817, cities: ["Simkot", "Namkha", "Kharpunath", "Sarkegad"] },
+      "Jajarkot": { lat: 28.700, lng: 82.167, cities: ["Bheri Municipality", "Chhedagad Municipality", "Nalgad Municipality", "Junichande"] },
+      "Jumla": { lat: 29.274, lng: 82.183, cities: ["Chandannath Municipality", "Hima", "Tila", "Kankasundari"] },
+      "Kalikot": { lat: 29.150, lng: 81.617, cities: ["Khandachakra Municipality", "Raskot Municipality", "Tilagufa Municipality", "Pachaljharana"] },
+      "Mugu": { lat: 29.493, lng: 82.161, cities: ["Chhayanath Rara Municipality", "Soru", "Khatyad", "Mugum Karmarong"] },
+      "Salyan": { lat: 28.378, lng: 82.161, cities: ["Sharada Municipality", "Bagchaur Municipality", "Bangad Kupinde Municipality", "Kumakh"] },
+      "Surkhet": { lat: 28.601, lng: 81.619, cities: ["Birendranagar Municipality", "Bheriganga Municipality", "Gurbhakot Municipality", "Panchpuri Municipality"] },
+      "Western Rukum": { lat: 28.633, lng: 82.467, cities: ["Musikot Municipality", "Chaurjahari Municipality", "Aathbiskot Municipality", "Banfikot"] },
+
+      "Achham": { lat: 29.117, lng: 81.217, cities: ["Mangalsen Municipality", "Kamalbazar Municipality", "Sanfebagar Municipality", "Panchadewal Binayak"] },
+      "Baitadi": { lat: 29.550, lng: 80.417, cities: ["Dasharathchand Municipality", "Patan Municipality", "Purchaudi Municipality", "Melauli Municipality"] },
+      "Bajhang": { lat: 29.550, lng: 81.183, cities: ["Jayaprithvi Municipality", "Bungal Municipality", "Talkot", "Chabispathivera"] },
+      "Bajura": { lat: 29.450, lng: 81.483, cities: ["Badimalika Municipality", "Budhiganga Municipality", "Tribeni Municipality", "Budhinanda Municipality"] },
+      "Dadeldhura": { lat: 29.300, lng: 80.583, cities: ["Amargadhi Municipality", "Parshuram Municipality", "Navadurga", "Ajaymeru"] },
+      "Darchula": { lat: 29.850, lng: 80.550, cities: ["Mahakali Municipality", "Shailyashikhar Municipality", "Byas", "Dunhu"] },
+      "Doti": { lat: 29.267, lng: 80.983, cities: ["Dipayal Silgadhi Municipality", "Shikhar Municipality", "Adarsha", "K.I. Singh"] },
+      "Kailali": { lat: 28.833, lng: 80.883, cities: ["Dhangadhi Sub-Metropolitan", "Tikapur Municipality", "Ghodaghodi Municipality", "Lamki Chuha Municipality", "Godawari Municipality"] },
+      "Kanchanpur": { lat: 28.963, lng: 80.178, cities: ["Bhimdatta Municipality", "Punarbas Municipality", "Belauri Municipality", "Shuklaphanta Municipality"] }
+    };
+
+    const DISTRICT_NAMES = Object.keys(NEPAL_DISTRICTS).sort();
+
+    function makeSvg(label, bg, fg) {
+      return "data:image/svg+xml;utf8," + encodeURIComponent(
+        `<svg xmlns="http://www.w3.org/2000/svg" width="400" height="240"><rect width="100%" height="100%" fill="${bg}"/><text x="50%" y="50%" dominant-baseline="middle" text-anchor="middle" fill="${fg}" font-size="19" font-family="sans-serif">${label}</text></svg>`
+      );
+    }
+
+    const defaultAds = [
+      {
+        id: 1001, title: "Suzuki Swift Dzire Car", price: 1850000, category: "Cars",
+        district: "Kaski", city: "Pokhara Metropolitan", ward: "Ward 18", place: "Sedi / Lakeside",
+        lat: 28.209, lng: 83.985, featured: true, ownerId: "BH-OFFICIAL",
+        specs: { Brand: "Suzuki", Model: "Swift Dzire", Year: "2022", Fuel: "Petrol", "KM Driven": "24,000 km" },
+        desc: "Well maintained car in Pokhara, Kaski with clean papers.", seller: "Bijay Adhikari", phone: SUPPORT_PHONE,
+        img: makeSvg("Car • Pokhara", "#0f172a", "#f8fafc")
+      },
+      {
+        id: 1002, title: "Honda Dio Scooter Pokhara", price: 145000, category: "Bikes",
+        district: "Kaski", city: "Pokhara Metropolitan", ward: "Ward 18", place: "Sarangkot / Sedi",
+        lat: 28.235, lng: 83.952, featured: true, ownerId: "BH-OFFICIAL",
+        specs: { Brand: "Honda", Model: "Dio", Year: "2026", Fuel: "Petrol", "KM Driven": "1,200 km" },
+        desc: "Good condition scooter in Kaski. Smooth engine and ready for transfer.", seller: "Bijay Adhikari", phone: SUPPORT_PHONE,
+        img: makeSvg("Bike • Kaski", "#1e293b", "#fde047")
+      },
+      {
+        id: 1003, title: "Plot / Land near Lakeside Kaski", price: 2450000, category: "Properties",
+        district: "Kaski", city: "Pokhara Metropolitan", ward: "Ward 18", place: "Sedi Lakeside",
+        lat: 28.212, lng: 83.962, featured: true, ownerId: "BH-OFFICIAL",
+        specs: { "Property Type": "Land / Plot", Area: "4 Aana", Ownership: "Lalpurja Ready" },
+        desc: "Clean plot near Sedi / Pokhara with easy road access.", seller: "Bijay Adhikari", phone: SUPPORT_PHONE,
+        img: makeSvg("Property • Sedi", "#0f766e", "#ffffff")
+      },
+      {
+        id: 1004, title: "Redmi Note Smartphone 128GB", price: 18500, category: "Mobiles",
+        district: "Kathmandu", city: "Kathmandu Metropolitan", ward: "Ward 14", place: "Kalanki / New Road",
+        lat: 27.717, lng: 85.324, featured: false, ownerId: "BH-OFFICIAL",
+        specs: { Brand: "Xiaomi", Model: "Redmi Note", Condition: "Used - Mint" },
+        desc: "Clean display, good battery backup, charger included.", seller: "Bijay Adhikari", phone: SUPPORT_PHONE,
+        img: makeSvg("Mobile • Kathmandu", "#334155", "#fde047")
+      },
+      {
+        id: 1005, title: "Cafe Barista & Bartender Staff Needed", price: 22000, category: "Jobs",
+        district: "Kaski", city: "Pokhara Metropolitan", ward: "Ward 18", place: "Sarangkot",
+        lat: 28.244, lng: 83.947, featured: false, ownerId: "BH-OFFICIAL",
+        specs: { "Job Type": "Full Time", Company: "Lakeside Cafe", Salary: "NPR 22,000 / month" },
+        desc: "Hiring experienced barista/bartender in Sarangkot / Lakeside area.", seller: "Bijay Adhikari", phone: SUPPORT_PHONE,
+        img: makeSvg("Job • Sarangkot", "#1e3a8a", "#ffffff")
+      },
+      {
+        id: 1006, title: "LG Front Load Washing Machine", price: 32000, category: "Electronics & Appliances",
+        district: "Rupandehi", city: "Butwal Sub-Metropolitan", ward: "Ward 8", place: "Traffic Chowk",
+        lat: 27.700, lng: 83.448, featured: false, ownerId: "BH-OFFICIAL",
+        specs: { Brand: "LG", Model: "6.5 KG Inverter", Condition: "Working Great" },
+        desc: "Working smoothly, clean drum, pickup available.", seller: "Bijay Adhikari", phone: SUPPORT_PHONE,
+        img: makeSvg("Electronics • Butwal", "#1d4ed8", "#ffffff")
+      },
+      {
+        id: 1007, title: "Solid Wood 5-Seater Sofa Set", price: 28000, category: "Furniture",
+        district: "Chitwan", city: "Bharatpur Metropolitan", ward: "Ward 10", place: "Chaubiskothi",
+        lat: 27.676, lng: 84.435, featured: false, ownerId: "BH-OFFICIAL",
+        specs: { Material: "Solid Wood", Condition: "Used - Good" },
+        desc: "Sturdy living room sofa set in clean condition.", seller: "Bijay Adhikari", phone: SUPPORT_PHONE,
+        img: makeSvg("Furniture • Bharatpur", "#78350f", "#fef3c7")
+      },
+      {
+        id: 1008, title: "Winter Fleece Jacket & Hoodie", price: 1850, category: "Fashion",
+        district: "Morang", city: "Biratnagar Metropolitan", ward: "Ward 5", place: "Main Road",
+        lat: 26.452, lng: 87.271, featured: false, ownerId: "BH-OFFICIAL",
+        specs: { Size: "L", Condition: "New" },
+        desc: "Warm winter jacket suitable for cold weather.", seller: "Bijay Adhikari", phone: SUPPORT_PHONE,
+        img: makeSvg("Fashion • Biratnagar", "#312e81", "#e0e7ff")
+      },
+      {
+        id: 1009, title: "Vaccinated Puppy Adoption / Care", price: 8500, category: "Pets",
+        district: "Kailali", city: "Dhangadhi Sub-Metropolitan", ward: "Ward 4", place: "Chatakpur",
+        lat: 28.703, lng: 80.589, featured: false, ownerId: "BH-OFFICIAL",
+        specs: { Breed: "Mixed / Companion", Age: "3 Months" },
+        desc: "Healthy and active pet looking for a caring home.", seller: "Bijay Adhikari", phone: SUPPORT_PHONE,
+        img: makeSvg("Pets • Dhangadhi", "#065f46", "#d1fae5")
+      },
+      {
+        id: 1010, title: "Home Appliance & Plumbing Service", price: 1200, category: "Services",
+        district: "Taplejung", city: "Phungling Municipality", ward: "Ward 4", place: "Bazaar Line",
+        lat: 27.354, lng: 87.666, featured: false, ownerId: "BH-OFFICIAL",
+        specs: { "Service Type": "Plumbing & Repair", Availability: "Same Day" },
+        desc: "Reliable home repair and installation support.", seller: "Bijay Adhikari", phone: SUPPORT_PHONE,
+        img: makeSvg("Services • Taplejung", "#9a3412", "#ffedd5")
+      }
+    ];
+
+    function escapeHtml(str) {
+      return String(str).replace(/[&<>"']/g, (ch) => ({
+        "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+      }[ch]));
+    }
+
+    const saved = (() => {
+      try { return JSON.parse(localStorage.getItem(STORAGE_KEY) || "null"); } catch (_) { return null; }
+    })();
+
+    let adsData = (saved && Array.isArray(saved.adsData) && saved.adsData.length) ? saved.adsData : [...defaultAds];
+    let wishlist = (saved && Array.isArray(saved.wishlist)) ? saved.wishlist : [];
+
+    let ruleState = (saved && saved.ruleState) ? saved.ruleState : {
+      initialFreeUsed: 0,
+      initialFreeCap: 5,
+      generation: 0,
+      promoPlan: null,
+      promoExpiresAt: 0,
+      boosts: 0,
+      selectedPlan: { name: "Weekly Promotion", price: 30, days: 7, boosts: 3 }
+    };
+
+    // One-time Google ID + FB + Mobile binding & Ban state
+    let authState = (saved && saved.authState) ? saved.authState : {
+      boundAccount: null, // { idCode, googleId, fbHandle, mobile, pin, createdAt }
+      usedGoogleIds: [],
+      usedFbHandles: [],
+      usedMobiles: [],
+      bannedIds: []
+    };
+
+    let securityLogs = (saved && Array.isArray(saved.securityLogs)) ? saved.securityLogs : [
+      {
+        time: new Date().toLocaleString(),
+        actor: "System Ready",
+        reason: "Security & Location Intrusion Monitor enabled",
+        location: "Pokhara, Kaski (28.209, 83.985)"
+      }
+    ];
+
+    let buyerCoords = (saved && saved.buyerCoords) ? saved.buyerCoords : { lat: 28.209, lng: 83.985, label: "Pokhara, Kaski" };
+
+    let threads = (saved && Array.isArray(saved.threads) && saved.threads.length) ? saved.threads : [
+      {
+        id: "t1", type: "BUYING", peer: "Bijay Adhikari", adTitle: "Honda Dio Scooter Pokhara", price: 145000,
+        messages: [{ sender: "Seller", text: "Namaste! Call or send an offer for this ad." }]
+      },
+      {
+        id: "t2", type: "SELLING", peer: "Buyer Inquiry • Kaski", adTitle: "Plot / Land near Lakeside Kaski", price: 2450000,
+        messages: [{ sender: "Buyer", text: "जग्गाको लोकेसन र मूल्य बारे थप जानकारी पाइन्छ?" }]
+      }
+    ];
+
+    let helpMessages = (saved && Array.isArray(saved.helpMessages) && saved.helpMessages.length) ? saved.helpMessages : [
+      { sender: "Help Bot", text: "नमस्ते! एउटा Google ID एक पटक मात्र Sign Up हुन्छ (FB र Mobile सँग जोडिन्छ), Fake Ad आए ID तुरुन्त Ban हुन्छ, र शङ्कास्पद गतिविधिको Log/Location रेकर्ड हुन्छ।" }
+    ];
+
+    let activeThreadId = threads[0].id;
+    let chatFilter = "ALL";
+    let myAdsSubtab = "ALL_MY";
+    let activeAd = adsData[0];
+    let selectedCategory = "All";
+    let selectedOffer = activeAd.price;
+
+    function persistState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify({
+          adsData, wishlist, ruleState, authState, securityLogs, threads, helpMessages, buyerCoords
+        }));
+      } catch (_) {}
+    }
+
+    function recordSecurityIncident(actor, reason) {
+      securityLogs.unshift({
+        time: new Date().toLocaleString(),
+        actor: actor || "Unknown Visitor",
+        reason,
+        location: `${buyerCoords.label} (${buyerCoords.lat.toFixed(3)}, ${buyerCoords.lng.toFixed(3)})`
+      });
+      if (securityLogs.length > 60) securityLogs.length = 60;
+      persistState();
+    }
+
+    function isCurrentUserBanned() {
+      if (!authState.boundAccount) return false;
+      const acc = authState.boundAccount;
+      return authState.bannedIds.includes(acc.idCode) ||
+        authState.bannedIds.includes(acc.googleId) ||
+        authState.bannedIds.includes(acc.mobile);
+    }
+
+    function banCurrentUser(reason) {
+      const acc = authState.boundAccount;
+      const idLabel = acc ? `${acc.idCode} (${acc.googleId} / ${acc.mobile})` : "Guest/Unlinked User";
+      if (acc) {
+        if (!authState.bannedIds.includes(acc.idCode)) authState.bannedIds.push(acc.idCode);
+        if (!authState.bannedIds.includes(acc.googleId)) authState.bannedIds.push(acc.googleId);
+        if (!authState.bannedIds.includes(acc.mobile)) authState.bannedIds.push(acc.mobile);
+      }
+      recordSecurityIncident(idLabel, `ID BANNED: ${reason}`);
+      persistState();
+      updatePlanUI();
+      renderAccount();
+    }
+
+    function haversineKm(lat1, lon1, lat2, lon2) {
+      const toRad = (v) => (v * Math.PI) / 180;
+      const R = 6371;
+      const dLat = toRad(lat2 - lat1);
+      const dLon = toRad(lon2 - lon1);
+      const a = Math.sin(dLat / 2) ** 2 +
+        Math.cos(toRad(lat1)) * Math.cos(toRad(lat2)) * Math.sin(dLon / 2) ** 2;
+      return R * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+    }
+
+    function getAdDistanceKm(ad) {
+      const distInfo = NEPAL_DISTRICTS[ad.district];
+      const lat = typeof ad.lat === "number" ? ad.lat : (distInfo ? distInfo.lat : 28.209);
+      const lng = typeof ad.lng === "number" ? ad.lng : (distInfo ? distInfo.lng : 83.985);
+      return haversineKm(buyerCoords.lat, buyerCoords.lng, lat, lng);
+    }
+
+    function getMapUrl(ad) {
+      const query = encodeURIComponent(`${ad.place || ""}, Ward ${ad.ward || ""}, ${ad.city || ""}, ${ad.district || ""}, Nepal`);
+      if (typeof ad.lat === "number" && typeof ad.lng === "number") {
+        return `https://www.google.com/maps/search/?api=1&query=${ad.lat},${ad.lng}`;
+      }
+      return `https://www.google.com/maps/search/?api=1&query=${query}`;
+    }
+
+    function formatAdLocationShort(ad) {
+      const w = ad.ward ? (String(ad.ward).toLowerCase().startsWith("ward") ? ad.ward : `Ward ${ad.ward}`) : "";
+      return [ad.place, w, ad.city, ad.district].filter(Boolean).join(", ");
+    }
+
+    function isPromoActive() {
+      return Boolean(ruleState.promoPlan && Date.now() < ruleState.promoExpiresAt);
+    }
+
+    function canPostAd() {
+      if (isCurrentUserBanned()) return false;
+      if (isPromoActive()) return true;
+      return ruleState.initialFreeUsed < ruleState.initialFreeCap;
+    }
+
+    function updatePlanUI() {
+      if (isCurrentUserBanned()) {
+        document.getElementById("planLabel").innerHTML = `<strong style="color:#dc2626;">Posts: BANNED</strong>`;
+        document.getElementById("idStatusLabel").innerHTML = `<strong style="color:#dc2626;">ID: BANNED</strong>`;
+        document.getElementById("boostLabel").innerHTML = `<strong>Boosts Left:</strong> 0`;
+        document.getElementById("postRuleBanner").innerHTML =
+          `<span style="color:#fecaca;"><strong>ID BANNED:</strong> Fake Ad वा नियम उल्लङ्घनका कारण यो ID ब्यान गरिएको छ।</span>`;
+        return;
+      }
+
+      const promoOn = isPromoActive();
+      const postText = promoOn
+        ? `${escapeHtml(ruleState.promoPlan)} (Unlimited Posts)`
+        : `Starter Free (${ruleState.initialFreeUsed}/${ruleState.initialFreeCap})`;
+      document.getElementById("planLabel").innerHTML = `<strong>Posts:</strong> ${postText}`;
+
+      const idText = authState.boundAccount
+        ? `Bound (${escapeHtml(authState.boundAccount.idCode)})`
+        : "Unlinked";
+      document.getElementById("idStatusLabel").innerHTML = `<strong>ID:</strong> ${idText}`;
+      document.getElementById("boostLabel").innerHTML = `<strong>Boosts Left:</strong> ${ruleState.boosts}`;
+
+      if (promoOn) {
+        const remDays = Math.max(1, Math.ceil((ruleState.promoExpiresAt - Date.now()) / DAY_MS));
+        document.getElementById("postRuleBanner").innerHTML =
+          `<strong>${escapeHtml(ruleState.promoPlan)} Active (${remDays}d left):</strong> Unlimited Posts • बाँकी Boosts: <strong>${ruleState.boosts}</strong>`;
+      } else {
+        document.getElementById("postRuleBanner").innerHTML =
+          `<strong>Starter Free:</strong> ${ruleState.initialFreeUsed}/${ruleState.initialFreeCap} पोस्ट प्रयोग भयो। Promotion लिएपछि Unlimited Post र सीमित Boost पाइन्छ।`;
+      }
+    }
+
+    function populateLocationSelects() {
+      const filterSel = document.getElementById("locationSelect");
+      const currentFilter = filterSel.value || "All Nepal";
+      filterSel.innerHTML = `<option value="All Nepal">📍 All Nepal (77 Districts)</option>` +
+        DISTRICT_NAMES.map((d) => `<option value="${escapeHtml(d)}">📍 ${escapeHtml(d)}</option>`).join("");
+      if ([...filterSel.options].some((o) => o.value === currentFilter)) {
+        filterSel.value = currentFilter;
+      }
+
+      const postDistSel = document.getElementById("newDistrict");
+      postDistSel.innerHTML = DISTRICT_NAMES.map((d) => `<option value="${escapeHtml(d)}">${escapeHtml(d)}</option>`).join("");
+      postDistSel.value = "Kaski";
+      populateCitiesForDistrict("Kaski");
+    }
+
+    function populateCitiesForDistrict(distName) {
+      const citySel = document.getElementById("newCity");
+      const info = NEPAL_DISTRICTS[distName];
+      const cities = info ? info.cities : [`${distName} Municipality`];
+      citySel.innerHTML = cities.map((c) => `<option value="${escapeHtml(c)}">${escapeHtml(c)}</option>`).join("");
+    }
+
+    document.getElementById("newDistrict").addEventListener("change", (e) => {
+      populateCitiesForDistrict(e.target.value);
+    });
+
+    // One-Time Sign Up handler
+    const authModal = document.getElementById("bhAuthModal");
+    document.getElementById("openAuthBtn").addEventListener("click", () => {
+      document.getElementById("authMsg").className = "bh-msg";
+      authModal.classList.add("open");
+    });
+    document.getElementById("closeAuthModal").addEventListener("click", () => authModal.classList.remove("open"));
+
+    document.getElementById("oneTimeSignUpForm").addEventListener("submit", (e) => {
+      e.preventDefault();
+      const googleId = document.getElementById("authGoogleId").value.trim().toLowerCase();
+      const fbHandle = document.getElementById("authFbHandle").value.trim().toLowerCase();
+      const mobile = document.getElementById("authMobile").value.trim().replace(/\D/g, "");
+      const pin = document.getElementById("authPin").value.trim();
+      const msg = document.getElementById("authMsg");
+
+      if (!googleId.includes("@")) {
+        msg.textContent = "मान्य Google ID (Gmail) हाल्नुहोस्।";
+        msg.className = "bh-msg show err";
+        return;
+      }
+      if (mobile.length < 7) {
+        msg.textContent = "मान्य Mobile Number हाल्नुहोस्।";
+        msg.className = "bh-msg show err";
+        return;
+      }
+      if (pin.length < 4) {
+        msg.textContent = "कम्तीमा ४ अक्षरको PIN राख्नुहोस्।";
+        msg.className = "bh-msg show err";
+        return;
+      }
+
+      if (authState.bannedIds.includes(googleId) || authState.bannedIds.includes(mobile)) {
+        recordSecurityIncident(`${googleId} / ${mobile}`, "Banned ID attempted new Sign Up");
+        msg.textContent = "यो Google ID / Mobile Banned छ — नयाँ Sign Up अनुमति छैन।";
+        msg.className = "bh-msg show err";
+        return;
+      }
+
+      // If this Google ID was already used once, block duplicate sign-up and log attempt
+      if (authState.usedGoogleIds.includes(googleId)) {
+        recordSecurityIncident(googleId, "Duplicate Sign Up attempt with already-used Google ID");
+        msg.textContent = "यो Google ID पहिले नै एक पटक Sign Up भइसकेको छ — अर्को पटक Sign Up गर्न मिल्दैन।";
+        msg.className = "bh-msg show err";
+        return;
+      }
+
+      if (authState.usedFbHandles.includes(fbHandle) || authState.usedMobiles.includes(mobile)) {
+        recordSecurityIncident(`${googleId} / ${fbHandle} / ${mobile}`, "Attempted reuse of already-connected FB or Mobile");
+        msg.textContent = "यो FB वा Mobile पहिले नै अर्को ID सँग जोडिसकिएको छ।";
+        msg.className = "bh-msg show err";
+        return;
+      }
+
+      if (authState.boundAccount) {
+        recordSecurityIncident(`${googleId} (${mobile})`, "Attempted creating second account on already-bound browser");
+        msg.textContent = `यस सिस्टममा पहिले नै ID (${authState.boundAccount.idCode}) बनिसकेको छ — नयाँ Sign Up गर्न मिल्दैन।`;
+        msg.className = "bh-msg show err";
+        return;
+      }
+
+      const idCode = "BH-" + Math.floor(100000 + Math.random() * 900000);
+      authState.boundAccount = {
+        idCode, googleId, fbHandle, mobile, pin, createdAt: new Date().toISOString()
+      };
+      authState.usedGoogleIds.push(googleId);
+      authState.usedFbHandles.push(fbHandle);
+      authState.usedMobiles.push(mobile);
+
+      persistState();
+      updatePlanUI();
+      renderAccount();
+      msg.textContent = `One-Time ID (${idCode}) बन्यो • FB र Mobile जोडियो। अब यो Google ID बाट फेरि Sign Up हुँदैन।`;
+      msg.className = "bh-msg show ok";
+    });
+
+    const CATEGORY_FORMS = {
+      "Cars": {
+        titleLabel: "Car Title *", titlePh: "e.g. Suzuki Swift Dzire 2022", priceLabel: "Price (NPR) *",
+        fields: [
+          { id: "spec_Brand", label: "Brand *", ph: "e.g. Suzuki, Hyundai, Toyota" },
+          { id: "spec_Model", label: "Model *", ph: "e.g. Swift Dzire, i20" },
+          { id: "spec_Year", label: "Year *", ph: "e.g. 2022" },
+          { id: "spec_Fuel", label: "Fuel *", ph: "Petrol / Diesel / EV" },
+          { id: "spec_KM Driven", label: "KM Driven *", ph: "e.g. 24,000 km" }
+        ]
+      },
+      "Bikes": {
+        titleLabel: "Bike / Scooter Title *", titlePh: "e.g. Honda Dio Scooter 2026", priceLabel: "Price (NPR) *",
+        fields: [
+          { id: "spec_Brand", label: "Brand *", ph: "e.g. Honda, Bajaj, Yamaha" },
+          { id: "spec_Model", label: "Model *", ph: "e.g. Dio, Pulsar, FZ" },
+          { id: "spec_Year", label: "Year *", ph: "e.g. 2026" },
+          { id: "spec_Fuel", label: "Fuel *", ph: "Petrol / Electric" },
+          { id: "spec_KM Driven", label: "KM Driven *", ph: "e.g. 1,200 km" }
+        ]
+      },
+      "Properties": {
+        titleLabel: "Property Title *", titlePh: "e.g. 4 Aana Residential Plot near Lakeside", priceLabel: "Price (NPR) *",
+        fields: [
+          { id: "spec_Property Type", label: "Property Type *", ph: "Land / Plot / House / Flat" },
+          { id: "spec_Area", label: "Area (Ropani / Aana / Sq.ft) *", ph: "e.g. 4 Aana" },
+          { id: "spec_Ownership", label: "Document / Status *", ph: "Lalpurja Ready / Negotiable" }
+        ]
+      },
+      "Mobiles": {
+        titleLabel: "Mobile Title *", titlePh: "e.g. Redmi Note 128GB", priceLabel: "Price (NPR) *",
+        fields: [
+          { id: "spec_Brand", label: "Brand *", ph: "e.g. Xiaomi, Samsung, Apple" },
+          { id: "spec_Model", label: "Model & Storage *", ph: "e.g. Note 11 Pro+ 128GB" },
+          { id: "spec_Condition", label: "Condition *", ph: "Like New / Used - Good" }
+        ]
+      },
+      "Jobs": {
+        titleLabel: "Job Role / Title *", titlePh: "e.g. Cafe Barista / Sales Staff", priceLabel: "Monthly Salary (NPR) *",
+        fields: [
+          { id: "spec_Job Type", label: "Job Type *", ph: "Full Time / Part Time" },
+          { id: "spec_Company", label: "Business / Place *", ph: "e.g. Pokhara / Lakeside" },
+          { id: "spec_Salary", label: "Salary Terms *", ph: "Monthly / Negotiable" }
+        ]
+      },
+      "Electronics & Appliances": {
+        titleLabel: "Appliance / Electronic Title *", titlePh: "e.g. LG 6.5 KG Washing Machine", priceLabel: "Price (NPR) *",
+        fields: [
+          { id: "spec_Brand", label: "Brand *", ph: "e.g. LG, Samsung, Sony" },
+          { id: "spec_Model", label: "Model / Capacity *", ph: "e.g. 6.5 KG Front Load" },
+          { id: "spec_Condition", label: "Condition *", ph: "Working Great / Used" }
+        ]
+      },
+      "Furniture": {
+        titleLabel: "Furniture Item *", titlePh: "e.g. Solid Wood 5-Seater Sofa Set", priceLabel: "Price (NPR) *",
+        fields: [
+          { id: "spec_Material", label: "Material *", ph: "Solid Wood / Teak / Metal" },
+          { id: "spec_Condition", label: "Condition *", ph: "New / Used - Good" }
+        ]
+      },
+      "Fashion": {
+        titleLabel: "Fashion Item *", titlePh: "e.g. Winter Fleece Jacket", priceLabel: "Price (NPR) *",
+        fields: [
+          { id: "spec_Size", label: "Size *", ph: "S / M / L / XL / Free Size" },
+          { id: "spec_Condition", label: "Condition *", ph: "New / Gently Used" }
+        ]
+      },
+      "Pets": {
+        titleLabel: "Pet Title *", titlePh: "e.g. Vaccinated Puppy", priceLabel: "Price / Fee (NPR) *",
+        fields: [
+          { id: "spec_Breed", label: "Breed / Type *", ph: "e.g. Puppy / Cat / Bird" },
+          { id: "spec_Age", label: "Age *", ph: "e.g. 3 Months" }
+        ]
+      },
+      "Services": {
+        titleLabel: "Service Title *", titlePh: "e.g. Home Plumbing & Electric Repair", priceLabel: "Starting Charge (NPR) *",
+        fields: [
+          { id: "spec_Service Type", label: "Service Type *", ph: "Plumbing / Electric / Cleaning" },
+          { id: "spec_Availability", label: "Availability *", ph: "Same Day / By Appointment" }
+        ]
+      }
+    };
+
+    function renderCategoryFormFields(cat) {
+      const cfg = CATEGORY_FORMS[cat] || CATEGORY_FORMS["Furniture"];
+      document.getElementById("labelNewTitle").textContent = cfg.titleLabel;
+      document.getElementById("newTitle").placeholder = cfg.titlePh;
+      document.getElementById("labelNewPrice").textContent = cfg.priceLabel;
+
+      document.getElementById("categorySpecificFields").innerHTML = cfg.fields.map((f) => `
+        <div class="bh-field">
+          <label for="${f.id}">${escapeHtml(f.label)}</label>
+          <input id="${f.id}" type="text" placeholder="${escapeHtml(f.ph)}" required />
+        </div>
+      `).join("");
+    }
+
+    document.getElementById("newCat").addEventListener("change", (e) => {
+      renderCategoryFormFields(e.target.value);
+    });
+
+    const savedQr = localStorage.getItem("bh_saved_qr_dataurl");
+    if (savedQr) document.getElementById("esewaQrImg").src = savedQr;
+
+    document.getElementById("qrFileFallbackInput").addEventListener("change", (e) => {
+      const file = e.target.files && e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        document.getElementById("esewaQrImg").src = reader.result;
+        try { localStorage.setItem("bh_saved_qr_dataurl", reader.result); } catch (_) {}
+        showToast("QR image saved.");
+      };
+      reader.readAsDataURL(file);
+    });
+
+    function showToast(msg) {
+      const el = document.getElementById("bhToast");
+      el.textContent = msg;
+      el.classList.add("show");
+      clearTimeout(showToast._t);
+      showToast._t = setTimeout(() => el.classList.remove("show"), 2600);
+    }
+
+    function setView(viewName) {
+      document.getElementById("homeView").style.display = viewName === "home" ? "block" : "none";
+      document.getElementById("detailScreen").style.display = viewName === "detail" ? "block" : "none";
+      document.getElementById("chatsView").style.display = viewName === "chats" ? "block" : "none";
+      document.getElementById("myAdsView").style.display = viewName === "myAds" ? "block" : "none";
+      document.getElementById("accountView").style.display = viewName === "account" ? "block" : "none";
+      document.getElementById("securityLogsView").style.display = viewName === "logs" ? "block" : "none";
+      document.getElementById("helpSupportView").style.display = viewName === "help" ? "block" : "none";
+
+      document.querySelectorAll(".bh-nav-btn").forEach((b) => b.classList.remove("active"));
+      if (viewName === "home") document.getElementById("navHome").classList.add("active");
+      if (viewName === "chats") document.getElementById("navChats").classList.add("active");
+      if (viewName === "myAds") document.getElementById("navMyAds").classList.add("active");
+      if (viewName === "account" || viewName === "help" || viewName === "logs") {
+        document.getElementById("navAccount").classList.add("active");
+      }
+    }
+
+    function buildAdCardHtml(ad) {
+      const liked = wishlist.includes(ad.id);
+      const km = getAdDistanceKm(ad);
+      const distLabel = km < 1 ? `${Math.round(km * 1000)} m` : `${km.toFixed(1)} km`;
+      const locShort = [ad.place, ad.city, ad.district].filter(Boolean).join(", ");
+      return `
+        <div class="fresh-card ${ad.featured ? "boosted-card" : ""}">
+          <div class="fresh-thumb-wrap" onclick="openAdDetail(${ad.id})">
+            <img class="fresh-thumb-img" src="${escapeHtml(ad.img)}" alt="${escapeHtml(ad.title)}" />
+            ${ad.featured ? `<span class="featured-tag">FEATURED</span>` : ""}
+            <button type="button" class="heart-btn" onclick="event.stopPropagation();toggleLike(${ad.id})">${liked ? "❤️" : "🤍"}</button>
+          </div>
+          <div class="fresh-body" onclick="openAdDetail(${ad.id})">
+            <div class="fresh-price">NPR ${Number(ad.price).toLocaleString()}</div>
+            <div class="fresh-title">${escapeHtml(ad.title)}</div>
+            <div class="fresh-loc">📍 ${escapeHtml(locShort)} • ${distLabel}</div>
+          </div>
+          <div class="fresh-card-foot">
+            <a href="${escapeHtml(getMapUrl(ad))}" target="_blank" rel="noopener" onclick="event.stopPropagation();" style="color:#0f766e;font-weight:800;text-decoration:none;">🗺️ Map</a>
+            <button type="button" class="mini-boost-btn" onclick="event.stopPropagation();boostAdById(${ad.id})">⚡ Boost (${ruleState.boosts})</button>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderFreshAds() {
+      const loc = document.getElementById("locationSelect").value;
+      const q = document.getElementById("searchInput").value.trim().toLowerCase();
+      const catDrop = document.getElementById("categoryDropdown").value;
+      const activeCat = catDrop !== "All" ? catDrop : selectedCategory;
+
+      // Detect suspicious script/SQL injection search probes
+      if (/(<script|javascript:|drop\s+table|union\s+select|\bor\s+1=1\b)/i.test(q)) {
+        recordSecurityIncident(authState.boundAccount ? authState.boundAccount.idCode : "Search Visitor", `Suspicious query probe: ${q.slice(0, 40)}`);
+      }
+
+      let list = adsData.filter((ad) => {
+        const locOk = loc === "All Nepal" || ad.district === loc;
+        const catOk = activeCat === "All" || ad.category === activeCat;
+        const hay = `${ad.title} ${ad.category} ${ad.district || ""} ${ad.city || ""} ${ad.ward || ""} ${ad.place || ""}`.toLowerCase();
+        const qOk = !q || hay.includes(q);
+        return locOk && catOk && qOk;
+      });
+
+      const sortVal = document.getElementById("sortSelect").value;
+      if (sortVal === "low") list = [...list].sort((a, b) => a.price - b.price);
+      else if (sortVal === "high") list = [...list].sort((a, b) => b.price - a.price);
+      else if (sortVal === "nearest") list = [...list].sort((a, b) => getAdDistanceKm(a) - getAdDistanceKm(b));
+      else list = [...list].sort((a, b) => Number(b.featured) - Number(a.featured));
+
+      document.getElementById("freshHeading").textContent =
+        `${activeCat === "All" ? "Fresh recommendations" : activeCat} • ${loc} (${list.length})`;
+
+      document.getElementById("freshGrid").innerHTML =
+        list.map(buildAdCardHtml).join("") || `<div style="grid-column:1/-1;text-align:center;padding:18px;color:#64748b;">यो फिल्टरमा कुनै Ad भेटिएन।</div>`;
+    }
+
+    document.getElementById("locateMeBtn").addEventListener("click", () => {
+      if (!navigator.geolocation) {
+        showToast("Browser geolocation उपलब्ध छैन।");
+        return;
+      }
+      navigator.geolocation.getCurrentPosition(
+        (pos) => {
+          buyerCoords = { lat: pos.coords.latitude, lng: pos.coords.longitude, label: "Your GPS Location" };
+          persistState();
+          renderFreshAds();
+          showToast("तपाईंको हालको लोकेसन अनुसार दूरी अपडेट भयो।");
+        },
+        () => showToast("लोकेसन अनुमति दिइएन — Pokhara बाट दूरी देखाइँदैछ।")
+      );
+    });
+
+    window.boostAdById = function(id) {
+      if (isCurrentUserBanned()) {
+        showToast("तपाईंको ID Banned छ — Boost गर्न मिल्दैन।");
+        return;
+      }
+      const ad = adsData.find((a) => a.id === id);
+      if (!ad) return;
+      if (ruleState.boosts <= 0) {
+        showToast("Boost सकियो — सीमित Boost लिन Promotion Mode छान्नुहोस्।");
+        document.getElementById("bhPromoModal").classList.add("open");
+        return;
+      }
+      ruleState.boosts -= 1;
+      ad.featured = true;
+      persistState();
+      updatePlanUI();
+      renderFreshAds();
+      renderMyAds();
+      renderAccount();
+      showToast(`Boosted: ${ad.title} (Boosts left: ${ruleState.boosts})`);
+    };
+
+    window.toggleLike = function(id) {
+      const idx = wishlist.indexOf(id);
+      if (idx === -1) wishlist.push(id);
+      else wishlist.splice(idx, 1);
+      persistState();
+      renderFreshAds();
+      renderMyAds();
+      updateDetailHeart();
+    };
+
+    function updateDetailHeart() {
+      document.getElementById("detailHeartBtn").textContent = wishlist.includes(activeAd.id) ? "❤️" : "🤍";
+    }
+
+    function updateLandEstimator() {
+      const r = Math.max(0, Number(document.getElementById("landRopani").value) || 0);
+      const a = Math.max(0, Number(document.getElementById("landAana").value) || 0);
+      const p = Math.max(0, Number(document.getElementById("landPaisa").value) || 0);
+      const d = Math.max(0, Number(document.getElementById("landDaam").value) || 0);
+      const daams = (((r * 16 + a) * 4 + p) * 4) + d;
+      const sqFt = daams * 21.390625;
+      const sqM = sqFt * 0.092903;
+      document.getElementById("landResultText").textContent = `Area: ${sqM.toFixed(1)} sq.m • ${sqFt.toFixed(0)} sq.ft`;
+    }
+
+    ["landRopani", "landAana", "landPaisa", "landDaam"].forEach((id) => {
+      document.getElementById(id).addEventListener("input", updateLandEstimator);
+    });
+
+    window.openAdDetail = function(id) {
+      const found = adsData.find((a) => a.id === id);
+      if (!found) return;
+      activeAd = found;
+      const fullAddr = formatAdLocationShort(activeAd);
+      const km = getAdDistanceKm(activeAd);
+
+      document.getElementById("detailTopTitle").textContent = activeAd.title;
+      document.getElementById("detailHeroImg").src = activeAd.img;
+      document.getElementById("detailFeaturedBadge").style.display = activeAd.featured ? "inline-block" : "none";
+      document.getElementById("detailTitleText").textContent = activeAd.title;
+      document.getElementById("detailPriceText").textContent = `NPR ${Number(activeAd.price).toLocaleString()}`;
+      document.getElementById("detailLocText").textContent = `📍 ${fullAddr} • ${activeAd.category}`;
+      document.getElementById("detailDistanceText").textContent =
+        `Distance from ${buyerCoords.label}: ~${km < 1 ? Math.round(km * 1000) + " m" : km.toFixed(1) + " km"}`;
+      document.getElementById("detailExactAddrText").textContent = fullAddr;
+      document.getElementById("detailOpenMapLink").href = getMapUrl(activeAd);
+
+      const rows = {
+        Category: activeAd.category,
+        District: activeAd.district || "-",
+        City: activeAd.city || "-",
+        Ward: activeAd.ward || "-",
+        Place: activeAd.place || "-",
+        ...(activeAd.specs || {})
+      };
+      document.getElementById("detailDynamicRows").innerHTML = Object.entries(rows).map(([k, v]) => `
+        <div class="info-row"><span style="color:var(--muted);">${escapeHtml(k)}</span><strong>${escapeHtml(v)}</strong></div>
+      `).join("");
+
+      document.getElementById("detailDescText").textContent = activeAd.desc;
+      document.getElementById("sellerNameText").textContent = activeAd.seller;
+      document.getElementById("detailAdIdText").textContent = `AD ID: ${activeAd.id}`;
+      document.getElementById("detailCallLink").href = `tel:${activeAd.phone || SUPPORT_PHONE}`;
+      updateDetailHeart();
+
+      const sim = adsData.filter((a) => a.category === activeAd.category && a.id !== activeAd.id);
+      const fallbackSim = sim.length ? sim : adsData.filter((a) => a.id !== activeAd.id).slice(0, 3);
+      document.getElementById("similarGrid").innerHTML = fallbackSim.map((s) => `
+        <div class="fresh-card" onclick="openAdDetail(${s.id})">
+          <div class="fresh-thumb-wrap">
+            <img class="fresh-thumb-img" src="${escapeHtml(s.img)}" alt="${escapeHtml(s.title)}" />
+          </div>
+          <div class="fresh-body">
+            <div class="fresh-price">NPR ${Number(s.price).toLocaleString()}</div>
+            <div class="fresh-title">${escapeHtml(s.title)}</div>
+            <div class="fresh-loc">📍 ${escapeHtml(formatAdLocationShort(s))}</div>
+          </div>
+        </div>
+      `).join("");
+
+      setupOfferChips(activeAd.price);
+      setView("detail");
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    };
+
+    // Reporting a Fake Ad removes the ad and bans its owner ID if user-created
+    document.getElementById("reportAdBtn").addEventListener("click", () => {
+      const target = activeAd;
+      if (!target) return;
+      adsData = adsData.filter((a) => a.id !== target.id);
+      if (target.ownerId && target.ownerId !== "BH-OFFICIAL") {
+        if (!authState.bannedIds.includes(target.ownerId)) authState.bannedIds.push(target.ownerId);
+        recordSecurityIncident(target.ownerId, `ID BANNED after Fake Ad report on "${target.title}"`);
+      } else {
+        recordSecurityIncident(`Ad #${target.id}`, `Fake Ad reported & removed: "${target.title}"`);
+      }
+      persistState();
+      updatePlanUI();
+      renderFreshAds();
+      renderMyAds();
+      renderAccount();
+      setView("home");
+      showToast("Fake Ad हटाइयो र सम्बन्धित ID Banned गरियो।");
+    });
+
+    function setupOfferChips(basePrice) {
+      const safeBase = Number(basePrice) || 1000;
+      const values = [
+        safeBase,
+        Math.max(100, Math.round(safeBase * 0.95)),
+        Math.max(100, Math.round(safeBase * 0.9)),
+        Math.max(100, Math.round(safeBase * 0.85))
+      ];
+      selectedOffer = values[0];
+      document.getElementById("selectedOfferAmount").textContent = selectedOffer.toLocaleString();
+
+      document.getElementById("offerChipsRow").innerHTML = values.map((val, i) => `
+        <button type="button" class="offer-chip ${i === 0 ? "active" : ""}" onclick="pickOffer(${val}, this)">NPR ${val.toLocaleString()}</button>
+      `).join("");
+    }
+
+    window.pickOffer = function(val, btnEl) {
+      selectedOffer = val;
+      document.getElementById("selectedOfferAmount").textContent = val.toLocaleString();
+      document.querySelectorAll(".offer-chip").forEach((c) => c.classList.remove("active"));
+      if (btnEl) btnEl.classList.add("active");
+    };
+
+    function getActiveThread() {
+      return threads.find((t) => t.id === activeThreadId) || threads[0];
+    }
+
+    function renderChats() {
+      const visibleThreads = threads.filter((t) => chatFilter === "ALL" || t.type === chatFilter);
+      if (!visibleThreads.some((t) => t.id === activeThreadId) && visibleThreads.length) {
+        activeThreadId = visibleThreads[0].id;
+      }
+
+      document.getElementById("chatThreadsList").innerHTML = visibleThreads.map((t) => {
+        const lastMsg = t.messages[t.messages.length - 1];
+        return `
+          <div class="thread-item ${t.id === activeThreadId ? "active" : ""}" onclick="selectThread('${t.id}')">
+            <div style="min-width:0;">
+              <div style="font-size:0.8rem;font-weight:800;">${escapeHtml(t.peer)} • <span style="color:#0f766e;">${escapeHtml(t.type)}</span></div>
+              <div style="font-size:0.74rem;color:#334155;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${escapeHtml(t.adTitle)}</div>
+              <div style="font-size:0.7rem;color:#64748b;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${escapeHtml(lastMsg ? lastMsg.text : "")}</div>
+            </div>
+            <strong style="font-size:0.78rem;white-space:nowrap;">NPR ${Number(t.price).toLocaleString()}</strong>
+          </div>
+        `;
+      }).join("") || `<div style="font-size:0.78rem;color:#64748b;padding:8px;">यो ट्याबमा कुनै च्याट छैन।</div>`;
+
+      const th = getActiveThread();
+      if (!th) return;
+      document.getElementById("chatPeerTitle").textContent = th.peer;
+      document.getElementById("chatAdSubtitle").textContent = `${th.adTitle} • NPR ${Number(th.price).toLocaleString()}`;
+      document.getElementById("chatMessagesBox").innerHTML = th.messages.map((m) => `
+        <div style="margin-bottom:6px;padding:7px 9px;background:#ffffff;border-radius:8px;border:1px solid #e2e8f0;">
+          <strong>${escapeHtml(m.sender)}:</strong> ${escapeHtml(m.text)}
+        </div>
+      `).join("");
+      const box = document.getElementById("chatMessagesBox");
+      box.scrollTop = box.scrollHeight;
+    }
+
+    window.selectThread = function(id) {
+      activeThreadId = id;
+      renderChats();
+    };
+
+    document.querySelectorAll("#chatFilterTabs .olx-subtab-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll("#chatFilterTabs .olx-subtab-btn").forEach((b) => b.classList.remove("active"));
+        btn.classList.add("active");
+        chatFilter = btn.dataset.cfilter;
+        renderChats();
+      });
+    });
+
+    document.getElementById("sendOfferBtn").addEventListener("click", () => {
+      const th = getActiveThread();
+      if (!th) return;
+      th.messages.push({ sender: "You", text: `Offered NPR ${selectedOffer.toLocaleString()} for "${th.adTitle}".` });
+      persistState();
+      renderChats();
+      showToast(`Offer sent: NPR ${selectedOffer.toLocaleString()}`);
+    });
+
+    document.getElementById("chatForm").addEventListener("submit", (e) => {
+      e.preventDefault();
+      const th = getActiveThread();
+      const inp = document.getElementById("chatInput");
+      const txt = inp.value.trim();
+      if (!th || !txt) return;
+      th.messages.push({ sender: "You", text: txt });
+      persistState();
+      inp.value = "";
+      renderChats();
+    });
+
+    document.getElementById("tabMakeOffer").addEventListener("click", () => {
+      document.getElementById("tabMakeOffer").classList.add("active");
+      document.getElementById("tabDirectChat").classList.remove("active");
+      document.getElementById("makeOfferPanel").style.display = "block";
+    });
+
+    document.getElementById("tabDirectChat").addEventListener("click", () => {
+      document.getElementById("tabDirectChat").classList.add("active");
+      document.getElementById("tabMakeOffer").classList.remove("active");
+      document.getElementById("makeOfferPanel").style.display = "none";
+    });
+
+    function generateHelpAutoReply(question) {
+      const q = question.toLowerCase();
+      if (q.includes("pay") || q.includes("esewa") || q.includes("txn") || q.includes("transaction") || q.includes("payment") || q.includes("paisa") || q.includes("भुक्तानी")) {
+        return `Payment समस्या देखिएमा तलको "Direct Call" वा "WhatsApp Message" (${SUPPORT_PHONE}) थिचेर Transaction Code पठाउनुहोस् — सिधै सहयोग गरिनेछ।`;
+      }
+      if (q.includes("ban") || q.includes("fake")) {
+        return `Fake Ad पोस्ट गरेमा वा Fake भनी प्रमाणित भएमा सम्बन्धित ID तुरुन्त Banned हुन्छ र Security Log मा रेकर्ड बस्छ।`;
+      }
+      if (q.includes("google") || q.includes("fb") || q.includes("mobile") || q.includes("sign")) {
+        return `एउटा Google ID एक पटक मात्र Sign Up हुन्छ; बनेको ID सँग FB र Mobile जोडिन्छ र दोहोरो Sign Up रोकिन्छ।`;
+      }
+      return `Auto-Reply: तपाईंको प्रश्न दर्ता भयो। थप सहायता वा Payment Issue का लागि Call / WhatsApp (${SUPPORT_PHONE}) प्रयोग गर्न सक्नुहुन्छ।`;
+    }
+
+    function renderHelpChat() {
+      document.getElementById("helpChatBox").innerHTML = helpMessages.map((m) => `
+        <div style="margin-bottom:6px;padding:7px 9px;background:#ffffff;border-radius:8px;border:1px solid #e2e8f0;">
+          <strong>${escapeHtml(m.sender)}:</strong> ${escapeHtml(m.text)}
+        </div>
+      `).join("");
+      const box = document.getElementById("helpChatBox");
+      box.scrollTop = box.scrollHeight;
+    }
+
+    function askHelp(qText) {
+      helpMessages.push({ sender: "You", text: qText });
+      helpMessages.push({ sender: "Auto-Reply", text: generateHelpAutoReply(qText) });
+      persistState();
+      renderHelpChat();
+    }
+
+    document.querySelectorAll(".help-q-btn").forEach((btn) => {
+      btn.addEventListener("click", () => askHelp(btn.dataset.hq));
+    });
+
+    document.getElementById("helpChatForm").addEventListener("submit", (e) => {
+      e.preventDefault();
+      const inp = document.getElementById("helpChatInput");
+      const txt = inp.value.trim();
+      if (!txt) return;
+      askHelp(txt);
+      inp.value = "";
+    });
+
+    function renderMyAds() {
+      let list = adsData;
+      if (myAdsSubtab === "FEATURED") list = adsData.filter((a) => a.featured);
+      else if (myAdsSubtab === "SAVED") list = adsData.filter((a) => wishlist.includes(a.id));
+
+      document.getElementById("myAdsGrid").innerHTML =
+        list.map(buildAdCardHtml).join("") || `<div style="grid-column:1/-1;text-align:center;padding:18px;color:#64748b;">यहाँ देखाउन कुनै Ad छैन।</div>`;
+    }
+
+    document.querySelectorAll("#myAdsSubtabs .olx-subtab-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll("#myAdsSubtabs .olx-subtab-btn").forEach((b) => b.classList.remove("active"));
+        btn.classList.add("active");
+        myAdsSubtab = btn.dataset.mtab;
+        renderMyAds();
+      });
+    });
+
+    function renderSecurityLogs() {
+      document.getElementById("securityLogsList").innerHTML = securityLogs.map((l) => `
+        <div class="log-item">
+          <div><strong>${escapeHtml(l.reason)}</strong></div>
+          <div style="margin-top:3px;">Actor/ID: <strong>${escapeHtml(l.actor)}</strong> • 📍 ${escapeHtml(l.location)}</div>
+          <div style="font-size:0.7rem;color:#991b1b;margin-top:2px;">🕒 ${escapeHtml(l.time)}</div>
+        </div>
+      `).join("");
+    }
+
+    function renderAccount() {
+      const acc = authState.boundAccount;
+      const banned = isCurrentUserBanned();
+      const idSummary = acc
+        ? `ID: ${acc.idCode} • Google: ${acc.googleId} • FB: ${acc.fbHandle} • Mobile: ${acc.mobile}`
+        : "Not bound yet — Click 'Sign Up / ID' to bind once.";
+
+      document.getElementById("accountSummaryBox").innerHTML = `
+        <div class="account-profile-card">
+          <div>
+            <div style="font-size:1rem;font-weight:900;">Bijay Adhikari ${banned ? '<span style="color:#dc2626;">[BANNED]</span>' : ''}</div>
+            <div style="font-size:0.78rem;color:var(--muted);">eSewa &amp; Call: ${SUPPORT_PHONE} • Pokhara-18, Kaski</div>
+            <div style="font-size:0.74rem;color:${banned ? '#dc2626' : '#0f766e'};font-weight:700;margin-top:4px;">${escapeHtml(idSummary)}</div>
+          </div>
+          <button type="button" class="bh-btn-promo" id="accOpenPromoBtn">Promotion Mode</button>
+        </div>
+        <div class="account-menu-list">
+          <button type="button" class="account-menu-row" id="accGoLogs"><span>🛡️ Hack Attempt &amp; Location Logs (${securityLogs.length})</span><span>&rsaquo;</span></button>
+          <button type="button" class="account-menu-row" id="accGoHelpSupport"><span>🎧 Help &amp; Support (Auto-Reply &amp; Payment Help)</span><span>&rsaquo;</span></button>
+          <button type="button" class="account-menu-row" id="accGoMyAds"><span>📄 My Ads &amp; Favourites (${wishlist.length} saved)</span><span>&rsaquo;</span></button>
+          <button type="button" class="account-menu-row" id="accGoChats"><span>💬 Chats &amp; Offers (${threads.length} threads)</span><span>&rsaquo;</span></button>
+          <button type="button" class="account-menu-row" id="accGoSell"><span>➕ Post New Ad</span><span>&rsaquo;</span></button>
+          <button type="button" class="account-menu-row" id="accResetDemo"><span>🔄 Reset Local Demo Data</span><span>&rsaquo;</span></button>
+        </div>
+      `;
+      document.getElementById("accOpenPromoBtn").addEventListener("click", () => promoModal.classList.add("open"));
+      document.getElementById("accGoLogs").addEventListener("click", () => { renderSecurityLogs(); setView("logs"); });
+      document.getElementById("accGoHelpSupport").addEventListener("click", () => { renderHelpChat(); setView("help"); });
+      document.getElementById("accGoMyAds").addEventListener("click", () => { renderMyAds(); setView("myAds"); });
+      document.getElementById("accGoChats").addEventListener("click", () => { renderChats(); setView("chats"); });
+      document.getElementById("accGoSell").addEventListener("click", openPostModal);
+      document.getElementById("accResetDemo").addEventListener("click", () => {
+        localStorage.removeItem(STORAGE_KEY);
+        location.reload();
+      });
+    }
+
+    document.getElementById("backFromLogsBtn").addEventListener("click", () => { renderAccount(); setView("account"); });
+    document.getElementById("backToAccountBtn").addEventListener("click", () => { renderAccount(); setView("account"); });
+
+    document.getElementById("detailBackBtn").addEventListener("click", () => setView("home"));
+    document.getElementById("detailChatBtn").addEventListener("click", () => {
+      setupOfferChips(activeAd.price);
+      renderChats();
+      setView("chats");
+    });
+
+    document.getElementById("navHome").addEventListener("click", () => setView("home"));
+    document.getElementById("logoHome").addEventListener("click", () => setView("home"));
+    document.getElementById("navChats").addEventListener("click", () => { renderChats(); setView("chats"); });
+    document.getElementById("navMyAds").addEventListener("click", () => { renderMyAds(); setView("myAds"); });
+    document.getElementById("navAccount").addEventListener("click", () => { renderAccount(); setView("account"); });
+
+    document.querySelectorAll("#categoryStrip .bh-cat-chip").forEach((chip) => {
+      chip.addEventListener("click", () => {
+        document.querySelectorAll("#categoryStrip .bh-cat-chip").forEach((c) => c.classList.remove("active"));
+        chip.classList.add("active");
+        selectedCategory = chip.dataset.cat;
+        document.getElementById("categoryDropdown").value = "All";
+        renderFreshAds();
+      });
+    });
+
+    document.getElementById("categoryDropdown").addEventListener("change", (e) => {
+      selectedCategory = e.target.value;
+      document.querySelectorAll("#categoryStrip .bh-cat-chip").forEach((c) => {
+        c.classList.toggle("active", c.dataset.cat === selectedCategory);
+      });
+      renderFreshAds();
+    });
+
+    document.getElementById("searchInput").addEventListener("input", renderFreshAds);
+    document.getElementById("locationSelect").addEventListener("change", renderFreshAds);
+    document.getElementById("sortSelect").addEventListener("change", renderFreshAds);
+
+    const promoModal = document.getElementById("bhPromoModal");
+    document.getElementById("openPromoBtn").addEventListener("click", () => promoModal.classList.add("open"));
+    document.getElementById("closePromoModal").addEventListener("click", () => promoModal.classList.remove("open"));
+
+    document.querySelectorAll(".promo-select-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll(".promo-card").forEach((c) => c.classList.remove("active-pack"));
+        btn.closest(".promo-card").classList.add("active-pack");
+        ruleState.selectedPlan = {
+          name: btn.dataset.plan,
+          price: Number(btn.dataset.price),
+          days: Number(btn.dataset.days),
+          boosts: Number(btn.dataset.boosts)
+        };
+        document.getElementById("selectedPlanText").textContent =
+          `Selected: ${ruleState.selectedPlan.name} (NPR ${ruleState.selectedPlan.price} to ${SUPPORT_PHONE})`;
+      });
+    });
+
+    let failedTxnAttempts = 0;
+    document.getElementById("esewaVerifyForm").addEventListener("submit", (e) => {
+      e.preventDefault();
+      if (isCurrentUserBanned()) {
+        recordSecurityIncident(authState.boundAccount ? authState.boundAccount.idCode : "Banned User", "Banned ID attempted payment verification");
+        showToast("तपाईंको ID Banned छ — Payment मान्य हुँदैन।");
+        return;
+      }
+
+      const code = document.getElementById("esewaTxnInput").value.trim().toUpperCase();
+      const msg = document.getElementById("promoMsg");
+      if (!/^(ESW|ESEWA)[-_]?[A-Z0-9]{5,14}$/.test(code)) {
+        failedTxnAttempts += 1;
+        recordSecurityIncident(authState.boundAccount ? authState.boundAccount.idCode : "Guest", `Invalid/suspicious txn code (#${failedTxnAttempts}): ${code}`);
+        msg.textContent = "मान्य eSewa Transaction Code (जस्तै ESW...) हाल्नुहोस्।";
+        msg.className = "bh-msg show err";
+        return;
+      }
+
+      const now = Date.now();
+      ruleState.generation += 1;
+      ruleState.promoPlan = ruleState.selectedPlan.name;
+      ruleState.promoExpiresAt = now + (ruleState.selectedPlan.days * DAY_MS);
+      ruleState.boosts += ruleState.selectedPlan.boosts;
+
+      persistState();
+      updatePlanUI();
+      renderFreshAds();
+      renderAccount();
+      msg.textContent = `सक्रिय भयो (${code}) • Unlimited Posts + ${ruleState.selectedPlan.boosts} Boosts थपियो।`;
+      msg.className = "bh-msg show ok";
+    });
+
+    const postModal = document.getElementById("bhPostModal");
+    function openPostModal() {
+      if (isCurrentUserBanned()) {
+        recordSecurityIncident(authState.boundAccount ? authState.boundAccount.idCode : "Banned User", "Banned ID attempted posting an ad");
+        showToast("तपाईंको ID Fake/नियम उल्लङ्घनका कारण Banned गरिएको छ।");
+        return;
+      }
+      updatePlanUI();
+      if (!canPostAd()) {
+        showToast("थप पोस्ट गर्न Promotion Mode छान्नुहोस् (Unlimited Post + Boosts)।");
+        promoModal.classList.add("open");
+        return;
+      }
+      renderCategoryFormFields(document.getElementById("newCat").value);
+      postModal.classList.add("open");
+    }
+    document.getElementById("topSellBtn").addEventListener("click", openPostModal);
+    document.getElementById("navPlus").addEventListener("click", openPostModal);
+    document.getElementById("myAdsSellBtn").addEventListener("click", openPostModal);
+    document.getElementById("closePostModal").addEventListener("click", () => postModal.classList.remove("open"));
+
+    document.getElementById("postAdForm").addEventListener("submit", (e) => {
+      e.preventDefault();
+      if (isCurrentUserBanned() || !canPostAd()) {
+        postModal.classList.remove("open");
+        return;
+      }
+
+      const cat = document.getElementById("newCat").value;
+      const title = document.getElementById("newTitle").value.trim();
+      const price = Number(document.getElementById("newPrice").value) || 0;
+      const district = document.getElementById("newDistrict").value;
+      const city = document.getElementById("newCity").value;
+      const ward = document.getElementById("newWard").value.trim();
+      const place = document.getElementById("newPlace").value.trim();
+      const desc = document.getElementById("newDesc").value.trim();
+      if (!title) return;
+
+      // Auto-ban if obvious fake/scam/spam keywords are posted
+      const combinedText = `${title} ${desc}`.toLowerCase();
+      if (/(fake\s*ad|scam|fraud|free\s*iphone\s*100|lottery\s*winner|100%\s*fake)/i.test(combinedText)) {
+        postModal.classList.remove("open");
+        banCurrentUser(`Auto-detected Fake/Scam Ad content: "${title}"`);
+        showToast("Fake Ad पत्ता लाग्यो — तपाईंको ID तुरुन्त Banned गरियो!");
+        return;
+      }
+
+      const dCoords = NEPAL_DISTRICTS[district] || { lat: 28.209, lng: 83.985 };
+      const cfg = CATEGORY_FORMS[cat] || CATEGORY_FORMS["Furniture"];
+      const specs = {};
+      cfg.fields.forEach((f) => {
+        const key = f.id.replace(/^spec_/, "");
+        specs[key] = (document.getElementById(f.id)?.value || "").trim() || "-";
+      });
+
+      adsData.unshift({
+        id: Math.floor(1000 + Math.random() * 9000),
+        title,
+        price,
+        category: cat,
+        district,
+        city,
+        ward,
+        place,
+        lat: dCoords.lat,
+        lng: dCoords.lng,
+        featured: false,
+        ownerId: authState.boundAccount ? authState.boundAccount.idCode : "UNLINKED-USER",
+        specs,
+        desc,
+        seller: "Bijay Adhikari",
+        phone: SUPPORT_PHONE,
+        img: makeSvg(`${cat} • ${district}`, "#0f766e", "#ffffff")
+      });
+
+      if (!isPromoActive()) {
+        ruleState.initialFreeUsed += 1;
+      }
+
+      persistState();
+      updatePlanUI();
+      renderAccount();
+      postModal.classList.remove("open");
+      e.target.reset();
+      document.getElementById("newDistrict").value = district;
+      populateCitiesForDistrict(district);
+      renderCategoryFormFields(document.getElementById("newCat").value);
+      setView("home");
+      renderFreshAds();
+      renderMyAds();
+      showToast("Ad published!");
+    });
+
+    populateLocationSelects();
+    renderCategoryFormFields(document.getElementById("newCat").value);
+    updatePlanUI();
+    renderFreshAds();
+    renderChats();
+    renderMyAds();
+    renderAccount();
+    renderHelpChat();
+  </script>
+</body>
+</html>
