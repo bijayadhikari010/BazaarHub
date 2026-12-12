@@ -50,7 +50,7 @@
     }
 
     .bh-logo {
-      font-size: 1.2rem;
+      font-size: 1.18rem;
       font-weight: 800;
       color: var(--teal);
       cursor: pointer;
@@ -59,14 +59,14 @@
     .bh-controls {
       display: flex;
       align-items: center;
-      gap: 6px;
+      gap: 5px;
       flex-wrap: wrap;
     }
 
     .bh-select, .bh-btn-sell, .bh-btn-promo, .bh-btn-auth {
-      padding: 6px 10px;
+      padding: 6px 9px;
       border-radius: 999px;
-      font-size: 0.75rem;
+      font-size: 0.72rem;
       font-weight: 700;
       cursor: pointer;
       border: 1px solid var(--border);
@@ -75,10 +75,28 @@
       white-space: nowrap;
     }
 
+    .bh-select {
+      max-width: 145px;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
     .bh-btn-auth {
       background: #eff6ff;
       border-color: #93c5fd;
       color: #1d4ed8;
+    }
+
+    .bh-btn-auth.bound {
+      background: #ecfdf5;
+      border-color: #34d399;
+      color: #065f46;
+    }
+
+    .bh-btn-auth.banned {
+      background: #fef2f2;
+      border-color: #fca5a5;
+      color: #b91c1c;
     }
 
     .bh-btn-promo {
@@ -497,6 +515,22 @@
       flex-wrap: wrap;
     }
 
+    .account-avatar-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .account-avatar-img {
+      width: 54px;
+      height: 54px;
+      border-radius: 50%;
+      object-fit: cover;
+      border: 2px solid var(--teal);
+      background: #e2e8f0;
+      flex-shrink: 0;
+    }
+
     .account-menu-list {
       display: flex;
       flex-direction: column;
@@ -524,6 +558,72 @@
 
     .account-menu-row:last-child {
       border-bottom: none;
+    }
+
+    .account-menu-row.logout-row {
+      color: #b91c1c;
+      background: #fef2f2;
+    }
+
+    .bh-subbox {
+      border: 1px solid var(--border);
+      background: #f8fafc;
+      border-radius: 12px;
+      padding: 12px;
+      margin-bottom: 10px;
+    }
+
+    .bh-light-field {
+      margin-bottom: 8px;
+    }
+
+    .bh-light-field label {
+      display: block;
+      font-size: 0.75rem;
+      font-weight: 700;
+      color: #334155;
+      margin-bottom: 4px;
+    }
+
+    .bh-light-field input,
+    .bh-light-field select,
+    .bh-light-field textarea {
+      width: 100%;
+      padding: 8px 10px;
+      border-radius: 9px;
+      border: 1px solid #cbd5e1;
+      background: #ffffff;
+      color: var(--ink);
+      font-size: 0.83rem;
+    }
+
+    .bh-action-row {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-top: 8px;
+    }
+
+    .btn-primary-sm {
+      padding: 8px 12px;
+      border-radius: 9px;
+      border: none;
+      background: var(--blue);
+      color: #ffffff;
+      font-size: 0.78rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .btn-secondary-sm {
+      padding: 8px 12px;
+      border-radius: 9px;
+      border: 1px solid #cbd5e1;
+      background: #ffffff;
+      color: var(--ink);
+      font-size: 0.78rem;
+      font-weight: 700;
+      cursor: pointer;
     }
 
     .log-item {
@@ -736,21 +836,22 @@
 
     .bh-modal-box {
       width: 100%;
-      max-width: 495px;
+      max-width: 460px;
       max-height: 92vh;
       overflow-y: auto;
       background: linear-gradient(180deg, #132642 0%, var(--modal-bg) 100%);
       color: #f8fafc;
-      border: 1px solid rgba(245, 158, 11, 0.35);
-      border-radius: 22px;
-      padding: 18px 16px 22px;
+      border: 1px solid rgba(148, 163, 184, 0.24);
+      border-radius: 20px;
+      padding: 18px 16px 20px;
+      box-shadow: 0 20px 44px rgba(0, 0, 0, 0.45);
     }
 
     .bh-modal-head {
       display: flex;
       align-items: center;
       justify-content: space-between;
-      margin-bottom: 12px;
+      margin-bottom: 14px;
     }
 
     .bh-modal-close {
@@ -762,6 +863,127 @@
       color: #f8fafc;
       font-size: 1.1rem;
       cursor: pointer;
+    }
+
+    .bh-auth-tabs {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      background: #07101d;
+      padding: 4px;
+      border-radius: 12px;
+      border: 1px solid rgba(148, 163, 184, 0.2);
+      margin-bottom: 14px;
+    }
+
+    .bh-auth-tab {
+      padding: 9px 10px;
+      border-radius: 9px;
+      border: none;
+      background: transparent;
+      color: #cbd5e1;
+      font-weight: 800;
+      font-size: 0.82rem;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .bh-auth-tab.active {
+      background: #f59e0b;
+      color: #091322;
+    }
+
+    .bh-auth-note {
+      background: rgba(15, 29, 51, 0.85);
+      border: 1px solid rgba(148, 163, 184, 0.18);
+      border-radius: 11px;
+      padding: 9px 11px;
+      font-size: 0.76rem;
+      color: #cbd5e1;
+      line-height: 1.45;
+      margin-bottom: 12px;
+    }
+
+    .bh-auto-id-box {
+      background: rgba(16, 185, 129, 0.12);
+      border: 1px solid rgba(52, 211, 153, 0.45);
+      border-radius: 11px;
+      padding: 9px 11px;
+      font-size: 0.78rem;
+      color: #a7f3d0;
+      margin-bottom: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .bh-pw-hint {
+      font-size: 0.72rem;
+      color: #94a3b8;
+      margin-top: 5px;
+      line-height: 1.35;
+    }
+
+    .bh-pw-wrap {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .bh-pw-wrap input {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .bh-pw-toggle {
+      padding: 9px 11px;
+      border-radius: 10px;
+      border: 1px solid rgba(148, 163, 184, 0.35);
+      background: #132642;
+      color: #fde047;
+      font-size: 0.74rem;
+      font-weight: 800;
+      cursor: pointer;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    .bh-otp-row {
+      display: flex;
+      gap: 7px;
+      align-items: center;
+    }
+
+    .bh-otp-row input {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .bh-otp-send {
+      padding: 9px 11px;
+      border-radius: 10px;
+      border: 1px solid #38bdf8;
+      background: #0f172a;
+      color: #7dd3fc;
+      font-weight: 800;
+      font-size: 0.76rem;
+      cursor: pointer;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    .bh-otp-verify {
+      padding: 9px 12px;
+      border-radius: 10px;
+      border: none;
+      background: #10b981;
+      color: #052e16;
+      font-weight: 800;
+      font-size: 0.76rem;
+      cursor: pointer;
+      white-space: nowrap;
+      flex-shrink: 0;
     }
 
     .qr-box {
@@ -823,25 +1045,30 @@
     }
 
     .bh-field {
-      margin-bottom: 10px;
+      margin-bottom: 11px;
     }
 
     .bh-field label {
       display: block;
       font-size: 0.78rem;
-      color: #cbd5e1;
-      margin-bottom: 4px;
-      font-weight: 600;
+      color: #e2e8f0;
+      margin-bottom: 5px;
+      font-weight: 700;
     }
 
     .bh-field input, .bh-field select, .bh-field textarea {
       width: 100%;
-      padding: 9px 11px;
+      padding: 10px 12px;
       border-radius: 10px;
-      border: 1px solid rgba(148, 163, 184, 0.25);
+      border: 1px solid rgba(148, 163, 184, 0.26);
       background: #07101d;
       color: #f8fafc;
       font-size: 0.88rem;
+    }
+
+    .bh-field input:focus, .bh-field select:focus, .bh-field textarea:focus {
+      outline: none;
+      border-color: #f59e0b;
     }
 
     .bh-two-col {
@@ -852,14 +1079,15 @@
 
     .bh-submit {
       width: 100%;
-      padding: 11px;
+      padding: 12px;
       border-radius: 11px;
       border: none;
       background: linear-gradient(135deg, #f59e0b, #ea580c);
       color: #091322;
       font-weight: 800;
-      font-size: 0.9rem;
+      font-size: 0.92rem;
       cursor: pointer;
+      margin-top: 2px;
     }
 
     .bh-msg {
@@ -868,6 +1096,7 @@
       padding: 8px 10px;
       border-radius: 10px;
       display: none;
+      line-height: 1.4;
     }
 
     .bh-msg.show.ok {
@@ -902,7 +1131,6 @@
       display: block;
     }
 
-    /* Clean About BazaarHub Modal Styles */
     .bh-about-backdrop {
       position: fixed;
       inset: 0;
@@ -993,7 +1221,7 @@
     <div class="bh-top-row">
       <div class="bh-logo" id="logoHome">BazaarHub</div>
       <div class="bh-controls">
-        <button class="bh-btn-auth" id="openAuthBtn" type="button">Sign Up / ID</button>
+        <button class="bh-btn-auth" id="openAuthBtn" type="button">Sign Up / Login ID</button>
         <select class="bh-select" id="locationSelect" aria-label="District / All Nepal"></select>
         <button class="bh-btn-promo" id="openPromoBtn" type="button">Promotion</button>
         <button class="bh-btn-sell" id="topSellBtn" type="button">+ SELL</button>
@@ -1022,7 +1250,7 @@
   <main class="bh-container">
     <div class="bh-plan-strip" id="planStatusBar">
       <span id="planLabel"><strong>Posts:</strong> Starter Free (0/5)</span>
-      <span id="idStatusLabel"><strong>ID:</strong> Unlinked</span>
+      <span id="idStatusLabel"><strong>ID:</strong> Logged Out</span>
       <span id="boostLabel"><strong>Boosts:</strong> 0</span>
     </div>
 
@@ -1219,7 +1447,7 @@
       </div>
 
       <div class="quick-help-row">
-        <button type="button" class="quick-help-btn help-q-btn" data-hq="Google ID, FB ra Mobile ek choti matra kasari bind huncha?">One-Time ID Bind</button>
+        <button type="button" class="quick-help-btn help-q-btn" data-hq="Mobile, FB ra Gmail OTP verify huda kasari ID bancha?">OTP ID Rule</button>
         <button type="button" class="quick-help-btn help-q-btn" data-hq="Fake ad post garda ID kina ban huncha?">Fake Ad Ban Rule</button>
         <button type="button" class="quick-help-btn help-q-btn" data-hq="eSewa payment issue bhayo, k garne?">Payment Issue</button>
       </div>
@@ -1246,37 +1474,152 @@
     <button class="bh-nav-btn" id="navAccount" type="button">👤 Account</button>
   </nav>
 
-  <!-- One-Time Sign Up & Connected ID Modal -->
+  <!-- Sign Up & Login Modal -->
   <div class="bh-modal-backdrop" id="bhAuthModal">
     <div class="bh-modal-box" role="dialog" aria-modal="true">
       <div class="bh-modal-head">
-        <h2 style="font-size:1.05rem;font-weight:800;">One-Time ID Sign Up &amp; Binding</h2>
+        <h2 style="font-size:1.05rem;font-weight:800;">BazaarHub Account</h2>
         <button class="bh-modal-close" id="closeAuthModal" type="button">&times;</button>
       </div>
-      <div style="font-size:0.75rem;color:#cbd5e1;margin-bottom:10px;line-height:1.45;">
-        एउटा <strong>Google ID</strong> एक पटक मात्र Sign Up हुन्छ। बनेको ID सँग <strong>FB</strong> र <strong>Mobile</strong> जोडिन्छ — अर्को नयाँ Sign Up मा त्यही Google/FB/Mobile प्रयोग गर्न मिल्दैन।
+
+      <div class="bh-auth-tabs">
+        <button type="button" id="modeSignUpBtn" class="bh-auth-tab active">Sign Up (नयाँ खाता)</button>
+        <button type="button" id="modeLoginBtn" class="bh-auth-tab">Login</button>
       </div>
 
-      <form id="oneTimeSignUpForm">
-        <div class="bh-field">
-          <label for="authGoogleId">Google ID (Gmail) — One-Time Only *</label>
-          <input id="authGoogleId" type="email" placeholder="example@gmail.com" required />
+      <!-- SIGN UP PANEL -->
+      <div id="signUpPanel">
+        <div class="bh-auto-id-box">
+          <span><strong>System Assigned ID:</strong> <span id="previewNextBhId">BH-01</span></span>
+          <span style="font-size:0.7rem;color:#6ee7b7;">Auto-generated by BazaarHub</span>
         </div>
-        <div class="bh-field">
-          <label for="authFbHandle">Connected Facebook Profile / ID *</label>
-          <input id="authFbHandle" type="text" placeholder="e.g. fb.com/username or FB ID" required />
+
+        <div class="bh-auth-note">
+          Mobile, Facebook वा Gmail मध्ये कुनै एउटा भरेर <strong>Send OTP → Verify</strong> गर्नुहोस्। तपाईंको ID वेबसाइटले स्वतः <strong>BH-01, BH-02...</strong> बनाएर दिन्छ र तुरुन्त Login गरिदिन्छ।
         </div>
-        <div class="bh-field">
-          <label for="authMobile">Connected Mobile Number (Nepal) *</label>
-          <input id="authMobile" type="tel" placeholder="e.g. 9764504195" required />
+
+        <form id="oneTimeSignUpForm">
+          <div class="bh-field">
+            <label for="authMobile">Mobile Number (+977)</label>
+            <input id="authMobile" type="tel" placeholder="9764504195" />
+          </div>
+
+          <div class="bh-field">
+            <label for="authFbHandle">Facebook Profile / ID</label>
+            <input id="authFbHandle" type="text" placeholder="fb.com/username or FB ID" />
+          </div>
+
+          <div class="bh-field">
+            <label for="authGoogleId">Gmail / Google ID</label>
+            <input id="authGoogleId" type="email" placeholder="example@gmail.com" />
+          </div>
+
+          <div class="bh-field">
+            <label for="authUsername">Display / Login Handle (Optional)</label>
+            <input id="authUsername" type="text" placeholder="Optional — leave blank to use auto BH ID" />
+          </div>
+
+          <div class="bh-field">
+            <label for="authPin">Password *</label>
+            <div class="bh-pw-wrap">
+              <input id="authPin" type="password" placeholder="Create strong password" required />
+              <button type="button" class="bh-pw-toggle" data-pw-target="authPin">Show</button>
+            </div>
+            <div class="bh-pw-hint">Min 8 characters • 1 Big Letter (A–Z) • 1 Number (0–9) • 1 Symbol (@, #, $, !...)</div>
+          </div>
+
+          <div class="bh-field">
+            <label for="authConfirmPin">Confirm Password *</label>
+            <div class="bh-pw-wrap">
+              <input id="authConfirmPin" type="password" placeholder="Re-enter password" required />
+              <button type="button" class="bh-pw-toggle" data-pw-target="authConfirmPin">Show</button>
+            </div>
+          </div>
+
+          <div class="bh-field">
+            <label for="authOtpInput">OTP Verification Code *</label>
+            <div class="bh-otp-row">
+              <input id="authOtpInput" type="text" maxlength="6" placeholder="6-digit OTP" />
+              <button type="button" id="sendOtpBtn" class="bh-otp-send">Send OTP</button>
+              <button type="button" id="verifyOtpBtn" class="bh-otp-verify">Verify</button>
+            </div>
+            <div id="otpStatusText" class="bh-pw-hint">Mobile, FB वा Gmail भरेर 'Send OTP' थिच्नुहोस्।</div>
+          </div>
+
+          <button type="submit" class="bh-submit">Sign Up &amp; Login Now</button>
+          <div class="bh-msg" id="authMsg"></div>
+        </form>
+      </div>
+
+      <!-- LOGIN PANEL -->
+      <div id="loginPanel" style="display:none;">
+        <div class="bh-auth-note">
+          आफ्नो <strong>BH ID</strong> (जस्तै <code>BH-01</code>), <strong>Mobile</strong>, <strong>Gmail</strong> वा <strong>Username</strong> र <strong>Password</strong> हालेर Login गर्नुहोस्। (Default Founder ID: <code>BH-01</code> / <code>9764504195</code>, Password: <code>Password@2026</code>)
         </div>
-        <div class="bh-field">
-          <label for="authPin">Security Passcode / PIN (min 4 chars) *</label>
-          <input id="authPin" type="password" placeholder="Set security PIN" required />
+
+        <form id="usernamePasswordLoginForm">
+          <div class="bh-field">
+            <label for="loginUsername">BH ID / Mobile / Gmail / Username *</label>
+            <input id="loginUsername" type="text" placeholder="e.g. BH-01 or 9764504195" required />
+          </div>
+          <div class="bh-field">
+            <label for="loginPassword">Password *</label>
+            <div class="bh-pw-wrap">
+              <input id="loginPassword" type="password" placeholder="Enter Password" required />
+              <button type="button" class="bh-pw-toggle" data-pw-target="loginPassword">Show</button>
+            </div>
+          </div>
+          <button type="submit" class="bh-submit">Login</button>
+          <div class="bh-msg" id="loginMsg"></div>
+        </form>
+
+        <div style="margin-top:12px;text-align:center;">
+          <button type="button" id="toggleForgotPassBtn" style="background:none;border:none;color:#7dd3fc;font-size:0.78rem;font-weight:700;text-decoration:underline;cursor:pointer;">
+            Forgot Password? Reset via OTP
+          </button>
         </div>
-        <button type="submit" class="bh-submit">Create &amp; Lock One-Time Account</button>
-        <div class="bh-msg" id="authMsg"></div>
-      </form>
+
+        <div id="forgotPassPanel" style="display:none;margin-top:12px;padding-top:12px;border-top:1px solid rgba(148,163,184,0.22);">
+          <div class="bh-auth-note">
+            दर्ता भएको <strong>BH ID / Mobile / Gmail / Username</strong> हालेर OTP Verify गरी नयाँ Password राख्नुहोस्।
+          </div>
+
+          <div class="bh-field">
+            <label for="resetLookupInput">Registered BH ID / Mobile / Gmail / Username *</label>
+            <input id="resetLookupInput" type="text" placeholder="e.g. BH-01 or 9764504195" />
+          </div>
+
+          <div class="bh-field">
+            <label for="resetOtpInput">Reset OTP Code *</label>
+            <div class="bh-otp-row">
+              <input id="resetOtpInput" type="text" maxlength="6" placeholder="6-digit OTP" />
+              <button type="button" id="sendResetOtpBtn" class="bh-otp-send">Send OTP</button>
+              <button type="button" id="verifyResetOtpBtn" class="bh-otp-verify">Verify</button>
+            </div>
+            <div id="resetOtpStatus" class="bh-pw-hint">पहिले 'Send OTP' थिच्नुहोस्।</div>
+          </div>
+
+          <div class="bh-field">
+            <label for="newResetPassword">New Password *</label>
+            <div class="bh-pw-wrap">
+              <input id="newResetPassword" type="password" placeholder="Enter new password" />
+              <button type="button" class="bh-pw-toggle" data-pw-target="newResetPassword">Show</button>
+            </div>
+            <div class="bh-pw-hint">Min 8 characters • 1 Big Letter (A–Z) • 1 Number (0–9) • 1 Symbol</div>
+          </div>
+
+          <div class="bh-field">
+            <label for="confirmResetPassword">Confirm New Password *</label>
+            <div class="bh-pw-wrap">
+              <input id="confirmResetPassword" type="password" placeholder="Re-enter new password" />
+              <button type="button" class="bh-pw-toggle" data-pw-target="confirmResetPassword">Show</button>
+            </div>
+          </div>
+
+          <button type="button" id="saveNewPasswordBtn" class="bh-submit">Save New Password</button>
+          <div class="bh-msg" id="resetPassMsg"></div>
+        </div>
+      </div>
     </div>
   </div>
 
@@ -1342,7 +1685,7 @@
     </div>
   </div>
 
-  <!-- Post Ad Modal -->
+  <!-- Post Ad Modal (Clean, No Duplicate Fields) -->
   <div class="bh-modal-backdrop" id="bhPostModal">
     <div class="bh-modal-box" role="dialog" aria-modal="true">
       <div class="bh-modal-head">
@@ -1410,7 +1753,7 @@
     </div>
   </div>
 
-  <!-- Clean About BazaarHub Modal -->
+  <!-- About BazaarHub Modal -->
   <div class="bh-about-backdrop" id="bhAboutModal" role="dialog" aria-modal="true" aria-labelledby="bhAboutTitle">
     <div class="bh-about-modal">
       <div class="bh-about-head">
@@ -1448,7 +1791,7 @@
 
   <script>
     const SUPPORT_PHONE = "9764504195";
-    const STORAGE_KEY = "bazaarhub_olx_clean_ui_v1";
+    const STORAGE_KEY = "bazaarhub_olx_full_ui_v12";
     const DAY_MS = 24 * 60 * 60 * 1000;
 
     const NEPAL_DISTRICTS = {
@@ -1545,6 +1888,8 @@
       );
     }
 
+    const DEFAULT_AVATAR_SVG = makeSvg("BA", "#0f766e", "#ffffff");
+
     const defaultAds = [
       {
         id: 1001, title: "Suzuki Swift Dzire Car", price: 1850000, category: "Cars",
@@ -1635,13 +1980,46 @@
     }
 
     const saved = (() => {
-      try { return JSON.parse(localStorage.getItem(STORAGE_KEY) || "null"); } catch (_) { return null; }
+      try {
+        return JSON.parse(
+          localStorage.getItem(STORAGE_KEY) ||
+          localStorage.getItem("bazaarhub_olx_full_ui_v11") ||
+          localStorage.getItem("bazaarhub_olx_full_ui_v10") ||
+          localStorage.getItem("bazaarhub_olx_full_ui_v9") ||
+          "null"
+        );
+      } catch (_) { return null; }
     })();
 
-    let adsData = (saved && Array.isArray(saved.adsData) && saved.adsData.length) ? saved.adsData : [...defaultAds];
-    let wishlist = (saved && Array.isArray(saved.wishlist)) ? saved.wishlist : [];
+    const defaultFounderAccount = {
+      idCode: "BH-01",
+      username: "bijay_bh01",
+      password: "Password@2026",
+      mobile: "9764504195",
+      fbHandle: "",
+      googleId: "bijayadhikari010@gmail.com",
+      contactKey: "phone:9764504195",
+      contactLabel: "+977 9764504195",
+      createdAt: new Date().toISOString()
+    };
 
-    let ruleState = (saved && saved.ruleState) ? saved.ruleState : {
+    var adsData = (saved && Array.isArray(saved.adsData) && saved.adsData.length) ? saved.adsData : [...defaultAds];
+    var wishlist = (saved && Array.isArray(saved.wishlist)) ? saved.wishlist : [];
+
+    var profileInfo = (saved && saved.profileInfo) ? saved.profileInfo : {
+      name: "Bijay Adhikari",
+      bio: "Local buyer & seller from Pokhara-18, Kaski, Nepal.",
+      locationLabel: "Pokhara-18, Kaski",
+      photoDataUrl: ""
+    };
+
+    var appSettings = (saved && saved.appSettings) ? saved.appSettings : {
+      defaultDistrict: "All Nepal",
+      distanceUnit: "km",
+      autoOpenAuthOnLogout: true
+    };
+
+    var ruleState = (saved && saved.ruleState) ? saved.ruleState : {
       initialFreeUsed: 0,
       initialFreeCap: 5,
       generation: 0,
@@ -1651,15 +2029,27 @@
       selectedPlan: { name: "Weekly Promotion", price: 30, days: 7, boosts: 3 }
     };
 
-    let authState = (saved && saved.authState) ? saved.authState : {
-      boundAccount: null,
-      usedGoogleIds: [],
-      usedFbHandles: [],
-      usedMobiles: [],
-      bannedIds: []
+    var authState = (saved && saved.authState) ? saved.authState : {
+      boundAccount: defaultFounderAccount,
+      accountsByKey: { "phone:9764504195": defaultFounderAccount },
+      accountsByUsername: { "bijay_bh01": defaultFounderAccount, "bh-01": defaultFounderAccount },
+      bannedIds: [],
+      lastUserSeq: 1
     };
+    if (typeof authState.lastUserSeq !== "number" || authState.lastUserSeq < 1) authState.lastUserSeq = 1;
+    if (!authState.accountsByKey) authState.accountsByKey = {};
+    if (!authState.accountsByUsername) authState.accountsByUsername = {};
+    if (!authState.accountsByKey["phone:9764504195"]) {
+      authState.accountsByKey["phone:9764504195"] = { ...defaultFounderAccount };
+    }
+    if (!authState.accountsByUsername["bijay_bh01"]) {
+      authState.accountsByUsername["bijay_bh01"] = authState.accountsByKey["phone:9764504195"];
+    }
+    if (!authState.accountsByUsername["bh-01"]) {
+      authState.accountsByUsername["bh-01"] = authState.accountsByKey["phone:9764504195"];
+    }
 
-    let securityLogs = (saved && Array.isArray(saved.securityLogs)) ? saved.securityLogs : [
+    var securityLogs = (saved && Array.isArray(saved.securityLogs)) ? saved.securityLogs : [
       {
         time: new Date().toLocaleString(),
         actor: "System Ready",
@@ -1668,9 +2058,9 @@
       }
     ];
 
-    let buyerCoords = (saved && saved.buyerCoords) ? saved.buyerCoords : { lat: 28.209, lng: 83.985, label: "Pokhara, Kaski" };
+    var buyerCoords = (saved && saved.buyerCoords) ? saved.buyerCoords : { lat: 28.209, lng: 83.985, label: "Pokhara, Kaski" };
 
-    let threads = (saved && Array.isArray(saved.threads) && saved.threads.length) ? saved.threads : [
+    var threads = (saved && Array.isArray(saved.threads) && saved.threads.length) ? saved.threads : [
       {
         id: "t1", type: "BUYING", peer: "Bijay Adhikari", adTitle: "Honda Dio Scooter Pokhara", price: 145000,
         messages: [{ sender: "Seller", text: "Namaste! Call or send an offer for this ad." }]
@@ -1681,23 +2071,61 @@
       }
     ];
 
-    let helpMessages = (saved && Array.isArray(saved.helpMessages) && saved.helpMessages.length) ? saved.helpMessages : [
-      { sender: "Help Bot", text: "नमस्ते! एउटा Google ID एक पटक मात्र Sign Up हुन्छ (FB र Mobile सँग जोडिन्छ), Fake Ad आए ID तुरुन्त Ban हुन्छ, र शङ्कास्पद गतिविधिको Log/Location रेकर्ड हुन्छ।" }
+    var helpMessages = (saved && Array.isArray(saved.helpMessages) && saved.helpMessages.length) ? saved.helpMessages : [
+      { sender: "Help Bot", text: "नमस्ते! Post Form को दोहोरिने फिल्ड हटाइएको छ, Login नगरी + SELL थिच्दा Sign Up खुल्छ, र Firebase Firestore (listings & accounts) sync जोडिएको छ।" }
     ];
 
-    let activeThreadId = threads[0].id;
-    let chatFilter = "ALL";
-    let myAdsSubtab = "ALL_MY";
-    let activeAd = adsData[0];
-    let selectedCategory = "All";
-    let selectedOffer = activeAd.price;
+    var activeThreadId = threads[0].id;
+    var chatFilter = "ALL";
+    var myAdsSubtab = "ALL_MY";
+    var activeAd = adsData[0];
+    var selectedCategory = "All";
+    var selectedOffer = activeAd.price;
+    var showEditProfilePanel = false;
+    var showSettingsPanel = false;
+    var pickerCat = "All";
+    var pickerLoc = appSettings.defaultDistrict || "All Nepal";
 
-    function persistState() {
+    window.persistState = function () {
       try {
         localStorage.setItem(STORAGE_KEY, JSON.stringify({
-          adsData, wishlist, ruleState, authState, securityLogs, threads, helpMessages, buyerCoords
+          adsData, wishlist, profileInfo, appSettings, ruleState, authState, securityLogs, threads, helpMessages, buyerCoords
         }));
       } catch (_) {}
+      if (typeof window.bhSyncToFirestore === "function") {
+        window.bhSyncToFirestore();
+      }
+    };
+    const persistState = window.persistState;
+
+    function resetPasswordVisibility() {
+      document.querySelectorAll(".bh-pw-toggle").forEach((btn) => {
+        const targetId = btn.dataset.pwTarget;
+        const inp = targetId ? document.getElementById(targetId) : null;
+        if (inp) inp.type = "password";
+        btn.textContent = "Show";
+      });
+    }
+
+    document.querySelectorAll(".bh-pw-toggle").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const targetId = btn.dataset.pwTarget;
+        const inp = targetId ? document.getElementById(targetId) : null;
+        if (!inp) return;
+        const showing = inp.type === "text";
+        inp.type = showing ? "password" : "text";
+        btn.textContent = showing ? "Show" : "Hide";
+      });
+    });
+
+    function getNextBhIdPreview() {
+      const nextNum = (Number(authState.lastUserSeq) || 0) + 1;
+      return `BH-${String(nextNum).padStart(2, "0")}`;
+    }
+
+    function refreshNextBhIdPreview() {
+      const el = document.getElementById("previewNextBhId");
+      if (el) el.textContent = getNextBhIdPreview();
     }
 
     function recordSecurityIncident(actor, reason) {
@@ -1715,17 +2143,15 @@
       if (!authState.boundAccount) return false;
       const acc = authState.boundAccount;
       return authState.bannedIds.includes(acc.idCode) ||
-        authState.bannedIds.includes(acc.googleId) ||
-        authState.bannedIds.includes(acc.mobile);
+        (acc.contactKey && authState.bannedIds.includes(acc.contactKey));
     }
 
     function banCurrentUser(reason) {
       const acc = authState.boundAccount;
-      const idLabel = acc ? `${acc.idCode} (${acc.googleId} / ${acc.mobile})` : "Guest/Unlinked User";
+      const idLabel = acc ? `${acc.idCode} (${acc.contactLabel})` : "Guest/Unlinked User";
       if (acc) {
         if (!authState.bannedIds.includes(acc.idCode)) authState.bannedIds.push(acc.idCode);
-        if (!authState.bannedIds.includes(acc.googleId)) authState.bannedIds.push(acc.googleId);
-        if (!authState.bannedIds.includes(acc.mobile)) authState.bannedIds.push(acc.mobile);
+        if (acc.contactKey && !authState.bannedIds.includes(acc.contactKey)) authState.bannedIds.push(acc.contactKey);
       }
       recordSecurityIncident(idLabel, `ID BANNED: ${reason}`);
       persistState();
@@ -1748,6 +2174,14 @@
       const lat = typeof ad.lat === "number" ? ad.lat : (distInfo ? distInfo.lat : 28.209);
       const lng = typeof ad.lng === "number" ? ad.lng : (distInfo ? distInfo.lng : 83.985);
       return haversineKm(buyerCoords.lat, buyerCoords.lng, lat, lng);
+    }
+
+    function formatDistanceText(km) {
+      if (appSettings.distanceUnit === "miles") {
+        const mi = km * 0.621371;
+        return `${mi < 0.5 ? (mi * 5280).toFixed(0) + " ft" : mi.toFixed(1) + " mi"}`;
+      }
+      return km < 1 ? `${Math.round(km * 1000)} m` : `${km.toFixed(1)} km`;
     }
 
     function getMapUrl(ad) {
@@ -1774,12 +2208,18 @@
     }
 
     function updatePlanUI() {
+      const authBtn = document.getElementById("openAuthBtn");
+
       if (isCurrentUserBanned()) {
         document.getElementById("planLabel").innerHTML = `<strong style="color:#dc2626;">Posts: BANNED</strong>`;
         document.getElementById("idStatusLabel").innerHTML = `<strong style="color:#dc2626;">ID: BANNED</strong>`;
         document.getElementById("boostLabel").innerHTML = `<strong>Boosts:</strong> 0`;
         document.getElementById("postRuleBanner").innerHTML =
           `<span style="color:#fecaca;"><strong>ID BANNED:</strong> Fake Ad वा नियम उल्लङ्घनका कारण यो ID ब्यान गरिएको छ।</span>`;
+        if (authBtn) {
+          authBtn.textContent = "ID: BANNED";
+          authBtn.className = "bh-btn-auth banned";
+        }
         return;
       }
 
@@ -1790,10 +2230,20 @@
       document.getElementById("planLabel").innerHTML = `<strong>Posts:</strong> ${postText}`;
 
       const idText = authState.boundAccount
-        ? `Bound (${escapeHtml(authState.boundAccount.idCode)})`
-        : "Unlinked";
+        ? `Active (${escapeHtml(authState.boundAccount.idCode)})`
+        : "Logged Out";
       document.getElementById("idStatusLabel").innerHTML = `<strong>ID:</strong> ${idText}`;
       document.getElementById("boostLabel").innerHTML = `<strong>Boosts:</strong> ${ruleState.boosts}`;
+
+      if (authBtn) {
+        if (authState.boundAccount) {
+          authBtn.textContent = `${authState.boundAccount.idCode} • Logged In`;
+          authBtn.className = "bh-btn-auth bound";
+        } else {
+          authBtn.textContent = "Sign Up / Login";
+          authBtn.className = "bh-btn-auth";
+        }
+      }
 
       if (promoOn) {
         const remDays = Math.max(1, Math.ceil((ruleState.promoExpiresAt - Date.now()) / DAY_MS));
@@ -1807,7 +2257,7 @@
 
     function populateLocationSelects() {
       const filterSel = document.getElementById("locationSelect");
-      const currentFilter = filterSel.value || "All Nepal";
+      const currentFilter = filterSel.value || appSettings.defaultDistrict || "All Nepal";
       filterSel.innerHTML = `<option value="All Nepal">📍 All Nepal (77 Districts)</option>` +
         DISTRICT_NAMES.map((d) => `<option value="${escapeHtml(d)}">📍 ${escapeHtml(d)}</option>`).join("");
       if ([...filterSel.options].some((o) => o.value === currentFilter)) {
@@ -1832,77 +2282,457 @@
     });
 
     const authModal = document.getElementById("bhAuthModal");
-    document.getElementById("openAuthBtn").addEventListener("click", () => {
-      document.getElementById("authMsg").className = "bh-msg";
-      authModal.classList.add("open");
+    document.getElementById("closeAuthModal").addEventListener("click", () => {
+      resetPasswordVisibility();
+      authModal.classList.remove("open");
     });
-    document.getElementById("closeAuthModal").addEventListener("click", () => authModal.classList.remove("open"));
+
+    function validateStrongPassword(pw) {
+      if (!pw || pw.length < 8) {
+        return "Password कम्तीमा 8 अक्षरको हुनुपर्छ।";
+      }
+      if (!/[A-Z]/.test(pw)) {
+        return "Password मा कम्तीमा एउटा Big Letter (A–Z) हुनुपर्छ।";
+      }
+      if (!/[0-9]/.test(pw)) {
+        return "Password मा कम्तीमा एउटा Number (0–9) हुनुपर्छ।";
+      }
+      if (/^[A-Za-z0-9]+$/.test(pw)) {
+        return "Password मा कम्तीमा एउटा Special Symbol (जस्तै @, #, $, !, *, _, -) हुनुपर्छ।";
+      }
+      return null;
+    }
+
+    const modeSignUpBtn = document.getElementById("modeSignUpBtn");
+    const modeLoginBtn = document.getElementById("modeLoginBtn");
+    const signUpPanel = document.getElementById("signUpPanel");
+    const loginPanel = document.getElementById("loginPanel");
+
+    function setAuthMode(mode) {
+      const isSignUp = mode === "signup";
+      resetPasswordVisibility();
+      if (isSignUp) refreshNextBhIdPreview();
+      if (signUpPanel) signUpPanel.style.display = isSignUp ? "block" : "none";
+      if (loginPanel) loginPanel.style.display = isSignUp ? "none" : "block";
+      if (modeSignUpBtn && modeLoginBtn) {
+        modeSignUpBtn.classList.toggle("active", isSignUp);
+        modeLoginBtn.classList.toggle("active", !isSignUp);
+      }
+    }
+
+    modeSignUpBtn?.addEventListener("click", () => setAuthMode("signup"));
+    modeLoginBtn?.addEventListener("click", () => setAuthMode("login"));
+
+    function extractOtpIdentity() {
+      const rawMobile = (document.getElementById("authMobile")?.value || "").trim().replace(/\D/g, "");
+      const rawFb = (document.getElementById("authFbHandle")?.value || "").trim().toLowerCase();
+      const rawEmail = (document.getElementById("authGoogleId")?.value || "").trim().toLowerCase();
+
+      if (rawMobile.length >= 7) {
+        return { key: `phone:${rawMobile}`, label: `+977 ${rawMobile}` };
+      }
+      if (rawFb.length >= 2) {
+        return { key: `fb:${rawFb}`, label: `FB: ${rawFb}` };
+      }
+      if (rawEmail.includes("@")) {
+        return { key: `email:${rawEmail}`, label: rawEmail };
+      }
+      return null;
+    }
+
+    let generatedOtp = "";
+    let isOtpVerified = false;
+    let verifiedOtpKey = "";
+
+    const sendOtpBtn = document.getElementById("sendOtpBtn");
+    const verifyOtpBtn = document.getElementById("verifyOtpBtn");
+    const authOtpInput = document.getElementById("authOtpInput");
+    const otpStatusText = document.getElementById("otpStatusText");
+
+    sendOtpBtn?.addEventListener("click", () => {
+      const ident = extractOtpIdentity();
+      if (!ident) {
+        showToast("पहिले Mobile, Facebook, वा Gmail मध्ये कुनै एउटा हाल्नुहोस्।");
+        return;
+      }
+      generatedOtp = String(Math.floor(100000 + Math.random() * 900000));
+      isOtpVerified = false;
+      verifiedOtpKey = "";
+      if (authOtpInput) authOtpInput.value = generatedOtp;
+      if (otpStatusText) {
+        otpStatusText.style.color = "#fde047";
+        otpStatusText.textContent = `OTP पठाइयो (${ident.label}): ${generatedOtp} — अब 'Verify' थिच्नुहोस्।`;
+      }
+      showToast(`OTP: ${generatedOtp}`);
+    });
+
+    verifyOtpBtn?.addEventListener("click", () => {
+      const ident = extractOtpIdentity();
+      const entered = (authOtpInput?.value || "").trim();
+      if (!generatedOtp) {
+        showToast("पहिले 'Send OTP' थिच्नुहोस्।");
+        return;
+      }
+      if (!ident) {
+        showToast("Mobile, Facebook, वा Gmail हाल्नुहोस्।");
+        return;
+      }
+      if (entered === generatedOtp) {
+        isOtpVerified = true;
+        verifiedOtpKey = ident.key;
+        if (otpStatusText) {
+          otpStatusText.style.color = "#4ade80";
+          otpStatusText.textContent = "✅ OTP Verified! अब 'Sign Up & Login Now' थिच्नुहोस्।";
+        }
+        showToast("OTP Verified!");
+      } else {
+        isOtpVerified = false;
+        verifiedOtpKey = "";
+        if (otpStatusText) {
+          otpStatusText.style.color = "#fca5a5";
+          otpStatusText.textContent = "❌ गलत OTP — सही ६-अङ्कको OTP हाल्नुहोस्।";
+        }
+      }
+    });
 
     document.getElementById("oneTimeSignUpForm").addEventListener("submit", (e) => {
       e.preventDefault();
-      const googleId = document.getElementById("authGoogleId").value.trim().toLowerCase();
-      const fbHandle = document.getElementById("authFbHandle").value.trim().toLowerCase();
-      const mobile = document.getElementById("authMobile").value.trim().replace(/\D/g, "");
-      const pin = document.getElementById("authPin").value.trim();
+      const ident = extractOtpIdentity();
+      const rawMobile = (document.getElementById("authMobile")?.value || "").trim().replace(/\D/g, "");
+      const rawFb = (document.getElementById("authFbHandle")?.value || "").trim().toLowerCase();
+      const rawEmail = (document.getElementById("authGoogleId")?.value || "").trim().toLowerCase();
+      const customHandle = (document.getElementById("authUsername")?.value || "").trim().toLowerCase();
+      const password = (document.getElementById("authPin")?.value || "").trim();
+      const confirmPassword = (document.getElementById("authConfirmPin")?.value || "").trim();
       const msg = document.getElementById("authMsg");
 
-      if (!googleId.includes("@")) {
-        msg.textContent = "मान्य Google ID (Gmail) हाल्नुहोस्।";
+      if (!ident) {
+        msg.textContent = "Mobile, Facebook, वा Gmail मध्ये कुनै एउटा हाल्नुहोस्।";
         msg.className = "bh-msg show err";
         return;
       }
-      if (mobile.length < 7) {
-        msg.textContent = "मान्य Mobile Number हाल्नुहोस्।";
+      const pwError = validateStrongPassword(password);
+      if (pwError) {
+        msg.textContent = pwError;
         msg.className = "bh-msg show err";
         return;
       }
-      if (pin.length < 4) {
-        msg.textContent = "कम्तीमा ४ अक्षरको PIN राख्नुहोस्।";
+      if (password !== confirmPassword) {
+        msg.textContent = "Password र Confirm Password मिलेन — दुवै एउटै हाल्नुहोस्।";
         msg.className = "bh-msg show err";
         return;
       }
-
-      if (authState.bannedIds.includes(googleId) || authState.bannedIds.includes(mobile)) {
-        recordSecurityIncident(`${googleId} / ${mobile}`, "Banned ID attempted new Sign Up");
-        msg.textContent = "यो Google ID / Mobile Banned छ — नयाँ Sign Up अनुमति छैन।";
-        msg.className = "bh-msg show err";
-        return;
-      }
-
-      if (authState.usedGoogleIds.includes(googleId)) {
-        recordSecurityIncident(googleId, "Duplicate Sign Up attempt with already-used Google ID");
-        msg.textContent = "यो Google ID पहिले नै एक पटक Sign Up भइसकेको छ — अर्को पटक Sign Up गर्न मिल्दैन।";
+      if (!isOtpVerified || verifiedOtpKey !== ident.key) {
+        msg.textContent = "पहिले OTP पठाई 'Verify' गर्नुहोस्।";
         msg.className = "bh-msg show err";
         return;
       }
 
-      if (authState.usedFbHandles.includes(fbHandle) || authState.usedMobiles.includes(mobile)) {
-        recordSecurityIncident(`${googleId} / ${fbHandle} / ${mobile}`, "Attempted reuse of already-connected FB or Mobile");
-        msg.textContent = "यो FB वा Mobile पहिले नै अर्को ID सँग जोडिसकिएको छ।";
+      if (authState.bannedIds.includes(ident.key)) {
+        recordSecurityIncident(ident.label, "Banned ID attempted account sign up");
+        msg.textContent = "यो ID Banned छ।";
         msg.className = "bh-msg show err";
         return;
       }
 
-      if (authState.boundAccount) {
-        recordSecurityIncident(`${googleId} (${mobile})`, "Attempted creating second account on already-bound browser");
-        msg.textContent = `यस सिस्टममा पहिले नै ID (${authState.boundAccount.idCode}) बनिसकेको छ — नयाँ Sign Up गर्न मिल्दैन।`;
-        msg.className = "bh-msg show err";
-        return;
+      let acc = authState.accountsByKey[ident.key];
+      let statusNote = "";
+
+      if (acc) {
+        if (authState.bannedIds.includes(acc.idCode)) {
+          recordSecurityIncident(`${acc.idCode} (${ident.label})`, "Banned account attempted sign up update");
+          msg.textContent = `ID ${acc.idCode} Banned छ।`;
+          msg.className = "bh-msg show err";
+          return;
+        }
+        acc.password = password;
+        if (customHandle) {
+          if (acc.username && acc.username !== customHandle) delete authState.accountsByUsername[acc.username];
+          acc.username = customHandle;
+          authState.accountsByUsername[customHandle] = acc;
+        }
+        if (rawMobile) acc.mobile = rawMobile;
+        if (rawFb) acc.fbHandle = rawFb;
+        if (rawEmail) acc.googleId = rawEmail;
+        statusNote = `खाता अपडेट भयो — तपाईंको ID: ${acc.idCode} (तुरुन्त Login गरियो)।`;
+      } else {
+        authState.lastUserSeq += 1;
+        const seqStr = String(authState.lastUserSeq).padStart(2, "0");
+        const idCode = `BH-${seqStr}`;
+        const assignedHandle = customHandle && !authState.accountsByUsername[customHandle]
+          ? customHandle
+          : idCode.toLowerCase();
+
+        acc = {
+          idCode,
+          username: assignedHandle,
+          password,
+          mobile: rawMobile,
+          fbHandle: rawFb,
+          googleId: rawEmail,
+          contactKey: ident.key,
+          contactLabel: ident.label,
+          createdAt: new Date().toISOString()
+        };
+        authState.accountsByKey[ident.key] = acc;
+        authState.accountsByUsername[idCode.toLowerCase()] = acc;
+        authState.accountsByUsername[assignedHandle] = acc;
+        statusNote = `नयाँ ID बन्यो: ${idCode} — अब तपाईं ${idCode} बाट Login हुनुभएको छ।`;
       }
 
-      const idCode = "BH-" + Math.floor(100000 + Math.random() * 900000);
-      authState.boundAccount = {
-        idCode, googleId, fbHandle, mobile, pin, createdAt: new Date().toISOString()
-      };
-      authState.usedGoogleIds.push(googleId);
-      authState.usedFbHandles.push(fbHandle);
-      authState.usedMobiles.push(mobile);
-
+      authState.boundAccount = acc;
+      isOtpVerified = false;
+      generatedOtp = "";
+      verifiedOtpKey = "";
+      refreshNextBhIdPreview();
+      resetPasswordVisibility();
       persistState();
       updatePlanUI();
       renderAccount();
-      msg.textContent = `One-Time ID (${idCode}) बन्यो • FB र Mobile जोडियो। अब यो Google ID बाट फेरि Sign Up हुँदैन।`;
+
+      msg.textContent = statusNote;
       msg.className = "bh-msg show ok";
+
+      setTimeout(() => {
+        msg.className = "bh-msg";
+        authModal.classList.remove("open");
+        setView("account");
+        showToast(`Signed up & logged in as ${acc.idCode}!`);
+      }, 450);
+    });
+
+    function findAccountByLookup(queryRaw) {
+      const q = (queryRaw || "").trim().toLowerCase();
+      if (!q) return null;
+      const qDigits = q.replace(/\D/g, "");
+      if (authState.accountsByUsername[q]) return authState.accountsByUsername[q];
+      const allAccounts = [
+        ...Object.values(authState.accountsByUsername || {}),
+        ...Object.values(authState.accountsByKey || {}),
+        defaultFounderAccount
+      ];
+      return allAccounts.find((a) => a && (
+        (a.username && a.username.toLowerCase() === q) ||
+        (a.idCode && a.idCode.toLowerCase() === q) ||
+        (a.googleId && a.googleId.toLowerCase() === q) ||
+        (a.contactKey && a.contactKey.toLowerCase() === q) ||
+        (a.contactKey && a.contactKey.toLowerCase().includes(q)) ||
+        (qDigits.length >= 7 && a.mobile && a.mobile.replace(/\D/g, "") === qDigits) ||
+        (qDigits.length >= 7 && a.contactKey && a.contactKey.replace(/\D/g, "") === qDigits)
+      )) || null;
+    }
+
+    document.getElementById("usernamePasswordLoginForm")?.addEventListener("submit", (e) => {
+      e.preventDefault();
+      const uRaw = (document.getElementById("loginUsername")?.value || "").trim();
+      const p = (document.getElementById("loginPassword")?.value || "").trim();
+      const lMsg = document.getElementById("loginMsg");
+
+      const foundAcc = findAccountByLookup(uRaw);
+
+      if (!foundAcc || foundAcc.password !== p) {
+        recordSecurityIncident(uRaw || "Unknown Login", "Failed login attempt");
+        lMsg.textContent = "गलत ID/Username/Mobile वा Password — विवरण जाँच्नुहोस् (Show थिचेर password हेर्नुहोस्)।";
+        lMsg.className = "bh-msg show err";
+        return;
+      }
+
+      if (authState.bannedIds.includes(foundAcc.idCode)) {
+        lMsg.textContent = `यो ID (${foundAcc.idCode}) Banned छ।`;
+        lMsg.className = "bh-msg show err";
+        return;
+      }
+
+      authState.accountsByKey[foundAcc.contactKey || `phone:${foundAcc.mobile || "9764504195"}`] = foundAcc;
+      if (foundAcc.idCode) authState.accountsByUsername[foundAcc.idCode.toLowerCase()] = foundAcc;
+      if (foundAcc.username) authState.accountsByUsername[foundAcc.username.toLowerCase()] = foundAcc;
+      authState.boundAccount = foundAcc;
+      resetPasswordVisibility();
+      persistState();
+      updatePlanUI();
+      renderAccount();
+      renderFreshAds();
+      lMsg.textContent = `Login सफल — स्वागत छ, ${foundAcc.idCode}!`;
+      lMsg.className = "bh-msg show ok";
+      setTimeout(() => {
+        lMsg.className = "bh-msg";
+        authModal.classList.remove("open");
+        setView("account");
+        showToast(`Logged in: ${foundAcc.idCode}`);
+      }, 250);
+    });
+
+    function performLogout() {
+      const prevId = authState.boundAccount ? authState.boundAccount.idCode : "Account";
+      authState.boundAccount = null;
+      showEditProfilePanel = false;
+      showSettingsPanel = false;
+      persistState();
+      updatePlanUI();
+      renderAccount();
+      showToast(`${prevId} बाट Logout भयो।`);
+      if (appSettings.autoOpenAuthOnLogout) {
+        document.getElementById("loginMsg").className = "bh-msg";
+        document.getElementById("authMsg").className = "bh-msg";
+        setAuthMode("login");
+        authModal.classList.add("open");
+      }
+    }
+
+    const toggleForgotPassBtn = document.getElementById("toggleForgotPassBtn");
+    const forgotPassPanel = document.getElementById("forgotPassPanel");
+    const resetLookupInput = document.getElementById("resetLookupInput");
+    const resetOtpInput = document.getElementById("resetOtpInput");
+    const sendResetOtpBtn = document.getElementById("sendResetOtpBtn");
+    const verifyResetOtpBtn = document.getElementById("verifyResetOtpBtn");
+    const resetOtpStatus = document.getElementById("resetOtpStatus");
+    const newResetPassword = document.getElementById("newResetPassword");
+    const confirmResetPassword = document.getElementById("confirmResetPassword");
+    const saveNewPasswordBtn = document.getElementById("saveNewPasswordBtn");
+    const resetPassMsg = document.getElementById("resetPassMsg");
+
+    let resetGeneratedOtp = "";
+    let isResetOtpVerified = false;
+    let resetMatchedAccount = null;
+    let resetLookupRaw = "";
+
+    toggleForgotPassBtn?.addEventListener("click", () => {
+      if (!forgotPassPanel) return;
+      const opening = forgotPassPanel.style.display === "none";
+      forgotPassPanel.style.display = opening ? "block" : "none";
+      if (opening && resetLookupInput && !resetLookupInput.value.trim()) {
+        const currentLoginUser = (document.getElementById("loginUsername")?.value || "").trim();
+        if (currentLoginUser) resetLookupInput.value = currentLoginUser;
+      }
+    });
+
+    sendResetOtpBtn?.addEventListener("click", () => {
+      const rawVal = (resetLookupInput?.value || "").trim();
+      if (!rawVal) {
+        if (resetOtpStatus) {
+          resetOtpStatus.style.color = "#fca5a5";
+          resetOtpStatus.textContent = "❌ पहिले BH ID, Mobile, Gmail, वा Username हाल्नुहोस्।";
+        }
+        showToast("ID वा Mobile हाल्नुहोस्।");
+        return;
+      }
+      resetLookupRaw = rawVal;
+      const acc = findAccountByLookup(rawVal);
+      resetMatchedAccount = acc;
+      resetGeneratedOtp = String(Math.floor(100000 + Math.random() * 900000));
+      isResetOtpVerified = false;
+      if (resetOtpInput) resetOtpInput.value = resetGeneratedOtp;
+      if (resetOtpStatus) {
+        resetOtpStatus.style.color = "#fde047";
+        resetOtpStatus.textContent = acc
+          ? `Reset OTP पठाइयो (${acc.idCode} / ${acc.contactLabel}): ${resetGeneratedOtp} — 'Verify' थिच्नुहोस्।`
+          : `नयाँ खाता/रिकभरीका लागि OTP पठाइयो: ${resetGeneratedOtp} — 'Verify' थिचेर तल नयाँ Password राख्नुहोस्।`;
+      }
+      showToast(`Reset OTP: ${resetGeneratedOtp}`);
+    });
+
+    verifyResetOtpBtn?.addEventListener("click", () => {
+      const entered = (resetOtpInput?.value || "").trim();
+      if (!resetGeneratedOtp) {
+        showToast("पहिले 'Send OTP' थिच्नुहोस्।");
+        return;
+      }
+      if (entered === resetGeneratedOtp) {
+        isResetOtpVerified = true;
+        if (resetOtpStatus) {
+          resetOtpStatus.style.color = "#4ade80";
+          resetOtpStatus.textContent = "✅ OTP Verified! अब नयाँ Password हालेर Save गर्नुहोस्।";
+        }
+        showToast("Reset OTP Verified!");
+      } else {
+        isResetOtpVerified = false;
+        if (resetOtpStatus) {
+          resetOtpStatus.style.color = "#fca5a5";
+          resetOtpStatus.textContent = "❌ गलत OTP — सही ६-अङ्कको OTP हाल्नुहोस्।";
+        }
+      }
+    });
+
+    saveNewPasswordBtn?.addEventListener("click", () => {
+      const rawVal = (resetLookupInput?.value || resetLookupRaw || "").trim();
+      let acc = findAccountByLookup(rawVal) || resetMatchedAccount;
+      const nextPass = (newResetPassword?.value || "").trim();
+      const confirmNextPass = (confirmResetPassword?.value || "").trim();
+
+      if (!rawVal) {
+        resetPassMsg.textContent = "पहिले BH ID / Mobile / Gmail / Username हाल्नुहोस्।";
+        resetPassMsg.className = "bh-msg show err";
+        return;
+      }
+      if (!isResetOtpVerified) {
+        resetPassMsg.textContent = "पहिले OTP पठाई 'Verify' गर्नुहोस्।";
+        resetPassMsg.className = "bh-msg show err";
+        return;
+      }
+      const pwErr = validateStrongPassword(nextPass);
+      if (pwErr) {
+        resetPassMsg.textContent = pwErr;
+        resetPassMsg.className = "bh-msg show err";
+        return;
+      }
+      if (nextPass !== confirmNextPass) {
+        resetPassMsg.textContent = "New Password र Confirm New Password मिलेन।";
+        resetPassMsg.className = "bh-msg show err";
+        return;
+      }
+
+      if (!acc) {
+        authState.lastUserSeq += 1;
+        const seqStr = String(authState.lastUserSeq).padStart(2, "0");
+        const idCode = `BH-${seqStr}`;
+        const digits = rawVal.replace(/\D/g, "");
+        const isEmail = rawVal.includes("@");
+        const cKey = digits.length >= 7 ? `phone:${digits}` : (isEmail ? `email:${rawVal.toLowerCase()}` : `handle:${rawVal.toLowerCase()}`);
+        acc = {
+          idCode,
+          username: rawVal.toLowerCase(),
+          password: nextPass,
+          mobile: digits.length >= 7 ? digits : "",
+          fbHandle: "",
+          googleId: isEmail ? rawVal.toLowerCase() : "",
+          contactKey: cKey,
+          contactLabel: rawVal,
+          createdAt: new Date().toISOString()
+        };
+        authState.accountsByKey[cKey] = acc;
+        authState.accountsByUsername[idCode.toLowerCase()] = acc;
+        authState.accountsByUsername[rawVal.toLowerCase()] = acc;
+        refreshNextBhIdPreview();
+      } else {
+        if (authState.bannedIds.includes(acc.idCode)) {
+          resetPassMsg.textContent = `यो ID (${acc.idCode}) Banned छ।`;
+          resetPassMsg.className = "bh-msg show err";
+          return;
+        }
+        acc.password = nextPass;
+        if (acc.username) authState.accountsByUsername[acc.username.toLowerCase()] = acc;
+        if (acc.idCode) authState.accountsByUsername[acc.idCode.toLowerCase()] = acc;
+        if (acc.contactKey) authState.accountsByKey[acc.contactKey] = acc;
+      }
+
+      resetGeneratedOtp = "";
+      isResetOtpVerified = false;
+      resetMatchedAccount = null;
+      if (newResetPassword) newResetPassword.value = "";
+      if (confirmResetPassword) confirmResetPassword.value = "";
+      if (resetOtpInput) resetOtpInput.value = "";
+      resetPasswordVisibility();
+
+      persistState();
+
+      const loginUserInp = document.getElementById("loginUsername");
+      const loginPassInp = document.getElementById("loginPassword");
+      if (loginUserInp && acc.idCode) loginUserInp.value = acc.idCode;
+      if (loginPassInp) loginPassInp.value = "";
+
+      resetPassMsg.textContent = `नयाँ Password सेभ भयो (${acc.idCode}) — अब Login गर्नुहोस्।`;
+      resetPassMsg.className = "bh-msg show ok";
+      showToast("Password updated — now Login!");
     });
 
     const CATEGORY_FORMS = {
@@ -1994,7 +2824,9 @@
       document.getElementById("newTitle").placeholder = cfg.titlePh;
       document.getElementById("labelNewPrice").textContent = cfg.priceLabel;
 
-      document.getElementById("categorySpecificFields").innerHTML = cfg.fields.map((f) => `
+      const container = document.getElementById("categorySpecificFields");
+      if (!container) return;
+      container.innerHTML = cfg.fields.map((f) => `
         <div class="bh-field">
           <label for="${f.id}">${escapeHtml(f.label)}</label>
           <input id="${f.id}" type="text" placeholder="${escapeHtml(f.ph)}" required />
@@ -2047,10 +2879,23 @@
       }
     }
 
+    function goHomeClean() {
+      selectedCategory = "All";
+      const catDrop = document.getElementById("categoryDropdown");
+      const searchInp = document.getElementById("searchInput");
+      if (catDrop) catDrop.value = "All";
+      if (searchInp) searchInp.value = "";
+      document.querySelectorAll("#categoryStrip .bh-cat-chip").forEach((c) => {
+        c.classList.toggle("active", c.dataset.cat === "All");
+      });
+      setView("home");
+      renderFreshAds();
+    }
+
     function buildAdCardHtml(ad) {
       const liked = wishlist.includes(ad.id);
       const km = getAdDistanceKm(ad);
-      const distLabel = km < 1 ? `${Math.round(km * 1000)} m` : `${km.toFixed(1)} km`;
+      const distLabel = formatDistanceText(km);
       const locShort = [ad.place, ad.city, ad.district].filter(Boolean).join(", ");
       return `
         <div class="fresh-card ${ad.featured ? "boosted-card" : ""}">
@@ -2184,7 +3029,7 @@
       document.getElementById("detailPriceText").textContent = `NPR ${Number(activeAd.price).toLocaleString()}`;
       document.getElementById("detailLocText").textContent = `📍 ${fullAddr} • ${activeAd.category}`;
       document.getElementById("detailDistanceText").textContent =
-        `Distance from ${buyerCoords.label}: ~${km < 1 ? Math.round(km * 1000) + " m" : km.toFixed(1) + " km"}`;
+        `Distance from ${buyerCoords.label}: ~${formatDistanceText(km)}`;
       document.getElementById("detailExactAddrText").textContent = fullAddr;
       document.getElementById("detailOpenMapLink").href = getMapUrl(activeAd);
 
@@ -2201,7 +3046,7 @@
       `).join("");
 
       document.getElementById("detailDescText").textContent = activeAd.desc;
-      document.getElementById("sellerNameText").textContent = activeAd.seller;
+      document.getElementById("sellerNameText").textContent = profileInfo.name || activeAd.seller;
       document.getElementById("detailAdIdText").textContent = `AD ID: ${activeAd.id}`;
       document.getElementById("detailCallLink").href = `tel:${activeAd.phone || SUPPORT_PHONE}`;
       updateDetailHeart();
@@ -2360,8 +3205,8 @@
       if (q.includes("ban") || q.includes("fake")) {
         return `Fake Ad पोस्ट गरेमा वा Fake भनी प्रमाणित भएमा सम्बन्धित ID तुरुन्त Banned हुन्छ र Security Log मा रेकर्ड बस्छ।`;
       }
-      if (q.includes("google") || q.includes("fb") || q.includes("mobile") || q.includes("sign")) {
-        return `एउटा Google ID एक पटक मात्र Sign Up हुन्छ; बनेको ID सँग FB र Mobile जोडिन्छ र दोहोरो Sign Up रोकिन्छ।`;
+      if (q.includes("otp") || q.includes("mobile") || q.includes("fb") || q.includes("gmail") || q.includes("id")) {
+        return `Sign Up गर्दा Mobile, FB वा Gmail को OTP Verify गरेपछि वेबसाइटले स्वतः BH-01, BH-02... ID दिन्छ र तुरुन्त Login गरिदिन्छ।`;
       }
       return `Auto-Reply: तपाईंको प्रश्न दर्ता भयो। थप सहायता वा Payment Issue का लागि Call / WhatsApp (${SUPPORT_PHONE}) प्रयोग गर्न सक्नुहुन्छ।`;
     }
@@ -2427,29 +3272,235 @@
     function renderAccount() {
       const acc = authState.boundAccount;
       const banned = isCurrentUserBanned();
+      const promoOn = isPromoActive();
+      const remDays = promoOn ? Math.max(1, Math.ceil((ruleState.promoExpiresAt - Date.now()) / DAY_MS)) : 0;
+
       const idSummary = acc
-        ? `ID: ${acc.idCode} • Google: ${acc.googleId} • FB: ${acc.fbHandle} • Mobile: ${acc.mobile}`
-        : "Not bound yet — Click 'Sign Up / ID' to bind once.";
+        ? `Logged In ID: ${acc.idCode} • Verified: ${acc.contactLabel}`
+        : "Currently Logged Out — Click 'Sign Up / Login' to sign in.";
+
+      const matchingCount = adsData.filter((ad) => {
+        const catOk = pickerCat === "All" || ad.category === pickerCat;
+        const locOk = pickerLoc === "All Nepal" || ad.district === pickerLoc;
+        return catOk && locOk;
+      }).length;
+
+      const districtOptionsHtml = `<option value="All Nepal">All Nepal (77 Districts)</option>` +
+        DISTRICT_NAMES.map((d) => `<option value="${escapeHtml(d)}" ${pickerLoc === d ? "selected" : ""}>${escapeHtml(d)}</option>`).join("");
+
+      const defaultDistOptionsHtml = `<option value="All Nepal">All Nepal (77 Districts)</option>` +
+        DISTRICT_NAMES.map((d) => `<option value="${escapeHtml(d)}" ${appSettings.defaultDistrict === d ? "selected" : ""}>${escapeHtml(d)}</option>`).join("");
+
+      const catOptionsHtml = ["All", ...Object.keys(CATEGORY_FORMS)].map((c) =>
+        `<option value="${escapeHtml(c)}" ${pickerCat === c ? "selected" : ""}>${escapeHtml(c)}</option>`
+      ).join("");
+
+      const avatarSrc = profileInfo.photoDataUrl || DEFAULT_AVATAR_SVG;
 
       document.getElementById("accountSummaryBox").innerHTML = `
         <div class="account-profile-card">
-          <div>
-            <div style="font-size:1rem;font-weight:900;">Bijay Adhikari ${banned ? '<span style="color:#dc2626;">[BANNED]</span>' : ''}</div>
-            <div style="font-size:0.78rem;color:var(--muted);">eSewa &amp; Call: ${SUPPORT_PHONE} • Pokhara-18, Kaski</div>
-            <div style="font-size:0.74rem;color:${banned ? '#dc2626' : '#0f766e'};font-weight:700;margin-top:4px;">${escapeHtml(idSummary)}</div>
+          <div class="account-avatar-row">
+            <img class="account-avatar-img" src="${escapeHtml(avatarSrc)}" alt="Profile Photo" />
+            <div>
+              <div style="font-size:1rem;font-weight:900;">${escapeHtml(profileInfo.name || "Bijay Adhikari")} ${banned ? '<span style="color:#dc2626;">[BANNED]</span>' : ''}</div>
+              <div style="font-size:0.76rem;color:var(--muted);">eSewa &amp; Call: ${SUPPORT_PHONE} • ${escapeHtml(profileInfo.locationLabel || "Pokhara-18, Kaski")}</div>
+              <div style="font-size:0.75rem;color:#334155;margin-top:2px;">${escapeHtml(profileInfo.bio || "")}</div>
+              <div style="font-size:0.72rem;color:${banned ? '#dc2626' : (acc ? '#0f766e' : '#b45309')};font-weight:700;margin-top:4px;">${escapeHtml(idSummary)}</div>
+            </div>
           </div>
-          <button type="button" class="bh-btn-promo" id="accOpenPromoBtn">Promotion</button>
+          <div class="bh-action-row" style="margin-top:0;">
+            <button type="button" class="btn-secondary-sm" id="toggleEditProfileBtn">${showEditProfilePanel ? "Close Edit" : "Edit Profile & Photo"}</button>
+            <button type="button" class="bh-btn-promo" id="accOpenPromoBtn">Promotion</button>
+          </div>
         </div>
+
+        ${showEditProfilePanel ? `
+          <div class="bh-subbox" id="editProfileBox">
+            <div style="font-size:0.86rem;font-weight:800;margin-bottom:8px;">Edit Profile &amp; Photo</div>
+            <div class="bh-light-field">
+              <label for="editProfName">Display Name</label>
+              <input id="editProfName" type="text" value="${escapeHtml(profileInfo.name || "")}" />
+            </div>
+            <div class="bh-light-field">
+              <label for="editProfLoc">Location Label</label>
+              <input id="editProfLoc" type="text" value="${escapeHtml(profileInfo.locationLabel || "")}" />
+            </div>
+            <div class="bh-light-field">
+              <label for="editProfBio">About / Bio</label>
+              <textarea id="editProfBio" rows="2">${escapeHtml(profileInfo.bio || "")}</textarea>
+            </div>
+            <div class="bh-action-row">
+              <label class="btn-secondary-sm" style="cursor:pointer;">
+                Select Photo from Gallery
+                <input type="file" id="profilePhotoInput" accept="image/*" style="display:none;" />
+              </label>
+              <button type="button" class="btn-secondary-sm" id="removeProfilePhotoBtn">Remove Photo</button>
+              <button type="button" class="btn-primary-sm" id="saveProfileBtn">Save Profile</button>
+            </div>
+          </div>
+        ` : ""}
+
+        ${showSettingsPanel ? `
+          <div class="bh-subbox" id="appSettingsBox">
+            <div style="font-size:0.86rem;font-weight:800;margin-bottom:8px;">⚙️ Settings</div>
+            <div class="bh-two-col">
+              <div class="bh-light-field">
+                <label for="setDefaultDistrict">Default District Filter</label>
+                <select id="setDefaultDistrict">${defaultDistOptionsHtml}</select>
+              </div>
+              <div class="bh-light-field">
+                <label for="setDistanceUnit">Distance Unit</label>
+                <select id="setDistanceUnit">
+                  <option value="km" ${appSettings.distanceUnit === "km" ? "selected" : ""}>Kilometers (km / m)</option>
+                  <option value="miles" ${appSettings.distanceUnit === "miles" ? "selected" : ""}>Miles (mi / ft)</option>
+                </select>
+              </div>
+            </div>
+            <div class="bh-light-field">
+              <label style="display:flex;align-items:center;gap:8px;cursor:pointer;font-weight:600;">
+                <input type="checkbox" id="setAutoAuthLogout" ${appSettings.autoOpenAuthOnLogout ? "checked" : ""} style="width:auto;" />
+                Logout पछि Sign In / Sign Up बक्स स्वतः खोल्ने
+              </label>
+            </div>
+            <div style="font-size:0.74rem;color:#475569;margin-bottom:6px;">
+              <strong>Account ID:</strong> ${acc ? escapeHtml(acc.idCode) : "Logged Out"} • <strong>Registered IDs:</strong> ${Object.keys(authState.accountsByKey || {}).length}
+            </div>
+            <div class="bh-action-row">
+              <button type="button" class="btn-primary-sm" id="saveSettingsBtn">Save Settings</button>
+              <button type="button" class="btn-secondary-sm" id="closeSettingsBtn">Close</button>
+            </div>
+          </div>
+        ` : ""}
+
+        <div class="bh-subbox">
+          <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px;flex-wrap:wrap;">
+            <strong style="font-size:0.86rem;">Category &amp; Location Selector</strong>
+            <span style="font-size:0.74rem;font-weight:700;color:#0f766e;">Matching Ads: ${matchingCount}</span>
+          </div>
+          <div class="bh-two-col">
+            <div class="bh-light-field" style="margin-bottom:0;">
+              <label for="accPickerCat">Category</label>
+              <select id="accPickerCat">${catOptionsHtml}</select>
+            </div>
+            <div class="bh-light-field" style="margin-bottom:0;">
+              <label for="accPickerLoc">Location (District)</label>
+              <select id="accPickerLoc">${districtOptionsHtml}</select>
+            </div>
+          </div>
+          <div style="font-size:0.74rem;color:#475569;margin-top:8px;">
+            <strong>Package Status:</strong> ${promoOn ? `${escapeHtml(ruleState.promoPlan)} (${remDays}d left • ${ruleState.boosts} Boosts)` : `No active paid package • Starter Free (${ruleState.initialFreeUsed}/${ruleState.initialFreeCap})`}
+          </div>
+          <div class="bh-action-row">
+            <button type="button" class="btn-primary-sm" id="applyPickerToHomeBtn">Show Matching Ads on Home</button>
+            <button type="button" class="btn-secondary-sm" id="pickerOpenPromoBtn">View Promotion Packages</button>
+          </div>
+        </div>
+
         <div class="account-menu-list">
+          <button type="button" class="account-menu-row" id="accGoSettings"><span>⚙️ Settings</span><span>&rsaquo;</span></button>
           <button type="button" class="account-menu-row" id="accGoAbout"><span>ℹ️ About BazaarHub</span><span>&rsaquo;</span></button>
           <button type="button" class="account-menu-row" id="accGoLogs"><span>🛡️ Hack Attempt &amp; Location Logs (${securityLogs.length})</span><span>&rsaquo;</span></button>
           <button type="button" class="account-menu-row" id="accGoHelpSupport"><span>🎧 Help &amp; Support (Auto-Reply &amp; Payment Help)</span><span>&rsaquo;</span></button>
           <button type="button" class="account-menu-row" id="accGoMyAds"><span>📄 My Ads &amp; Favourites (${wishlist.length} saved)</span><span>&rsaquo;</span></button>
           <button type="button" class="account-menu-row" id="accGoChats"><span>💬 Chats &amp; Offers (${threads.length} threads)</span><span>&rsaquo;</span></button>
           <button type="button" class="account-menu-row" id="accGoSell"><span>➕ Post New Ad</span><span>&rsaquo;</span></button>
-          <button type="button" class="account-menu-row" id="accResetDemo"><span>🔄 Reset Local Demo Data</span><span>&rsaquo;</span></button>
+          ${acc
+            ? `<button type="button" class="account-menu-row logout-row" id="accLogoutBtn"><span>🚪 Logout (${escapeHtml(acc.idCode)})</span><span>&rsaquo;</span></button>`
+            : `<button type="button" class="account-menu-row" id="accSignInBtn" style="color:#1d4ed8;background:#eff6ff;"><span>🔑 Sign In / Sign Up</span><span>&rsaquo;</span></button>`
+          }
         </div>
       `;
+
+      document.getElementById("toggleEditProfileBtn").addEventListener("click", () => {
+        showEditProfilePanel = !showEditProfilePanel;
+        renderAccount();
+      });
+
+      if (showEditProfilePanel) {
+        document.getElementById("profilePhotoInput").addEventListener("change", (e) => {
+          const file = e.target.files && e.target.files[0];
+          if (!file) return;
+          const reader = new FileReader();
+          reader.onload = () => {
+            profileInfo.photoDataUrl = reader.result;
+            persistState();
+            renderAccount();
+            showToast("Profile photo updated.");
+          };
+          reader.readAsDataURL(file);
+        });
+
+        document.getElementById("removeProfilePhotoBtn").addEventListener("click", () => {
+          profileInfo.photoDataUrl = "";
+          persistState();
+          renderAccount();
+          showToast("Profile photo removed.");
+        });
+
+        document.getElementById("saveProfileBtn").addEventListener("click", () => {
+          const n = document.getElementById("editProfName").value.trim();
+          const l = document.getElementById("editProfLoc").value.trim();
+          const b = document.getElementById("editProfBio").value.trim();
+          profileInfo.name = n || "Bijay Adhikari";
+          profileInfo.locationLabel = l || "Pokhara-18, Kaski";
+          profileInfo.bio = b;
+          showEditProfilePanel = false;
+          persistState();
+          renderAccount();
+          showToast("Profile saved.");
+        });
+      }
+
+      document.getElementById("accGoSettings").addEventListener("click", () => {
+        showSettingsPanel = !showSettingsPanel;
+        renderAccount();
+      });
+
+      if (showSettingsPanel) {
+        document.getElementById("saveSettingsBtn").addEventListener("click", () => {
+          const defDist = document.getElementById("setDefaultDistrict").value;
+          const unit = document.getElementById("setDistanceUnit").value;
+          const autoAuth = document.getElementById("setAutoAuthLogout").checked;
+          appSettings.defaultDistrict = defDist;
+          appSettings.distanceUnit = unit;
+          appSettings.autoOpenAuthOnLogout = autoAuth;
+          pickerLoc = defDist;
+          document.getElementById("locationSelect").value = defDist;
+          showSettingsPanel = false;
+          persistState();
+          renderFreshAds();
+          renderAccount();
+          showToast("Settings saved.");
+        });
+        document.getElementById("closeSettingsBtn").addEventListener("click", () => {
+          showSettingsPanel = false;
+          renderAccount();
+        });
+      }
+
+      document.getElementById("accPickerCat").addEventListener("change", (e) => {
+        pickerCat = e.target.value;
+        renderAccount();
+      });
+
+      document.getElementById("accPickerLoc").addEventListener("change", (e) => {
+        pickerLoc = e.target.value;
+        renderAccount();
+      });
+
+      document.getElementById("applyPickerToHomeBtn").addEventListener("click", () => {
+        selectedCategory = pickerCat;
+        document.getElementById("categoryDropdown").value = pickerCat;
+        document.querySelectorAll("#categoryStrip .bh-cat-chip").forEach((c) => {
+          c.classList.toggle("active", c.dataset.cat === pickerCat);
+        });
+        document.getElementById("locationSelect").value = pickerLoc;
+        setView("home");
+        renderFreshAds();
+        showToast(`Filtered: ${pickerCat} • ${pickerLoc}`);
+      });
+
+      document.getElementById("pickerOpenPromoBtn").addEventListener("click", () => promoModal.classList.add("open"));
       document.getElementById("accOpenPromoBtn").addEventListener("click", () => promoModal.classList.add("open"));
       document.getElementById("accGoAbout").addEventListener("click", () => window.openAboutBazaarHub());
       document.getElementById("accGoLogs").addEventListener("click", () => { renderSecurityLogs(); setView("logs"); });
@@ -2457,9 +3508,12 @@
       document.getElementById("accGoMyAds").addEventListener("click", () => { renderMyAds(); setView("myAds"); });
       document.getElementById("accGoChats").addEventListener("click", () => { renderChats(); setView("chats"); });
       document.getElementById("accGoSell").addEventListener("click", openPostModal);
-      document.getElementById("accResetDemo").addEventListener("click", () => {
-        localStorage.removeItem(STORAGE_KEY);
-        location.reload();
+
+      document.getElementById("accLogoutBtn")?.addEventListener("click", performLogout);
+      document.getElementById("accSignInBtn")?.addEventListener("click", () => {
+        document.getElementById("loginMsg").className = "bh-msg";
+        setAuthMode("login");
+        authModal.classList.add("open");
       });
     }
 
@@ -2480,18 +3534,51 @@
     document.getElementById("backFromLogsBtn").addEventListener("click", () => { renderAccount(); setView("account"); });
     document.getElementById("backToAccountBtn").addEventListener("click", () => { renderAccount(); setView("account"); });
 
-    document.getElementById("detailBackBtn").addEventListener("click", () => setView("home"));
+    document.getElementById("detailBackBtn").addEventListener("click", goHomeClean);
     document.getElementById("detailChatBtn").addEventListener("click", () => {
       setupOfferChips(activeAd.price);
       renderChats();
       setView("chats");
     });
 
-    document.getElementById("navHome").addEventListener("click", () => setView("home"));
-    document.getElementById("logoHome").addEventListener("click", () => setView("home"));
+    const requireLoginOrRun = (onLoggedIn) => {
+      if (isCurrentUserBanned()) {
+        showToast("यो ID Banned छ।");
+        return;
+      }
+      if (!authState.boundAccount) {
+        renderAccount();
+        setView("account");
+        document.getElementById("loginMsg").className = "bh-msg";
+        setAuthMode("login");
+        authModal.classList.add("open");
+        return;
+      }
+      onLoggedIn();
+    };
+
+    document.getElementById("openAuthBtn").addEventListener("click", () => {
+      if (isCurrentUserBanned()) {
+        renderAccount();
+        setView("account");
+        return;
+      }
+      document.getElementById("authMsg").className = "bh-msg";
+      document.getElementById("loginMsg").className = "bh-msg";
+      setAuthMode(authState.boundAccount ? "signup" : "login");
+      authModal.classList.add("open");
+    });
+
+    document.getElementById("navHome").addEventListener("click", goHomeClean);
+    document.getElementById("logoHome").addEventListener("click", goHomeClean);
     document.getElementById("navChats").addEventListener("click", () => { renderChats(); setView("chats"); });
     document.getElementById("navMyAds").addEventListener("click", () => { renderMyAds(); setView("myAds"); });
-    document.getElementById("navAccount").addEventListener("click", () => { renderAccount(); setView("account"); });
+    document.getElementById("navAccount").addEventListener("click", () => {
+      requireLoginOrRun(() => {
+        renderAccount();
+        setView("account");
+      });
+    });
 
     document.querySelectorAll("#categoryStrip .bh-cat-chip").forEach((chip) => {
       chip.addEventListener("click", () => {
@@ -2574,6 +3661,17 @@
         showToast("तपाईंको ID Fake/नियम उल्लङ्घनका कारण Banned गरिएको छ।");
         return;
       }
+
+      if (!authState.boundAccount) {
+        document.getElementById("authMsg").className = "bh-msg";
+        document.getElementById("loginMsg").className = "bh-msg";
+        setAuthMode("signup");
+        refreshNextBhIdPreview();
+        authModal.classList.add("open");
+        showToast("Ad पोस्ट गर्न पहिले Sign Up (वा Login) पूरा गर्नुहोस्।");
+        return;
+      }
+
       updatePlanUI();
       if (!canPostAd()) {
         showToast("थप पोस्ट गर्न Promotion Mode छान्नुहोस् (Unlimited Post + Boosts)।");
@@ -2590,6 +3688,14 @@
 
     document.getElementById("postAdForm").addEventListener("submit", (e) => {
       e.preventDefault();
+      if (!authState.boundAccount) {
+        postModal.classList.remove("open");
+        setAuthMode("signup");
+        refreshNextBhIdPreview();
+        authModal.classList.add("open");
+        showToast("पहिले खाता बनाएर Login गर्नुहोस्।");
+        return;
+      }
       if (isCurrentUserBanned() || !canPostAd()) {
         postModal.classList.remove("open");
         return;
@@ -2633,10 +3739,10 @@
         lat: dCoords.lat,
         lng: dCoords.lng,
         featured: false,
-        ownerId: authState.boundAccount ? authState.boundAccount.idCode : "UNLINKED-USER",
+        ownerId: authState.boundAccount.idCode,
         specs,
         desc,
-        seller: "Bijay Adhikari",
+        seller: profileInfo.name || authState.boundAccount.idCode,
         phone: SUPPORT_PHONE,
         img: makeSvg(`${cat} • ${district}`, "#0f766e", "#ffffff")
       });
@@ -2660,6 +3766,7 @@
     });
 
     populateLocationSelects();
+    refreshNextBhIdPreview();
     renderCategoryFormFields(document.getElementById("newCat").value);
     updatePlanUI();
     renderFreshAds();
@@ -2667,6 +3774,131 @@
     renderMyAds();
     renderAccount();
     renderHelpChat();
+  </script>
+
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/11.0.2/firebase-app.js";
+    import {
+      getFirestore, collection, doc, setDoc, getDocs, onSnapshot
+    } from "https://www.gstatic.com/firebasejs/11.0.2/firebase-firestore.js";
+
+    const firebaseConfig = {
+      apiKey: "AIzaSyA6EjwW4TAgNhheqKgCpWCBMvkeQb2fUUc",
+      authDomain: "bazaarhub-nepal.firebaseapp.com",
+      projectId: "bazaarhub-nepal",
+      storageBucket: "bazaarhub-nepal.firebasestorage.app",
+      messagingSenderId: "943273340775",
+      appId: "1:943273340775:web:75a0f5bb048f877794c9c2",
+      measurementId: "G-QSEN6C1Q3P"
+    };
+
+    const app = initializeApp(firebaseConfig);
+    const db = getFirestore(app);
+    const LISTINGS_COLLECTION = "listings";
+    const ACCOUNTS_COLLECTION = "accounts";
+
+    function normalizeCloudAd(raw) {
+      if (!raw || typeof raw !== "object") return null;
+      const numericId = Number(raw.id);
+      const id = Number.isFinite(numericId) && numericId > 0
+        ? numericId
+        : Math.floor(100000 + Math.random() * 900000);
+      const title = String(raw.title || "").trim();
+      if (!title) return null;
+
+      return {
+        id,
+        title,
+        price: Number(raw.price) || 0,
+        category: String(raw.category || "Furniture"),
+        district: String(raw.district || "Kaski"),
+        city: String(raw.city || "Pokhara Metropolitan"),
+        ward: String(raw.ward || ""),
+        place: String(raw.place || ""),
+        lat: typeof raw.lat === "number" ? raw.lat : 28.209,
+        lng: typeof raw.lng === "number" ? raw.lng : 83.985,
+        featured: Boolean(raw.featured),
+        ownerId: String(raw.ownerId || "BH-OFFICIAL"),
+        specs: (raw.specs && typeof raw.specs === "object") ? raw.specs : {},
+        desc: String(raw.desc || title),
+        seller: String(raw.seller || "Bijay Adhikari"),
+        phone: String(raw.phone || "9764504195"),
+        img: String(raw.img || makeSvg(`${raw.category || "Ad"} • ${raw.district || "Nepal"}`, "#0f766e", "#ffffff"))
+      };
+    }
+
+    function mergeCloudAds(cloudAds) {
+      if (!Array.isArray(adsData) || !cloudAds.length) return;
+      const mapById = new Map();
+      adsData.forEach((a) => mapById.set(String(a.id), a));
+      cloudAds.forEach((raw) => {
+        const cleanAd = normalizeCloudAd(raw);
+        if (cleanAd) mapById.set(String(cleanAd.id), cleanAd);
+      });
+      adsData.length = 0;
+      adsData.push(...Array.from(mapById.values()).sort((a, b) => Number(b.id) - Number(a.id)));
+      if (typeof renderFreshAds === "function") renderFreshAds();
+      if (typeof renderMyAds === "function") renderMyAds();
+    }
+
+    window.bhSyncToFirestore = async function () {
+      try {
+        if (Array.isArray(adsData)) {
+          for (const ad of adsData) {
+            await setDoc(doc(db, LISTINGS_COLLECTION, String(ad.id)), ad, { merge: true });
+          }
+        }
+        const bound = authState?.boundAccount;
+        if (bound?.idCode) {
+          await setDoc(doc(db, ACCOUNTS_COLLECTION, String(bound.idCode)), {
+            idCode: bound.idCode,
+            username: bound.username || "",
+            password: bound.password || "",
+            mobile: bound.mobile || "",
+            fbHandle: bound.fbHandle || "",
+            googleId: bound.googleId || "",
+            contactKey: bound.contactKey || "",
+            contactLabel: bound.contactLabel || "",
+            updatedAt: new Date().toISOString()
+          }, { merge: true });
+        }
+      } catch (err) {
+        console.warn("Firestore sync notice:", err);
+      }
+    };
+
+    async function loadInitialCloudData() {
+      try {
+        const listSnap = await getDocs(collection(db, LISTINGS_COLLECTION));
+        const cloudAds = [];
+        listSnap.forEach((d) => cloudAds.push({ id: d.id, ...d.data() }));
+        if (cloudAds.length) mergeCloudAds(cloudAds);
+
+        const accSnap = await getDocs(collection(db, ACCOUNTS_COLLECTION));
+        if (authState) {
+          authState.accountsByUsername = authState.accountsByUsername || {};
+          authState.accountsByKey = authState.accountsByKey || {};
+          accSnap.forEach((d) => {
+            const acc = d.data();
+            if (acc?.idCode) {
+              authState.accountsByUsername[String(acc.idCode).toLowerCase()] = acc;
+              if (acc.username) authState.accountsByUsername[String(acc.username).toLowerCase()] = acc;
+              if (acc.contactKey) authState.accountsByKey[String(acc.contactKey)] = acc;
+            }
+          });
+        }
+      } catch (err) {
+        console.warn("Firestore initial load notice:", err);
+      }
+    }
+
+    onSnapshot(collection(db, LISTINGS_COLLECTION), (snap) => {
+      const cloudAds = [];
+      snap.forEach((d) => cloudAds.push({ id: d.id, ...d.data() }));
+      if (cloudAds.length) mergeCloudAds(cloudAds);
+    });
+
+    loadInitialCloudData();
   </script>
 </body>
 </html>
