@@ -22,7 +22,7 @@
       box-sizing: border-box;
       margin: 0;
       padding: 0;
-      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
     }
 
     body {
@@ -50,8 +50,8 @@
     }
 
     .bh-logo {
-      font-size: 1.25rem;
-      font-weight: 900;
+      font-size: 1.2rem;
+      font-weight: 800;
       color: var(--teal);
       cursor: pointer;
     }
@@ -66,12 +66,13 @@
     .bh-select, .bh-btn-sell, .bh-btn-promo, .bh-btn-auth {
       padding: 6px 10px;
       border-radius: 999px;
-      font-size: 0.76rem;
+      font-size: 0.75rem;
       font-weight: 700;
       cursor: pointer;
       border: 1px solid var(--border);
       background: var(--surface);
       color: var(--ink);
+      white-space: nowrap;
     }
 
     .bh-btn-auth {
@@ -99,15 +100,15 @@
       border-radius: 10px;
       background: #ffffff;
       padding: 2px 8px;
-      gap: 4px;
+      gap: 6px;
     }
 
     .bh-search-input {
       flex: 1;
       border: none;
       outline: none;
-      padding: 7px 4px;
-      font-size: 0.88rem;
+      padding: 7px 2px;
+      font-size: 0.85rem;
       background: transparent;
       min-width: 0;
     }
@@ -126,12 +127,12 @@
       align-items: center;
       justify-content: space-between;
       flex-wrap: wrap;
-      gap: 8px;
+      gap: 6px;
       background: #ffffff;
       border: 1px solid var(--border);
       border-radius: 12px;
       padding: 8px 12px;
-      font-size: 0.78rem;
+      font-size: 0.76rem;
     }
 
     .bh-card {
@@ -142,7 +143,7 @@
     }
 
     .bh-section-title {
-      font-size: 1rem;
+      font-size: 0.98rem;
       font-weight: 800;
       margin-bottom: 10px;
       display: flex;
@@ -164,7 +165,7 @@
       border-radius: 999px;
       padding: 6px 12px;
       background: #ffffff;
-      font-size: 0.76rem;
+      font-size: 0.75rem;
       font-weight: 700;
       cursor: pointer;
       white-space: nowrap;
@@ -222,10 +223,9 @@
       background: var(--gold);
       color: #0f172a;
       font-size: 0.64rem;
-      font-weight: 900;
+      font-weight: 800;
       padding: 2px 7px;
       border-radius: 4px;
-      letter-spacing: 0.03em;
     }
 
     .fresh-thumb-wrap .featured-tag {
@@ -257,8 +257,8 @@
     }
 
     .fresh-price {
-      font-size: 0.98rem;
-      font-weight: 900;
+      font-size: 0.95rem;
+      font-weight: 800;
       color: var(--ink);
     }
 
@@ -351,7 +351,7 @@
       background: #eff6ff;
       color: var(--blue);
       font-size: 0.72rem;
-      font-weight: 800;
+      font-weight: 700;
       padding: 2px 8px;
       border-radius: 6px;
       margin-left: 6px;
@@ -379,7 +379,7 @@
       background: #0f766e;
       color: #ffffff;
       font-size: 0.78rem;
-      font-weight: 800;
+      font-weight: 700;
       text-decoration: none;
     }
 
@@ -416,7 +416,7 @@
       background: #ffffff;
       color: var(--blue);
       font-weight: 800;
-      font-size: 0.88rem;
+      font-size: 0.86rem;
       cursor: pointer;
     }
 
@@ -427,7 +427,7 @@
       background: var(--blue);
       color: #ffffff;
       font-weight: 800;
-      font-size: 0.88rem;
+      font-size: 0.86rem;
       text-decoration: none;
       display: flex;
       align-items: center;
@@ -449,8 +449,8 @@
       color: var(--ink);
       border-radius: 999px;
       padding: 6px 12px;
-      font-size: 0.76rem;
-      font-weight: 800;
+      font-size: 0.75rem;
+      font-weight: 700;
       cursor: pointer;
     }
 
@@ -512,7 +512,7 @@
       padding: 11px 12px;
       background: #ffffff;
       border-bottom: 1px solid var(--border);
-      font-size: 0.84rem;
+      font-size: 0.83rem;
       font-weight: 700;
       cursor: pointer;
       text-align: left;
@@ -552,8 +552,8 @@
       border-radius: 9px;
       background: #16a34a;
       color: #ffffff;
-      font-size: 0.8rem;
-      font-weight: 800;
+      font-size: 0.78rem;
+      font-weight: 700;
       text-decoration: none;
     }
 
@@ -566,8 +566,8 @@
       border-radius: 9px;
       background: #25d366;
       color: #052e16;
-      font-size: 0.8rem;
-      font-weight: 800;
+      font-size: 0.78rem;
+      font-weight: 700;
       text-decoration: none;
     }
 
@@ -583,7 +583,7 @@
       border: none;
       background: none;
       font-weight: 800;
-      font-size: 0.82rem;
+      font-size: 0.8rem;
       color: var(--muted);
       cursor: pointer;
       border-bottom: 2.5px solid transparent;
@@ -607,7 +607,7 @@
       border-radius: 999px;
       border: 1px solid #cbd5e1;
       background: #ffffff;
-      font-size: 0.78rem;
+      font-size: 0.76rem;
       font-weight: 700;
       cursor: pointer;
       white-space: nowrap;
@@ -637,9 +637,10 @@
       border: none;
       border-radius: 8px;
       padding: 9px 14px;
-      font-weight: 800;
-      font-size: 0.82rem;
+      font-weight: 700;
+      font-size: 0.8rem;
       cursor: pointer;
+      white-space: nowrap;
     }
 
     .quick-help-row {
@@ -655,7 +656,7 @@
       color: #0f172a;
       border-radius: 999px;
       padding: 5px 10px;
-      font-size: 0.73rem;
+      font-size: 0.72rem;
       font-weight: 700;
       cursor: pointer;
     }
@@ -767,16 +768,16 @@
       background: #ffffff;
       color: #0f172a;
       border-radius: 14px;
-      padding: 14px 12px;
+      padding: 12px;
       margin-bottom: 12px;
       text-align: center;
     }
 
     .qr-img-real {
-      max-width: 190px;
+      max-width: 210px;
       width: 100%;
       height: auto;
-      margin: 0 auto 6px;
+      margin: 0 auto;
       border-radius: 8px;
       display: block;
     }
@@ -790,11 +791,22 @@
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 10px;
+      gap: 8px;
     }
 
     .promo-card.active-pack {
       border-color: #22c55e;
+    }
+
+    .promo-title {
+      font-size: 0.85rem;
+      font-weight: 800;
+      line-height: 1.3;
+    }
+
+    .promo-price {
+      white-space: nowrap;
+      display: inline-block;
     }
 
     .promo-select-btn {
@@ -804,8 +816,10 @@
       background: #0ea5a4;
       color: #041014;
       font-weight: 800;
-      font-size: 0.78rem;
+      font-size: 0.76rem;
       cursor: pointer;
+      white-space: nowrap;
+      flex-shrink: 0;
     }
 
     .bh-field {
@@ -887,6 +901,89 @@
     .bh-toast.show {
       display: block;
     }
+
+    /* Clean About BazaarHub Modal Styles */
+    .bh-about-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.72);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 12px;
+      z-index: 110;
+      overflow-y: auto;
+    }
+    .bh-about-backdrop.open {
+      display: flex;
+    }
+    .bh-about-modal {
+      width: 100%;
+      max-width: 480px;
+      max-height: 90vh;
+      overflow-y: auto;
+      background: #ffffff;
+      color: #0f172a;
+      border-radius: 18px;
+      padding: 16px;
+      box-shadow: 0 18px 40px rgba(0, 0, 0, 0.28);
+    }
+    .bh-about-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding-bottom: 10px;
+      border-bottom: 1px solid #e2e8f0;
+      margin-bottom: 12px;
+    }
+    .bh-about-close {
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      border: 1px solid #cbd5e1;
+      background: #f8fafc;
+      font-size: 1.1rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .bh-about-box {
+      border: 1px solid #e2e8f0;
+      background: #f8fafc;
+      border-radius: 12px;
+      padding: 12px;
+      margin-bottom: 10px;
+      font-size: 0.84rem;
+      line-height: 1.5;
+    }
+    .bh-about-box h4 {
+      font-size: 0.92rem;
+      font-weight: 800;
+      margin-bottom: 6px;
+      color: #0f172a;
+    }
+    .bh-stack-list {
+      list-style: none;
+      padding: 0;
+      margin: 0;
+    }
+    .bh-stack-list li {
+      margin-bottom: 5px;
+      color: #1e293b;
+    }
+    .bh-about-link {
+      color: #0f766e;
+      font-weight: 700;
+      text-decoration: none;
+    }
+    .bh-about-safety {
+      background: #fffbeb;
+      border: 1px solid #fde68a;
+      color: #78350f;
+      border-radius: 12px;
+      padding: 11px 12px;
+      font-size: 0.8rem;
+      line-height: 1.45;
+    }
   </style>
 </head>
 <body>
@@ -896,17 +993,17 @@
     <div class="bh-top-row">
       <div class="bh-logo" id="logoHome">BazaarHub</div>
       <div class="bh-controls">
-        <button class="bh-btn-auth" id="openAuthBtn" type="button">🔐 Sign Up / ID</button>
+        <button class="bh-btn-auth" id="openAuthBtn" type="button">Sign Up / ID</button>
         <select class="bh-select" id="locationSelect" aria-label="District / All Nepal"></select>
-        <button class="bh-btn-promo" id="openPromoBtn" type="button">Promotion Mode</button>
+        <button class="bh-btn-promo" id="openPromoBtn" type="button">Promotion</button>
         <button class="bh-btn-sell" id="topSellBtn" type="button">+ SELL</button>
       </div>
     </div>
 
     <div class="bh-search-box">
       <span>🔍</span>
-      <input class="bh-search-input" id="searchInput" type="search" placeholder='Search "Cars", "Bikes", "Properties", city, ward...' />
-      <select id="categoryDropdown" style="border:none;background:transparent;font-size:0.76rem;font-weight:700;color:#334155;">
+      <input class="bh-search-input" id="searchInput" type="search" placeholder="Search cars, bikes, land, city..." />
+      <select id="categoryDropdown" style="border:none;background:transparent;font-size:0.75rem;font-weight:700;color:#334155;">
         <option value="All">All</option>
         <option value="Cars">Cars</option>
         <option value="Bikes">Bikes</option>
@@ -925,8 +1022,8 @@
   <main class="bh-container">
     <div class="bh-plan-strip" id="planStatusBar">
       <span id="planLabel"><strong>Posts:</strong> Starter Free (0/5)</span>
-      <span id="idStatusLabel"><strong>ID:</strong> Active (Unlinked)</span>
-      <span id="boostLabel"><strong>Boosts Left:</strong> 0</span>
+      <span id="idStatusLabel"><strong>ID:</strong> Unlinked</span>
+      <span id="boostLabel"><strong>Boosts:</strong> 0</span>
     </div>
 
     <div id="homeView">
@@ -951,7 +1048,7 @@
           <span id="freshHeading">Fresh recommendations • All Nepal</span>
           <div style="display:flex;gap:6px;flex-wrap:wrap;">
             <button type="button" class="bh-cat-chip" id="locateMeBtn">📍 Near Me</button>
-            <select id="sortSelect" style="border:1px solid var(--border);border-radius:8px;padding:4px 8px;font-size:0.76rem;font-weight:700;">
+            <select id="sortSelect" style="border:1px solid var(--border);border-radius:8px;padding:4px 8px;font-size:0.75rem;font-weight:700;">
               <option value="featured">Featured First</option>
               <option value="nearest">Nearest First</option>
               <option value="low">Price: Low to High</option>
@@ -965,7 +1062,7 @@
 
     <section class="detail-screen" id="detailScreen">
       <div class="detail-topbar">
-        <button type="button" id="detailBackBtn" style="background:none;border:none;font-size:1rem;font-weight:800;cursor:pointer;">&lt;- Back</button>
+        <button type="button" id="detailBackBtn" style="background:none;border:none;font-size:0.95rem;font-weight:800;cursor:pointer;">&lt;- Back</button>
         <strong id="detailTopTitle" style="font-size:0.86rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:65%;">Ad Details</strong>
         <button type="button" id="detailHeartBtn" style="background:none;border:none;font-size:1.2rem;cursor:pointer;">🤍</button>
       </div>
@@ -1149,7 +1246,7 @@
     <button class="bh-nav-btn" id="navAccount" type="button">👤 Account</button>
   </nav>
 
-  <!-- One-Time Sign Up & Connected ID Modal (Google ID + FB + Mobile) -->
+  <!-- One-Time Sign Up & Connected ID Modal -->
   <div class="bh-modal-backdrop" id="bhAuthModal">
     <div class="bh-modal-box" role="dialog" aria-modal="true">
       <div class="bh-modal-head">
@@ -1187,49 +1284,46 @@
   <div class="bh-modal-backdrop" id="bhPromoModal">
     <div class="bh-modal-box" role="dialog" aria-modal="true">
       <div class="bh-modal-head">
-        <h2 style="font-size:1.08rem;font-weight:800;">Promotion Mode &amp; Payment</h2>
+        <h2 style="font-size:1.05rem;font-weight:800;">Promotion Mode &amp; Payment</h2>
         <button class="bh-modal-close" id="closePromoModal" type="button">&times;</button>
       </div>
 
       <div class="qr-box">
-        <img id="esewaQrImg" class="qr-img-real" src="qr.jpg" alt="Bijay Adhikari eSewa QR" />
-        <label style="display:inline-block;margin-top:6px;font-size:0.74rem;font-weight:700;color:#0f766e;cursor:pointer;">
-          Select qr.jpg if blocked by browser:
+        <img id="esewaQrImg" class="qr-img-real" src="qr.jpg" alt="eSewa QR" />
+        <label style="display:inline-block;margin-top:6px;font-size:0.72rem;font-weight:700;color:#0f766e;cursor:pointer;">
+          Upload qr.jpg if needed
           <input type="file" id="qrFileFallbackInput" accept="image/*" style="display:none;" />
         </label>
-        <div style="font-weight:800;font-size:0.95rem;margin-top:6px;">Bijay Adhikari</div>
-        <div style="font-size:0.82rem;color:#334155;">9764504195</div>
-        <div style="font-size:0.72rem;color:#64748b;margin-top:3px;">Show this QR code to receive money</div>
       </div>
 
       <div class="promo-card" data-plan="Daily Boost Pass" data-price="15" data-days="1" data-boosts="1">
         <div>
-          <div style="font-weight:800;color:#fde047;">Daily (1 Day) — NPR 15</div>
-          <div style="font-size:0.75rem;color:#e2e8f0;">Unlimited Posts • 1 Boost</div>
+          <div class="promo-title" style="color:#fde047;">Daily (1 Day) — <span class="promo-price">NPR 15</span></div>
+          <div style="font-size:0.73rem;color:#e2e8f0;">Unlimited Posts • 1 Boost</div>
         </div>
         <button type="button" class="promo-select-btn" data-plan="Daily Boost Pass" data-price="15" data-days="1" data-boosts="1">Select</button>
       </div>
 
       <div class="promo-card active-pack" data-plan="Weekly Promotion" data-price="30" data-days="7" data-boosts="3">
         <div>
-          <div style="font-weight:800;color:#f59e0b;">Weekly (7 Days) — NPR 30</div>
-          <div style="font-size:0.75rem;color:#e2e8f0;">Unlimited Posts • 3 Boosts</div>
+          <div class="promo-title" style="color:#f59e0b;">Weekly (7 Days) — <span class="promo-price">NPR 30</span></div>
+          <div style="font-size:0.73rem;color:#e2e8f0;">Unlimited Posts • 3 Boosts</div>
         </div>
         <button type="button" class="promo-select-btn" data-plan="Weekly Promotion" data-price="30" data-days="7" data-boosts="3">Select</button>
       </div>
 
       <div class="promo-card" data-plan="Monthly Promotion" data-price="99" data-days="30" data-boosts="20">
         <div>
-          <div style="font-weight:800;color:#0ea5a4;">Monthly (30 Days) — NPR 99</div>
-          <div style="font-size:0.75rem;color:#e2e8f0;">Unlimited Posts • 20 Boosts</div>
+          <div class="promo-title" style="color:#0ea5a4;">Monthly (30 Days) — <span class="promo-price">NPR 99</span></div>
+          <div style="font-size:0.73rem;color:#e2e8f0;">Unlimited Posts • 20 Boosts</div>
         </div>
         <button type="button" class="promo-select-btn" data-plan="Monthly Promotion" data-price="99" data-days="30" data-boosts="20">Select</button>
       </div>
 
       <div class="promo-card" data-plan="Quarterly Pro (90 Days)" data-price="249" data-days="90" data-boosts="60">
         <div>
-          <div style="font-weight:800;color:#38bdf8;">Quarterly Pro (90 Days) — NPR 249</div>
-          <div style="font-size:0.75rem;color:#e2e8f0;">Unlimited Posts • 60 Boosts</div>
+          <div class="promo-title" style="color:#38bdf8;">Quarterly Pro (90 Days) — <span class="promo-price">NPR 249</span></div>
+          <div style="font-size:0.73rem;color:#e2e8f0;">Unlimited Posts • 60 Boosts</div>
         </div>
         <button type="button" class="promo-select-btn" data-plan="Quarterly Pro (90 Days)" data-price="249" data-days="90" data-boosts="60">Select</button>
       </div>
@@ -1316,9 +1410,45 @@
     </div>
   </div>
 
+  <!-- Clean About BazaarHub Modal -->
+  <div class="bh-about-backdrop" id="bhAboutModal" role="dialog" aria-modal="true" aria-labelledby="bhAboutTitle">
+    <div class="bh-about-modal">
+      <div class="bh-about-head">
+        <h3 id="bhAboutTitle" style="font-size:1.05rem;font-weight:800;">ℹ️ About BazaarHub</h3>
+        <button type="button" class="bh-about-close" id="closeAboutModal" aria-label="Close">&times;</button>
+      </div>
+
+      <p style="font-size:0.84rem;color:#334155;line-height:1.55;margin-bottom:12px;">
+        BazaarHub is a local classifieds marketplace connecting buyers and sellers across every corner of Nepal—from Mechi to Mahakali, covering all 7 provinces and 77 districts.
+      </p>
+
+      <div class="bh-about-box">
+        <h4>Founder &amp; Contact Information</h4>
+        <div><strong>Founder / Creator:</strong> Bijay Adhikari</div>
+        <div><strong>Location:</strong> Lakeside / Sedi, Pokhara-18, Nepal</div>
+        <div><strong>Contact / eSewa:</strong> <a class="bh-about-link" href="tel:9764504195">9764504195</a></div>
+        <div><strong>Email:</strong> <a class="bh-about-link" href="mailto:bijayadhikari010@gmail.com">bijayadhikari010@gmail.com</a></div>
+      </div>
+
+      <div class="bh-about-box">
+        <h4>✨ How This Website Was Built &amp; Hosted</h4>
+        <ul class="bh-stack-list">
+          <li><strong>Idea &amp; Coding Assistance:</strong> Gemini</li>
+          <li><strong>Mobile HTML / CSS / JS Editor:</strong> TrebEdit</li>
+          <li><strong>Online Hosting &amp; Deployment:</strong> GitHub Pages &amp; Netlify</li>
+          <li><strong>Marketplace Scope:</strong> All 7 Provinces &amp; 77 Districts of Nepal</li>
+        </ul>
+      </div>
+
+      <div class="bh-about-safety">
+        <strong>⚠️ Marketplace Safety:</strong> BazaarHub connects buyers and sellers directly. Always verify items and seller details before making any payment.
+      </div>
+    </div>
+  </div>
+
   <script>
     const SUPPORT_PHONE = "9764504195";
-    const STORAGE_KEY = "bazaarhub_olx_security_ban_log_v1";
+    const STORAGE_KEY = "bazaarhub_olx_clean_ui_v1";
     const DAY_MS = 24 * 60 * 60 * 1000;
 
     const NEPAL_DISTRICTS = {
@@ -1521,9 +1651,8 @@
       selectedPlan: { name: "Weekly Promotion", price: 30, days: 7, boosts: 3 }
     };
 
-    // One-time Google ID + FB + Mobile binding & Ban state
     let authState = (saved && saved.authState) ? saved.authState : {
-      boundAccount: null, // { idCode, googleId, fbHandle, mobile, pin, createdAt }
+      boundAccount: null,
       usedGoogleIds: [],
       usedFbHandles: [],
       usedMobiles: [],
@@ -1648,7 +1777,7 @@
       if (isCurrentUserBanned()) {
         document.getElementById("planLabel").innerHTML = `<strong style="color:#dc2626;">Posts: BANNED</strong>`;
         document.getElementById("idStatusLabel").innerHTML = `<strong style="color:#dc2626;">ID: BANNED</strong>`;
-        document.getElementById("boostLabel").innerHTML = `<strong>Boosts Left:</strong> 0`;
+        document.getElementById("boostLabel").innerHTML = `<strong>Boosts:</strong> 0`;
         document.getElementById("postRuleBanner").innerHTML =
           `<span style="color:#fecaca;"><strong>ID BANNED:</strong> Fake Ad वा नियम उल्लङ्घनका कारण यो ID ब्यान गरिएको छ।</span>`;
         return;
@@ -1656,7 +1785,7 @@
 
       const promoOn = isPromoActive();
       const postText = promoOn
-        ? `${escapeHtml(ruleState.promoPlan)} (Unlimited Posts)`
+        ? `${escapeHtml(ruleState.promoPlan)} (Unlimited)`
         : `Starter Free (${ruleState.initialFreeUsed}/${ruleState.initialFreeCap})`;
       document.getElementById("planLabel").innerHTML = `<strong>Posts:</strong> ${postText}`;
 
@@ -1664,12 +1793,12 @@
         ? `Bound (${escapeHtml(authState.boundAccount.idCode)})`
         : "Unlinked";
       document.getElementById("idStatusLabel").innerHTML = `<strong>ID:</strong> ${idText}`;
-      document.getElementById("boostLabel").innerHTML = `<strong>Boosts Left:</strong> ${ruleState.boosts}`;
+      document.getElementById("boostLabel").innerHTML = `<strong>Boosts:</strong> ${ruleState.boosts}`;
 
       if (promoOn) {
         const remDays = Math.max(1, Math.ceil((ruleState.promoExpiresAt - Date.now()) / DAY_MS));
         document.getElementById("postRuleBanner").innerHTML =
-          `<strong>${escapeHtml(ruleState.promoPlan)} Active (${remDays}d left):</strong> Unlimited Posts • बाँकी Boosts: <strong>${ruleState.boosts}</strong>`;
+          `<strong>${escapeHtml(ruleState.promoPlan)} Active (${remDays}d left):</strong> Unlimited Posts • Boosts: <strong>${ruleState.boosts}</strong>`;
       } else {
         document.getElementById("postRuleBanner").innerHTML =
           `<strong>Starter Free:</strong> ${ruleState.initialFreeUsed}/${ruleState.initialFreeCap} पोस्ट प्रयोग भयो। Promotion लिएपछि Unlimited Post र सीमित Boost पाइन्छ।`;
@@ -1702,7 +1831,6 @@
       populateCitiesForDistrict(e.target.value);
     });
 
-    // One-Time Sign Up handler
     const authModal = document.getElementById("bhAuthModal");
     document.getElementById("openAuthBtn").addEventListener("click", () => {
       document.getElementById("authMsg").className = "bh-msg";
@@ -1741,7 +1869,6 @@
         return;
       }
 
-      // If this Google ID was already used once, block duplicate sign-up and log attempt
       if (authState.usedGoogleIds.includes(googleId)) {
         recordSecurityIncident(googleId, "Duplicate Sign Up attempt with already-used Google ID");
         msg.textContent = "यो Google ID पहिले नै एक पटक Sign Up भइसकेको छ — अर्को पटक Sign Up गर्न मिल्दैन।";
@@ -1951,7 +2078,6 @@
       const catDrop = document.getElementById("categoryDropdown").value;
       const activeCat = catDrop !== "All" ? catDrop : selectedCategory;
 
-      // Detect suspicious script/SQL injection search probes
       if (/(<script|javascript:|drop\s+table|union\s+select|\bor\s+1=1\b)/i.test(q)) {
         recordSecurityIncident(authState.boundAccount ? authState.boundAccount.idCode : "Search Visitor", `Suspicious query probe: ${q.slice(0, 40)}`);
       }
@@ -2100,7 +2226,6 @@
       window.scrollTo({ top: 0, behavior: "smooth" });
     };
 
-    // Reporting a Fake Ad removes the ad and bans its owner ID if user-created
     document.getElementById("reportAdBtn").addEventListener("click", () => {
       const target = activeAd;
       if (!target) return;
@@ -2313,9 +2438,10 @@
             <div style="font-size:0.78rem;color:var(--muted);">eSewa &amp; Call: ${SUPPORT_PHONE} • Pokhara-18, Kaski</div>
             <div style="font-size:0.74rem;color:${banned ? '#dc2626' : '#0f766e'};font-weight:700;margin-top:4px;">${escapeHtml(idSummary)}</div>
           </div>
-          <button type="button" class="bh-btn-promo" id="accOpenPromoBtn">Promotion Mode</button>
+          <button type="button" class="bh-btn-promo" id="accOpenPromoBtn">Promotion</button>
         </div>
         <div class="account-menu-list">
+          <button type="button" class="account-menu-row" id="accGoAbout"><span>ℹ️ About BazaarHub</span><span>&rsaquo;</span></button>
           <button type="button" class="account-menu-row" id="accGoLogs"><span>🛡️ Hack Attempt &amp; Location Logs (${securityLogs.length})</span><span>&rsaquo;</span></button>
           <button type="button" class="account-menu-row" id="accGoHelpSupport"><span>🎧 Help &amp; Support (Auto-Reply &amp; Payment Help)</span><span>&rsaquo;</span></button>
           <button type="button" class="account-menu-row" id="accGoMyAds"><span>📄 My Ads &amp; Favourites (${wishlist.length} saved)</span><span>&rsaquo;</span></button>
@@ -2325,6 +2451,7 @@
         </div>
       `;
       document.getElementById("accOpenPromoBtn").addEventListener("click", () => promoModal.classList.add("open"));
+      document.getElementById("accGoAbout").addEventListener("click", () => window.openAboutBazaarHub());
       document.getElementById("accGoLogs").addEventListener("click", () => { renderSecurityLogs(); setView("logs"); });
       document.getElementById("accGoHelpSupport").addEventListener("click", () => { renderHelpChat(); setView("help"); });
       document.getElementById("accGoMyAds").addEventListener("click", () => { renderMyAds(); setView("myAds"); });
@@ -2335,6 +2462,20 @@
         location.reload();
       });
     }
+
+    (function initAboutModal() {
+      const aboutModal = document.getElementById("bhAboutModal");
+      const closeBtn = document.getElementById("closeAboutModal");
+      if (closeBtn && aboutModal) {
+        closeBtn.addEventListener("click", () => aboutModal.classList.remove("open"));
+        aboutModal.addEventListener("click", (e) => {
+          if (e.target === aboutModal) aboutModal.classList.remove("open");
+        });
+      }
+      window.openAboutBazaarHub = function () {
+        if (aboutModal) aboutModal.classList.add("open");
+      };
+    })();
 
     document.getElementById("backFromLogsBtn").addEventListener("click", () => { renderAccount(); setView("account"); });
     document.getElementById("backToAccountBtn").addEventListener("click", () => { renderAccount(); setView("account"); });
@@ -2464,7 +2605,6 @@
       const desc = document.getElementById("newDesc").value.trim();
       if (!title) return;
 
-      // Auto-ban if obvious fake/scam/spam keywords are posted
       const combinedText = `${title} ${desc}`.toLowerCase();
       if (/(fake\s*ad|scam|fraud|free\s*iphone\s*100|lottery\s*winner|100%\s*fake)/i.test(combinedText)) {
         postModal.classList.remove("open");
