@@ -5,6 +5,18 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>BazaarHub Nepal</title>
   <meta name="description" content="BazaarHub Nepal - Buy and sell second-hand and new items locally across Nepal. Post ads easily with QR verification." />
+
+  <!-- Icon / Favicon -->
+  <link rel="icon" type="image/jpeg" href="https://bijayadhikari010.github.io/BazaarHub/logo.jpg" />
+  <link rel="apple-touch-icon" href="https://bijayadhikari010.github.io/BazaarHub/logo.jpg" />
+
+  <!-- Open Graph / Link Preview Thumbnail -->
+  <meta property="og:title" content="BazaarHub Nepal" />
+  <meta property="og:description" content="BazaarHub Nepal - Buy and sell second-hand and new items locally across Nepal. Post ads easily with QR verification." />
+  <meta property="og:image" content="https://bijayadhikari010.github.io/BazaarHub/logo.jpg" />
+  <meta property="og:url" content="https://bijayadhikari010.github.io/BazaarHub/" />
+  <meta property="og:type" content="website" />
+
   <style>
     :root {
       --bg: #f1f5f9;
@@ -51,10 +63,22 @@
     }
 
     .bh-logo {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
       font-size: 1.18rem;
       font-weight: 800;
       color: var(--teal);
       cursor: pointer;
+    }
+
+    .bh-logo-img {
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      object-fit: cover;
+      border: 1.5px solid var(--teal);
+      flex-shrink: 0;
     }
 
     .bh-controls {
@@ -1220,7 +1244,10 @@
 
   <header class="bh-header">
     <div class="bh-top-row">
-      <div class="bh-logo" id="logoHome">BazaarHub</div>
+      <div class="bh-logo" id="logoHome">
+        <img class="bh-logo-img" src="logo.jpg" alt="BazaarHub Nepal Logo" />
+        <span>BazaarHub</span>
+      </div>
       <div class="bh-controls">
         <button class="bh-btn-auth" id="openAuthBtn" type="button">Sign Up / Login ID</button>
         <select class="bh-select" id="locationSelect" aria-label="District / All Nepal"></select>
@@ -1686,7 +1713,7 @@
     </div>
   </div>
 
-  <!-- Post Ad Modal (Clean, No Duplicate Fields) -->
+  <!-- Post Ad Modal -->
   <div class="bh-modal-backdrop" id="bhPostModal">
     <div class="bh-modal-box" role="dialog" aria-modal="true">
       <div class="bh-modal-head">
@@ -2073,7 +2100,7 @@
     ];
 
     var helpMessages = (saved && Array.isArray(saved.helpMessages) && saved.helpMessages.length) ? saved.helpMessages : [
-      { sender: "Help Bot", text: "नमस्ते! Post Form को दोहोरिने फिल्ड हटाइएको छ, Login नगरी + SELL थिच्दा Sign Up खुल्छ, र Firebase Firestore (listings & accounts) sync जोडिएको छ।" }
+      { sender: "Help Bot", text: "नमस्ते! Header, Icon र Thumbnail (og:image) मा logo.jpg जोडिएको छ, र Firebase Firestore (listings & accounts) sync जोडिएको छ।" }
     ];
 
     var activeThreadId = threads[0].id;
