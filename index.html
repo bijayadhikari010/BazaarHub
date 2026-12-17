@@ -2279,11 +2279,10 @@
           <select class="bh-loc-select-clean" id="locationSelect" aria-label="जिल्ला / पूरा नेपाल"></select>
         </div>
         <button type="button" class="bh-back-stay-btn" id="backOrStayBtn" title="जहाँबाट आएको त्यहीँ वा साइटमै">↩ फिर्ता / साइटमै</button>
-   </div>
-   <button type="button" id="installAppBtn" class="bh-back-stay-btn" style="display:none; background:#0047ab; color:#fff; border-color:#0047ab;">
-  📲 App Download
-</button>
-
+      </div>
+      <button type="button" id="installAppBtn" class="bh-back-stay-btn" style="display:none; background:#0047ab; color:#fff; border-color:#0047ab;">
+        📲 App Download
+      </button>
     </div>
 
     <div class="bh-live-pulse-bar">
@@ -2796,7 +2795,7 @@
   <div class="bh-modal-backdrop" id="bhAuthModal">
     <div class="bh-modal-box" role="dialog" aria-modal="true">
       <div class="bh-modal-head">
-        <h2 style="font-size:1.05rem;font-weight:800;">BazaarHub खाता</h2>
+        <h2 style="font-size:1.05rem;font-weight:800;">BazaarHub खाता — पहिले Sign Up / Login</h2>
         <button class="bh-modal-close" id="closeAuthModal" type="button">&times;</button>
       </div>
 
@@ -2813,6 +2812,10 @@
 
         <form id="oneTimeSignUpForm">
           <div class="bh-field">
+            <label for="authUsername">पूरा नाम / Username *</label>
+            <input id="authUsername" type="text" placeholder="आफ्नो नाम वा username लेख्नुहोस्" required />
+          </div>
+          <div class="bh-field">
             <label for="authMobile">मोबाइल नम्बर (+977)</label>
             <input id="authMobile" type="tel" placeholder="98XXXXXXXX" />
           </div>
@@ -2823,10 +2826,6 @@
           <div class="bh-field">
             <label for="authGoogleId">Gmail / Google ID</label>
             <input id="authGoogleId" type="email" placeholder="example@gmail.com" />
-          </div>
-          <div class="bh-field">
-            <label for="authUsername">प्रयोगकर्ता नाम (ऐच्छिक)</label>
-            <input id="authUsername" type="text" placeholder="खाली छोडेमा स्वतः BH ID प्रयोग हुन्छ" />
           </div>
           <div class="bh-field">
             <label for="authRefBy">Referral कोड (ऐच्छिक)</label>
@@ -2864,8 +2863,8 @@
       <div id="loginPanel" style="display:none;">
         <form id="usernamePasswordLoginForm">
           <div class="bh-field">
-            <label for="loginUsername">BH ID / मोबाइल / Gmail / Username *</label>
-            <input id="loginUsername" type="text" placeholder="BH ID, मोबाइल, Gmail वा Username" required />
+            <label for="loginUsername">BH ID / मोबाइल / Gmail / FB / Username *</label>
+            <input id="loginUsername" type="text" placeholder="BH ID, मोबाइल, Gmail, FB वा Username" required />
           </div>
           <div class="bh-field">
             <label for="loginPassword">पासवर्ड *</label>
@@ -3197,7 +3196,19 @@
   <script>
     const SUPPORT_PHONE = "9764504195";
     const OWNER_EMAIL_MATCH = "bijayadhikari010@gmail.com";
-    const STORAGE_KEY = "bazaarhub_nepal_complete_v6";
+    const OWNER_FB_MATCHES = new Set([
+      "bijay adhikari",
+      "bijayadhikari",
+      "mraloneboy_001",
+      "@mraloneboy_001",
+      "fb.com/bijayadhikari010",
+      "https://www.facebook.com/bijayadhikari010",
+      "http://www.facebook.com/bijayadhikari010",
+      "fb.com/mraloneboy_001",
+      "https://www.facebook.com/mraloneboy_001",
+      "http://www.facebook.com/mraloneboy_001"
+    ]);
+    const STORAGE_KEY = "bazaarhub_nepal_complete_v7";
     const DAY_MS = 24 * 60 * 60 * 1000;
 
     // Auto Data -> Money & Threshold Configuration
@@ -3396,10 +3407,10 @@
 
     const defaultFounderAccount = {
       idCode: "BH-01",
-      username: "bijay_bh01",
+      username: "Bijay Adhikari",
       password: "Password@2026",
       mobile: "9764504195",
-      fbHandle: "",
+      fbHandle: "mraloneboy_001",
       googleId: "bijayadhikari010@gmail.com",
       contactKey: "phone:9764504195",
       contactLabel: "+977 9764504195",
@@ -3412,7 +3423,7 @@
     var recentSearches = (saved && Array.isArray(saved.recentSearches)) ? saved.recentSearches : [];
 
     var profileInfo = (saved && saved.profileInfo) ? saved.profileInfo : {
-      name: "Bijay Adhikari",
+      name: "",
       bio: "नेपालभरि सामान किनबेच गर्ने प्रयोगकर्ता।",
       locationLabel: "6WWW+GP7, Pokhara",
       photoDataUrl: ""
@@ -3455,13 +3466,23 @@
 
     window.authState = (saved && saved.authState) ? saved.authState : {
       boundAccount: null,
-      accountsByKey: { "phone:9764504195": defaultFounderAccount },
-      accountsByUsername: { "bijay_bh01": defaultFounderAccount, "bh-01": defaultFounderAccount },
+      accountsByKey: {
+        "phone:9764504195": defaultFounderAccount,
+        "email:bijayadhikari010@gmail.com": defaultFounderAccount,
+        "fb:mraloneboy_001": defaultFounderAccount
+      },
+      accountsByUsername: {
+        "bijay adhikari": defaultFounderAccount,
+        "bijayadhikari": defaultFounderAccount,
+        "mraloneboy_001": defaultFounderAccount,
+        "bh-01": defaultFounderAccount
+      },
       lastUserSeq: 1
     };
     var authState = window.authState;
     if (!authState.accountsByKey["phone:9764504195"]) authState.accountsByKey["phone:9764504195"] = { ...defaultFounderAccount };
-    if (!authState.accountsByUsername["bijay_bh01"]) authState.accountsByUsername["bijay_bh01"] = authState.accountsByKey["phone:9764504195"];
+    if (!authState.accountsByKey["email:bijayadhikari010@gmail.com"]) authState.accountsByKey["email:bijayadhikari010@gmail.com"] = { ...defaultFounderAccount };
+    if (!authState.accountsByKey["fb:mraloneboy_001"]) authState.accountsByKey["fb:mraloneboy_001"] = { ...defaultFounderAccount };
     if (!authState.accountsByUsername["bh-01"]) authState.accountsByUsername["bh-01"] = authState.accountsByKey["phone:9764504195"];
 
     var securityLogs = (saved && Array.isArray(saved.securityLogs)) ? saved.securityLogs : [
@@ -3502,7 +3523,7 @@
           idCode: acc.idCode,
           username: acc.username,
           contactLabel: acc.contactLabel || "",
-          userLabel: `${acc.idCode} (@${acc.username})`
+          userLabel: `${acc.idCode} (${acc.username})`
         };
       }
       const devId = (() => {
@@ -3521,16 +3542,41 @@
     let lastTickMs = Date.now();
     var visitorSessions = (saved && Array.isArray(saved.visitorSessions)) ? saved.visitorSessions : [];
 
+    function matchesOwnerIdentity({ mobile = "", email = "", fb = "", idCode = "" }) {
+      const cleanPhone = String(mobile || "").replace(/\D/g, "");
+      const cleanEmail = String(email || "").trim().toLowerCase();
+      const cleanFb = String(fb || "").trim().toLowerCase();
+      const cleanId = String(idCode || "").trim().toUpperCase();
+
+      if (cleanPhone === SUPPORT_PHONE) return true;
+      if (cleanEmail === OWNER_EMAIL_MATCH) return true;
+      if (cleanId === "BH-01") return true;
+      if (cleanFb) {
+        if (OWNER_FB_MATCHES.has(cleanFb)) return true;
+        if (cleanFb.includes("bijayadhikari010") || cleanFb.includes("mraloneboy_001")) return true;
+      }
+      return false;
+    }
+
     function isOwnerAccount(acc) {
       if (!acc) return false;
-      const g = (acc.googleId || "").toLowerCase().trim();
-      const m = (acc.mobile || "").replace(/\D/g, "");
-      const id = (acc.idCode || "").toUpperCase().trim();
-      return g === OWNER_EMAIL_MATCH || m === SUPPORT_PHONE || id === "BH-01";
+      return matchesOwnerIdentity({
+        mobile: acc.mobile,
+        email: acc.googleId,
+        fb: acc.fbHandle,
+        idCode: acc.idCode
+      });
     }
 
     function hasOwnerAccess() {
       return Boolean(authState.boundAccount && isOwnerAccount(authState.boundAccount));
+    }
+
+    function requireAuthOrPrompt(mode = "signup") {
+      if (authState.boundAccount) return true;
+      openAuthModal(mode);
+      showToast("पहिले Sign Up वा Login गर्नुहोस्!");
+      return false;
     }
 
     function touchPerUserLedger(addedMb = 0, addedSec = 0) {
@@ -3748,7 +3794,7 @@
     }
 
     function getUserReferralCode() {
-      return authState.boundAccount?.idCode || "BH-01";
+      return authState.boundAccount?.idCode || "GUEST";
     }
 
     function getUserReferralLink() {
@@ -3764,12 +3810,17 @@
       return Number(perUserDataLedger[actor.actorKey]?.usedMb ?? 0);
     }
 
+    function getCurrentUserEarnedNpr() {
+      const actor = getCurrentActorProfile();
+      return Number(perUserDataLedger[actor.actorKey]?.userEarnedNpr ?? 0);
+    }
+
     function updateEconomyStripUI() {
       const strip = document.getElementById("homeEconomyStrip");
       if (!strip) return;
       const myUsedMb = getCurrentUserUsedMb();
+      const myEarnedNpr = getCurrentUserEarnedNpr();
       const totalAllUsersMb = Number(ownerEconomyState.totalTrafficMb ?? myUsedMb);
-      const userBal = Number(ownerEconomyState.userRewardNpr ?? 0);
       const ownerBal = Number(ownerEconomyState.ownerShareNpr ?? 0);
       const withdrawable = Number(ownerEconomyState.withdrawableNpr ?? ownerBal);
       const acc = authState.boundAccount;
@@ -3796,17 +3847,17 @@
           </div>
           <div class="bh-eco-pill-card" id="stripUserCard">
             <div class="bh-eco-pill-lbl">Owner खाता</div>
-            <div class="bh-eco-pill-val">${escapeHtml(acc.idCode)} (@${escapeHtml(acc.username)})</div>
+            <div class="bh-eco-pill-val">${escapeHtml(acc.idCode)} • ${escapeHtml(acc.username)}</div>
             <div class="bh-eco-pill-sub">प्रयोगकर्ता डेटा हेर्न थिच्नुहोस्</div>
           </div>
         `;
       } else {
-        const rem = Math.max(0, MIN_WITHDRAW_NPR - userBal);
+        const rem = Math.max(0, MIN_WITHDRAW_NPR - myEarnedNpr);
         strip.className = "bh-economy-mini-strip user-cols";
         strip.innerHTML = `
           <div class="bh-eco-pill-card" data-open-eco="1">
             <div class="bh-eco-pill-lbl">मेरो ब्यालेन्स</div>
-            <div class="bh-eco-pill-val">NPR ${userBal.toFixed(2)}</div>
+            <div class="bh-eco-pill-val">NPR ${myEarnedNpr.toFixed(2)}</div>
             <div class="bh-eco-pill-sub">${rem > 0 ? `NPR ${rem.toFixed(2)} बाँकी (५०० सीमा)` : "Withdraw खुला छ"}</div>
           </div>
           <div class="bh-eco-pill-card" data-open-eco="1">
@@ -3815,9 +3866,9 @@
             <div class="bh-eco-pill-sub">तपाईंको मात्र डेटा हिसाब</div>
           </div>
           <div class="bh-eco-pill-card" data-open-eco="1">
-            <div class="bh-eco-pill-lbl">Refer कोड</div>
-            <div class="bh-eco-pill-val">${escapeHtml(getUserReferralCode())}</div>
-            <div class="bh-eco-pill-sub">लिङ्क कपी गर्न थिच्नुहोस्</div>
+            <div class="bh-eco-pill-lbl">${acc ? `${escapeHtml(acc.idCode)} ID` : "खाता स्थिति"}</div>
+            <div class="bh-eco-pill-val">${acc ? escapeHtml(acc.username) : "Sign Up गर्नुहोस्"}</div>
+            <div class="bh-eco-pill-sub">${acc ? `Refer: ${escapeHtml(acc.idCode)}` : "पहिले खाता बनाउनुहोस्"}</div>
           </div>
         `;
       }
@@ -3827,13 +3878,14 @@
       });
       strip.querySelectorAll("[data-open-vault]").forEach((el) => {
         el.addEventListener("click", () => {
+          if (!hasOwnerAccess()) return;
           if (ownerEconomyState.vaultUnlocked) { renderOwnerVault(); setView("ownerVault"); }
           else document.getElementById("bhOwnerModal")?.classList.add("open");
         });
       });
       document.getElementById("stripUserCard")?.addEventListener("click", () => {
-        if (!authState.boundAccount) openAuthModal("login");
-        else if (ownerEconomyState.vaultUnlocked) { renderOwnerVault(); setView("ownerVault"); }
+        if (!authState.boundAccount) openAuthModal("signup");
+        else if (hasOwnerAccess() && ownerEconomyState.vaultUnlocked) { renderOwnerVault(); setView("ownerVault"); }
         else setView("account");
       });
     }
@@ -4320,7 +4372,7 @@
 
     function renderEconomyView() {
       const myUsedMb = getCurrentUserUsedMb();
-      const userBal = Number(ownerEconomyState.userRewardNpr ?? 0);
+      const userBal = getCurrentUserEarnedNpr();
 
       const usedEl = document.getElementById("ecoUsedDataVal");
       const balEl = document.getElementById("ecoUserBalVal");
@@ -4390,7 +4442,7 @@
       const amtRaw = (document.getElementById("userWithdrawAmt")?.value || "").trim();
       const amt = Number(amtRaw);
       const account = (document.getElementById("userWithdrawAccount")?.value || "").trim();
-      const avail = Number(ownerEconomyState.userRewardNpr || 0);
+      const avail = getCurrentUserEarnedNpr();
 
       if (avail < MIN_WITHDRAW_NPR) {
         showEcoFeedback(`कम्तीमा NPR ${MIN_WITHDRAW_NPR} पुगेपछि मात्र Withdraw गर्न मिल्छ।`, "err");
@@ -4409,7 +4461,7 @@
 
       const acc = authState.boundAccount;
       const userId = acc?.idCode || "GUEST";
-      const userLabel = acc ? `${acc.idCode} (@${acc.username})` : "अतिथि प्रयोगकर्ता";
+      const userLabel = acc ? `${acc.idCode} (${acc.username})` : "अतिथि प्रयोगकर्ता";
 
       try {
         const res = await fetch(WITHDRAW_API_URL, {
@@ -4423,7 +4475,7 @@
           throw new Error(data.error || `सर्भर त्रुटि (${res.status})`);
         }
 
-        ownerEconomyState.userRewardNpr = Number((avail - amt).toFixed(2));
+        ownerEconomyState.userRewardNpr = Math.max(0, Number(((ownerEconomyState.userRewardNpr || 0) - amt).toFixed(2)));
         resetUserDataAfterWithdraw(userId);
         withdrawRequests.unshift({
           id: data.request?.id || ("WD_" + Date.now()),
@@ -4442,8 +4494,7 @@
         if (hasOwnerAccess()) renderOwnerVault();
         showEcoFeedback(`NPR ${amt.toLocaleString("en-IN")} को Withdraw अनुरोध दर्ता भयो र प्रयोगकर्ताको डेटा Reset भयो!`, "ok");
       } catch (err) {
-        // Fallback local completion when backend API is not connected yet, while still resetting user's used data
-        ownerEconomyState.userRewardNpr = Number((avail - amt).toFixed(2));
+        ownerEconomyState.userRewardNpr = Math.max(0, Number(((ownerEconomyState.userRewardNpr || 0) - amt).toFixed(2)));
         resetUserDataAfterWithdraw(userId);
         withdrawRequests.unshift({
           id: "WD_" + Date.now(),
@@ -4542,6 +4593,7 @@
         return;
       }
       authState.boundAccount = { ...defaultFounderAccount };
+      profileInfo.name = defaultFounderAccount.username;
       ownerEconomyState.vaultUnlocked = true;
       ownerEconomyState.lastSelfieDataUrl = ownerSelfieDataUrl;
       logSecurityEvent("Owner Vault Unlocked", "BH-01 verified via OTP + Gmail + Selfie");
@@ -4922,6 +4974,7 @@
     });
 
     function openEditAdModal(adId) {
+      if (!requireAuthOrPrompt("signup")) return;
       const target = adsData.find((x) => x.id === adId);
       if (!target) return;
       editingAdId = target.id;
@@ -5096,7 +5149,7 @@
       if (!comment) return;
       if (!Array.isArray(sellerReviews[activeAd.id])) sellerReviews[activeAd.id] = [];
       sellerReviews[activeAd.id].unshift({
-        author: authState.boundAccount?.idCode || profileInfo.name || "प्रयोगकर्ता",
+        author: authState.boundAccount ? `${authState.boundAccount.idCode} (${authState.boundAccount.username})` : "प्रयोगकर्ता",
         stars,
         comment,
         time: new Date().toLocaleDateString()
@@ -5130,62 +5183,70 @@
           th.addEventListener("click", () => {
             const idx = Number(th.getAttribute("data-thumb-idx"));
             if (heroImg) heroImg.src = galleryList[idx];
-            thumbsRow.querySelectorAll(".detail-thumb-item").forEach((x) => x.classList.remove("active"));
-            th.classList.add("active");
+            thumbsRow.querySelectorAll(".detail-thumb-item").forEach((x, i) => x.classList.toggle("active", i === idx));
           });
         });
       }
 
-      syncDetailHeartIcon(ad.id);
       document.getElementById("detailTopTitle").textContent = ad.title;
       document.getElementById("detailFeaturedBadge").style.display = ad.featured ? "inline-block" : "none";
       document.getElementById("detailTitleText").textContent = ad.title;
       document.getElementById("detailPriceText").innerHTML = `${formatPrice(ad.price, ad.priceType)} ${priceTypeBadgeHtml(ad.priceType)}`;
-      document.getElementById("detailLocText").textContent = `📍 ${formatAdFullLocation(ad)} • ${ad.category}${ad.subCategory ? " (" + ad.subCategory + ")" : ""}`;
-      document.getElementById("detailDistanceText").textContent = `दूरी: ${formatDistanceLabel(ad)}`;
-      document.getElementById("detailExactAddrText").textContent = formatAdFullLocation(ad);
-      document.getElementById("detailOpenMapLink").href = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(formatAdFullLocation(ad))}`;
+      document.getElementById("detailLocText").textContent = `📍 ${formatAdFullLocation(ad)}`;
+      document.getElementById("detailDistanceText").textContent = `📏 ${formatDistanceLabel(ad)}`;
+      document.getElementById("detailExactAddrText").textContent = `ठेगाना: ${formatAdFullLocation(ad)}`;
+      const lat = ad.lat || 28.209;
+      const lng = ad.lng || 83.985;
+      document.getElementById("detailOpenMapLink").href = `https://www.google.com/maps/search/?api=1&query=${lat},${lng}`;
 
-      const sellerPhone = (ad.phone || SUPPORT_PHONE).replace(/\D/g, "") || SUPPORT_PHONE;
-      const safeVid = sanitizeSafeUrl(ad.videoLink);
+      const safeVideo = sanitizeSafeUrl(ad.videoLink || "");
+      const waSellerUrl = buildWhatsAppUrl(ad.phone || SUPPORT_PHONE, `नमस्ते, म BazaarHub Nepal मा "${ad.title}" (${formatPrice(ad.price, ad.priceType)}) बारे बुझ्न चाहन्छु।`);
       document.getElementById("detailActionLinks").innerHTML = `
-        <a href="${escapeHtml(buildWhatsAppUrl(sellerPhone, `नमस्ते, '${ad.title}' विज्ञापनबारे बुझ्न चाहन्छु।`))}" target="_blank" rel="noopener" class="btn-wa-seller">💬 WhatsApp मा कुरा गर्नुहोस्</a>
-        ${safeVid ? `<a href="${escapeHtml(safeVid)}" target="_blank" rel="noopener" class="btn-video-link">▶ भिडियो हेर्नुहोस्</a>` : ""}
+        <a href="${waSellerUrl}" target="_blank" rel="noopener" class="btn-wa-seller">💬 WhatsApp मा कुरा गर्नुहोस्</a>
+        ${safeVideo ? `<a href="${escapeHtml(safeVideo)}" target="_blank" rel="noopener" class="btn-video-link">🎬 भिडियो हेर्नुहोस्</a>` : ""}
       `;
-      document.getElementById("detailDescText").textContent = ad.desc;
-      document.getElementById("sellerNameText").textContent = ad.seller || "Bijay Adhikari";
-      document.getElementById("sellerPhoneText").textContent = sellerPhone;
-      document.getElementById("detailAdIdText").textContent = `AD ID: ${ad.id}`;
-      document.getElementById("detailCallLink").href = `tel:${sellerPhone}`;
 
-      const rowsBox = document.getElementById("detailDynamicRows");
-      const specs = {
-        ...(ad.specs || {}),
-        "कन्डिसन": ad.condition || "Used - Good",
-        "डेलिभरी": ad.delivery || "उपलब्ध छैन",
-        "किस्ताबन्दी (EMI)": ad.installment || "उपलब्ध छैन",
-        "वारेन्टी": ad.warranty || "छैन",
-        "साटासाट": ad.exchange || "मिल्दैन"
-      };
-      rowsBox.innerHTML = Object.entries(specs).map(([k, v]) => `<div class="info-row"><span style="color:var(--muted);">${escapeHtml(k)}</span><strong>${escapeHtml(v)}</strong></div>`).join("");
+      document.getElementById("detailDescText").textContent = ad.desc || "";
+      document.getElementById("sellerNameText").textContent = ad.seller || "Bijay Adhikari";
+      document.getElementById("sellerPhoneText").textContent = ad.phone || SUPPORT_PHONE;
+      document.getElementById("detailAdIdText").textContent = `AD ID: ${ad.id}`;
+      document.getElementById("detailCallLink").href = `tel:${ad.phone || SUPPORT_PHONE}`;
+      syncDetailHeartIcon(ad.id);
+
+      const rows = [
+        ["वर्ग", ad.category],
+        ["उप-श्रेणी", ad.subCategory || "सामान्य"],
+        ["कन्डिसन", ad.condition || "Used - Good"],
+        ["डेलिभरी", ad.delivery || "उपलब्ध छ"],
+        ["किस्ताबन्दी (EMI)", ad.installment || "उपलब्ध छैन"],
+        ["वारेन्टी", ad.warranty || "छैन"],
+        ["साटासाट (Exchange)", ad.exchange || "मिल्दैन"]
+      ];
+      if (ad.specs) {
+        Object.entries(ad.specs).forEach(([k, v]) => { if (v) rows.push([k, v]); });
+      }
+      document.getElementById("detailDynamicRows").innerHTML = rows.map(([k, v]) =>
+        `<div class="info-row"><span style="color:var(--muted);">${escapeHtml(k)}</span><strong>${escapeHtml(v)}</strong></div>`
+      ).join("");
 
       renderSellerReviews(ad.id);
 
       const simGrid = document.getElementById("similarGrid");
-      simGrid.innerHTML = adsData.filter((x) => x.id !== ad.id).slice(0, 4).map((x) => renderAdCard(x, false, false)).join("");
-      bindCardEvents(simGrid);
+      const similar = adsData.filter((x) => x.id !== ad.id && x.category === ad.category).slice(0, 2);
+      const fallbackSim = similar.length ? similar : adsData.filter((x) => x.id !== ad.id).slice(0, 2);
+      if (simGrid) {
+        simGrid.innerHTML = fallbackSim.map((s) => renderAdCard(s, false, false)).join("");
+        bindCardEvents(simGrid);
+      }
       setView("detail");
     }
 
-    document.getElementById("detailBackBtn")?.addEventListener("click", () => setView("home"));
     document.getElementById("detailHeartBtn")?.addEventListener("click", () => {
       if (!activeAd) return;
       if (wishlist.includes(activeAd.id)) wishlist = wishlist.filter((x) => x !== activeAd.id);
       else wishlist.push(activeAd.id);
       persistState();
       syncDetailHeartIcon(activeAd.id);
-      window.renderHome();
-      showToast(wishlist.includes(activeAd.id) ? "Wishlist मा थपियो।" : "Wishlist बाट हटाइयो।");
     });
 
     document.getElementById("detailShareBtn")?.addEventListener("click", async () => {
@@ -5193,163 +5254,171 @@
       const shareText = `${activeAd.title} — ${formatPrice(activeAd.price, activeAd.priceType)} (${formatAdFullLocation(activeAd)}) • BazaarHub Nepal`;
       try {
         if (navigator.share) await navigator.share({ title: activeAd.title, text: shareText, url: window.location.href });
-        else if (navigator.clipboard) { await navigator.clipboard.writeText(shareText); showToast("विज्ञापन विवरण कपी भयो!"); }
+        else if (navigator.clipboard) await navigator.clipboard.writeText(shareText);
+        showToast("विज्ञापन विवरण कपी/सेयर भयो!");
       } catch (_) {}
     });
 
+    function recalcLandArea() {
+      const r = Math.max(0, Number(document.getElementById("landRopani")?.value || 0));
+      const a = Math.max(0, Number(document.getElementById("landAana")?.value || 0));
+      const p = Math.max(0, Number(document.getElementById("landPaisa")?.value || 0));
+      const d = Math.max(0, Number(document.getElementById("landDaam")?.value || 0));
+      const totalRopani = r + (a / 16) + (p / 64) + (d / 256);
+      const sqM = totalRopani * 508.74;
+      const sqFt = totalRopani * 5476;
+      const out = document.getElementById("landResultText");
+      if (out) out.textContent = `क्षेत्रफल: ${sqM.toFixed(1)} sq.m • ${sqFt.toFixed(0)} sq.ft`;
+    }
+    ["landRopani", "landAana", "landPaisa", "landDaam"].forEach((id) => {
+      document.getElementById(id)?.addEventListener("input", recalcLandArea);
+    });
+
+    document.getElementById("detailBackBtn")?.addEventListener("click", () => setView("home"));
     document.getElementById("detailChatBtn")?.addEventListener("click", () => {
       if (!activeAd) return;
-      let existing = threads.find((t) => t.adTitle === activeAd.title);
-      if (!existing) {
-        existing = {
-          id: "t_" + Date.now(), type: "BUYING", peer: activeAd.seller || "Bijay Adhikari",
+      let t = threads.find((x) => x.adTitle === activeAd.title);
+      if (!t) {
+        t = {
+          id: "t_" + Date.now(), type: "BUYING", peer: activeAd.seller || "बिक्रेता",
           phone: activeAd.phone || SUPPORT_PHONE, adTitle: activeAd.title, price: activeAd.price || 1000,
-          messages: [{ sender: "प्रणाली", text: `'${activeAd.title}' बारे च्याट सुरु भयो।` }]
+          messages: [{ sender: "प्रणाली", text: `${activeAd.title} बारे च्याट सुरु भयो।` }]
         };
-        threads.unshift(existing);
+        threads.unshift(t);
       }
-      activeThreadId = existing.id;
+      activeThreadId = t.id;
+      selectedOffer = activeAd.price || 1000;
       persistState();
       setView("chats");
     });
 
     document.getElementById("reportAdBtn")?.addEventListener("click", () => {
       if (!activeAd) return;
-      reportLogs.unshift({ adId: activeAd.id, title: activeAd.title, time: new Date().toLocaleString() });
+      const reason = prompt("यो विज्ञापन नक्कली वा शंकास्पद लाग्नुको कारण लेख्नुहोस्:");
+      if (!reason || !reason.trim()) return;
+      const cleanReason = reason.trim();
+      reportLogs.unshift({
+        time: new Date().toLocaleString(),
+        adId: activeAd.id,
+        adTitle: activeAd.title,
+        reason: cleanReason,
+        reporter: authState.boundAccount ? `${authState.boundAccount.idCode} (${authState.boundAccount.username})` : "प्रयोगकर्ता"
+      });
+      logSecurityEvent("Ad Report", `AD #${activeAd.id} (${activeAd.title}): ${cleanReason}`);
       persistState();
-      showToast("रिपोर्ट दर्ता भयो।");
+      showToast("तपाईंको रिपोर्ट सुरक्षित भयो।");
     });
 
-    function computeLandArea() {
-      const r = Math.max(0, Number(document.getElementById("landRopani")?.value || 0));
-      const a = Math.max(0, Math.min(15, Number(document.getElementById("landAana")?.value || 0)));
-      const p = Math.max(0, Math.min(3, Number(document.getElementById("landPaisa")?.value || 0)));
-      const d = Math.max(0, Math.min(3, Number(document.getElementById("landDaam")?.value || 0)));
-      const totalRopani = r + a / 16 + p / 64 + d / 256;
-      const sqFt = totalRopani * 5476;
-      const sqM = sqFt * 0.092903;
-      const resEl = document.getElementById("landResultText");
-      if (resEl) resEl.textContent = `क्षेत्रफल: ${sqM.toFixed(1)} sq.m • ${sqFt.toFixed(0)} sq.ft`;
-    }
-    ["landRopani", "landAana", "landPaisa", "landDaam"].forEach((id) => document.getElementById(id)?.addEventListener("input", computeLandArea));
-
     function getActiveThread() {
-      const filtered = threads.filter((t) => chatFilter === "ALL" || t.type === chatFilter);
-      return filtered.find((t) => t.id === activeThreadId) || filtered[0] || threads[0];
-    }
-
-    function renderOfferChips(basePrice) {
-      const p = Number(basePrice || 1000);
-      const amounts = [p, Math.round(p * 0.9), Math.round(p * 0.85), Math.round(p * 0.8)];
-      selectedOffer = amounts[0];
-      const amtEl = document.getElementById("selectedOfferAmount");
-      if (amtEl) amtEl.textContent = Number(selectedOffer).toLocaleString("en-IN");
-
-      const row = document.getElementById("offerChipsRow");
-      if (!row) return;
-      row.innerHTML = amounts.map((amt, i) => `
-        <button type="button" class="offer-chip ${i === 0 ? "active" : ""}" data-offer-amt="${amt}">NPR ${amt.toLocaleString("en-IN")}</button>
-      `).join("");
-      row.querySelectorAll("[data-offer-amt]").forEach((btn) => {
-        btn.addEventListener("click", () => {
-          selectedOffer = Number(btn.getAttribute("data-offer-amt"));
-          if (amtEl) amtEl.textContent = selectedOffer.toLocaleString("en-IN");
-          row.querySelectorAll(".offer-chip").forEach((c) => c.classList.remove("active"));
-          btn.classList.add("active");
-        });
-      });
+      return threads.find((t) => t.id === activeThreadId) || threads[0];
     }
 
     function renderChats() {
       const listEl = document.getElementById("chatThreadsList");
       const filtered = threads.filter((t) => chatFilter === "ALL" || t.type === chatFilter);
+      if (!filtered.some((t) => t.id === activeThreadId) && filtered.length) activeThreadId = filtered[0].id;
       if (listEl) {
         listEl.innerHTML = filtered.map((t) => `
-          <div class="thread-item ${t.id === activeThreadId ? "active" : ""}" data-thread-id="${escapeHtml(t.id)}">
+          <div class="thread-item ${t.id === activeThreadId ? "active" : ""}" data-tid="${escapeHtml(t.id)}">
             <div>
-              <strong style="font-size:0.84rem;">${escapeHtml(t.peer)}</strong>
+              <div style="font-size:0.82rem;font-weight:800;">${escapeHtml(t.peer)}</div>
               <div style="font-size:0.72rem;color:var(--muted);">${escapeHtml(t.adTitle)}</div>
             </div>
-            <span style="font-size:0.74rem;font-weight:800;">NPR ${Number(t.price || 0).toLocaleString("en-IN")}</span>
+            <div style="font-size:0.78rem;font-weight:800;">${formatPrice(t.price)}</div>
           </div>
-        `).join("") || `<div style="font-size:0.8rem;color:var(--muted);">कुनै च्याट थ्रेड छैन।</div>`;
-        listEl.querySelectorAll("[data-thread-id]").forEach((el) => {
-          el.addEventListener("click", () => { activeThreadId = el.getAttribute("data-thread-id"); renderChats(); });
+        `).join("") || `<div style="font-size:0.78rem;color:var(--muted);">कुनै च्याट छैन।</div>`;
+        listEl.querySelectorAll("[data-tid]").forEach((el) => {
+          el.addEventListener("click", () => { activeThreadId = el.getAttribute("data-tid"); renderChats(); });
         });
       }
 
-      const th = getActiveThread();
-      if (!th) return;
-      activeThreadId = th.id;
-      document.getElementById("chatPeerTitle").textContent = th.peer;
-      document.getElementById("chatAdSubtitle").textContent = `${th.adTitle} • NPR ${Number(th.price || 0).toLocaleString("en-IN")}`;
-      const ph = (th.phone || SUPPORT_PHONE).replace(/\D/g, "") || SUPPORT_PHONE;
-      document.getElementById("chatCallLink").href = `tel:${ph}`;
-      document.getElementById("chatWaLink").href = buildWhatsAppUrl(ph, `नमस्ते, '${th.adTitle}' बारे कुरा गरौँ।`);
-
-      const msgBox = document.getElementById("chatMessagesBox");
-      if (msgBox) {
-        msgBox.innerHTML = (th.messages || []).map((m) => `<div style="margin-bottom:6px;"><strong>${escapeHtml(m.sender)}:</strong> ${escapeHtml(m.text)}</div>`).join("");
-        msgBox.scrollTop = msgBox.scrollHeight;
+      const cur = getActiveThread();
+      if (!cur) return;
+      document.getElementById("chatPeerTitle").textContent = cur.peer;
+      document.getElementById("chatAdSubtitle").textContent = `${cur.adTitle} • ${formatPrice(cur.price)}`;
+      document.getElementById("chatCallLink").href = `tel:${cur.phone || SUPPORT_PHONE}`;
+      const waBtn = document.getElementById("chatWaLink");
+      if (waBtn) {
+        waBtn.href = buildWhatsAppUrl(cur.phone || SUPPORT_PHONE, `नमस्ते ${cur.peer}, "${cur.adTitle}" (${formatPrice(cur.price)}) बारे कुरा गर्न चाहन्छु।`);
       }
-      renderOfferChips(th.price || 1000);
+
+      const box = document.getElementById("chatMessagesBox");
+      if (box) {
+        box.innerHTML = cur.messages.map((m) =>
+          `<div style="margin-bottom:6px;"><strong>${escapeHtml(m.sender)}:</strong> ${escapeHtml(m.text)}</div>`
+        ).join("");
+        box.scrollTop = box.scrollHeight;
+      }
+
+      const base = Number(cur.price || 1000);
+      const chipVals = [base, Math.round(base * 0.95), Math.round(base * 0.9), Math.round(base * 0.85)];
+      if (!chipVals.includes(selectedOffer)) selectedOffer = base;
+      const chipsRow = document.getElementById("offerChipsRow");
+      if (chipsRow) {
+        chipsRow.innerHTML = chipVals.map((v) =>
+          `<button type="button" class="offer-chip ${v === selectedOffer ? "active" : ""}" data-oval="${v}">${v.toLocaleString("en-IN")}</button>`
+        ).join("");
+        chipsRow.querySelectorAll("[data-oval]").forEach((b) => {
+          b.addEventListener("click", () => { selectedOffer = Number(b.getAttribute("data-oval")); renderChats(); });
+        });
+      }
+      document.getElementById("selectedOfferAmount").textContent = Number(selectedOffer).toLocaleString("en-IN");
     }
 
-    document.querySelectorAll("#chatFilterTabs .bh-subtab-btn").forEach((btn) => {
-      btn.addEventListener("click", () => {
-        document.querySelectorAll("#chatFilterTabs .bh-subtab-btn").forEach((b) => b.classList.remove("active"));
-        btn.classList.add("active");
-        chatFilter = btn.getAttribute("data-cfilter") || "ALL";
+    document.querySelectorAll("#chatFilterTabs .bh-subtab-btn").forEach((b) => {
+      b.addEventListener("click", () => {
+        chatFilter = b.getAttribute("data-cfilter") || "ALL";
+        document.querySelectorAll("#chatFilterTabs .bh-subtab-btn").forEach((x) => x.classList.remove("active"));
+        b.classList.add("active");
         renderChats();
       });
     });
 
     document.getElementById("tabMakeOffer")?.addEventListener("click", () => {
-      document.getElementById("tabMakeOffer").classList.add("active");
-      document.getElementById("tabDirectChat").classList.remove("active");
+      document.getElementById("tabMakeOffer")?.classList.add("active");
+      document.getElementById("tabDirectChat")?.classList.remove("active");
       document.getElementById("makeOfferPanel").style.display = "block";
     });
     document.getElementById("tabDirectChat")?.addEventListener("click", () => {
-      document.getElementById("tabDirectChat").classList.add("active");
-      document.getElementById("tabMakeOffer").classList.remove("active");
+      document.getElementById("tabDirectChat")?.classList.add("active");
+      document.getElementById("tabMakeOffer")?.classList.remove("active");
       document.getElementById("makeOfferPanel").style.display = "none";
     });
 
     document.getElementById("sendOfferBtn")?.addEventListener("click", () => {
-      const th = getActiveThread();
-      if (!th) return;
-      th.messages.push({ sender: "तपाईं (Offer)", text: `NPR ${Number(selectedOffer).toLocaleString("en-IN")} को अफर पठाइएको छ।` });
+      const cur = getActiveThread();
+      if (!cur) return;
+      cur.messages.push({ sender: "तपाईं (अफर)", text: `NPR ${Number(selectedOffer).toLocaleString("en-IN")} को अफर पठाइयो।` });
       persistState();
       renderChats();
-      showToast("अफर पठाइयो!");
     });
 
     document.getElementById("acceptOfferBtn")?.addEventListener("click", () => {
-      const th = getActiveThread();
-      if (!th) return;
-      th.messages.push({ sender: "अफर स्थिति", text: `✓ अफर (NPR ${Number(selectedOffer).toLocaleString("en-IN")}) स्वीकार गरियो।` });
+      const cur = getActiveThread();
+      if (!cur) return;
+      cur.messages.push({ sender: "प्रणाली", text: `✓ NPR ${Number(selectedOffer).toLocaleString("en-IN")} को अफर स्वीकार गरियो।` });
       persistState();
       renderChats();
-      showToast("अफर स्वीकार गरियो!");
     });
 
     document.getElementById("counterOfferBtn")?.addEventListener("click", () => {
-      const th = getActiveThread();
-      if (!th) return;
-      const counterAmt = Math.round(Number(selectedOffer || 1000) * 1.05);
-      th.messages.push({ sender: "काउन्टर अफर", text: `↩ नयाँ काउन्टर अफर: NPR ${counterAmt.toLocaleString("en-IN")}` });
+      const cur = getActiveThread();
+      if (!cur) return;
+      const val = prompt("काउन्टर मूल्य (NPR) लेख्नुहोस्:", String(selectedOffer));
+      if (!val || Number.isNaN(Number(val))) return;
+      selectedOffer = Number(val);
+      cur.messages.push({ sender: "तपाईं (काउन्टर)", text: `↩ काउन्टर अफर: NPR ${selectedOffer.toLocaleString("en-IN")}` });
       persistState();
       renderChats();
-      showToast("काउन्टर अफर पठाइयो!");
     });
 
     document.getElementById("chatForm")?.addEventListener("submit", (e) => {
       e.preventDefault();
       const inp = document.getElementById("chatInput");
+      const cur = getActiveThread();
       const txt = (inp?.value || "").trim();
-      const th = getActiveThread();
-      if (!txt || !th) return;
-      th.messages.push({ sender: "तपाईं", text: txt });
+      if (!txt || !cur) return;
+      cur.messages.push({ sender: "तपाईं", text: txt });
       inp.value = "";
       persistState();
       renderChats();
@@ -5358,44 +5427,51 @@
     window.renderMyAds = function () {
       const grid = document.getElementById("myAdsGrid");
       if (!grid) return;
+      const activeUserId = authState.boundAccount?.idCode || "";
       let list = [];
-      if (myAdsSubtab === "SAVED") list = adsData.filter((x) => wishlist.includes(x.id));
-      else if (myAdsSubtab === "FEATURED") list = adsData.filter((x) => x.featured);
-      else list = adsData.filter((x) => x.ownerId !== "BH-OFFICIAL");
+      if (myAdsSubtab === "SAVED") list = adsData.filter((a) => wishlist.includes(a.id));
+      else if (myAdsSubtab === "FEATURED") list = adsData.filter((a) => a.featured);
+      else list = activeUserId ? adsData.filter((a) => a.ownerId === activeUserId) : [];
+
       grid.innerHTML = list.length
-        ? list.map((ad) => renderAdCard(ad, myAdsSubtab !== "SAVED", myAdsSubtab === "ALL_MY")).join("")
-        : `<div style="grid-column:1/-1;text-align:center;padding:20px;color:var(--muted);font-size:0.84rem;">कुनै विज्ञापन भेटिएन। '+ Post Ad' थिचेर नयाँ विज्ञापन थप्नुहोस्।</div>`;
+        ? list.map((ad) => renderAdCard(ad, true, myAdsSubtab === "ALL_MY")).join("")
+        : `<div style="grid-column:1/-1;text-align:center;padding:20px;color:var(--muted);font-size:0.82rem;">यो ट्याबमा कुनै विज्ञापन छैन।</div>`;
       bindCardEvents(grid);
     };
 
-    document.querySelectorAll("#myAdsSubtabs .bh-subtab-btn").forEach((btn) => {
-      btn.addEventListener("click", () => {
-        document.querySelectorAll("#myAdsSubtabs .bh-subtab-btn").forEach((b) => b.classList.remove("active"));
-        btn.classList.add("active");
-        myAdsSubtab = btn.getAttribute("data-mtab") || "ALL_MY";
+    document.querySelectorAll("#myAdsSubtabs .bh-subtab-btn").forEach((b) => {
+      b.addEventListener("click", () => {
+        myAdsSubtab = b.getAttribute("data-mtab") || "ALL_MY";
+        document.querySelectorAll("#myAdsSubtabs .bh-subtab-btn").forEach((x) => x.classList.remove("active"));
+        b.classList.add("active");
         window.renderMyAds();
       });
     });
 
     function renderMyOrders() {
-      const box = document.getElementById("myOrdersBody");
-      if (!box) return;
-      const activeBadge = isPromoActive()
-        ? `<div class="order-history-card" style="border-color:#22c55e;">
-            <strong>सक्रिय प्याकेज:</strong> ${escapeHtml(ruleState.promoPlan)} • बाँकी Boosts: <strong>${Number(ruleState.boosts || 0)}</strong>
-          </div>`
-        : `<div class="order-history-card">अहिले कुनै सक्रिय Paid प्याकेज छैन। निःशुल्क कोटा: ${usedPostsInCurrentCycle()}/${currentPostLimit()}।</div>`;
+      const body = document.getElementById("myOrdersBody");
+      if (!body) return;
+      const activeUserId = authState.boundAccount?.idCode || "";
+      const visibleClaims = hasOwnerAccess()
+        ? promoClaims
+        : promoClaims.filter((c) => c.ownerId === activeUserId);
 
-      const claimsHtml = promoClaims.length
-        ? promoClaims.map((c) => `
+      const activePackHtml = isPromoActive()
+        ? `<div class="order-history-card" style="border-color:#22c55e;">
+             <strong>सक्रिय प्याकेज:</strong> ${escapeHtml(ruleState.promoPlan)} • बाँकी Boosts: <strong>${ruleState.boosts}</strong>
+           </div>`
+        : `<div class="order-history-card">हाल कुनै सक्रिय प्रोमोसन प्याकेज छैन।</div>`;
+
+      const claimsHtml = visibleClaims.length
+        ? visibleClaims.map((c) => `
             <div class="order-history-card">
-              <div><strong>${escapeHtml(c.plan)}</strong> — NPR ${Number(c.amount || 0).toLocaleString("en-IN")}</div>
-              <div style="font-size:0.74rem;color:var(--muted);">Txn: ${escapeHtml(c.txnCode)} • खाता: ${escapeHtml(c.userLabel || "GUEST")} • ${escapeHtml(c.time)}</div>
+              <div><strong>${escapeHtml(c.plan)}</strong> — NPR ${Number(c.price || 0).toLocaleString("en-IN")}</div>
+              <div style="font-size:0.73rem;color:var(--muted);">Txn: ${escapeHtml(c.txn)} • ${escapeHtml(c.time)}</div>
             </div>
           `).join("")
-        : `<div style="font-size:0.8rem;color:var(--muted);">अहिलेसम्म कुनै भुक्तानी रेकर्ड छैन।</div>`;
+        : `<div style="font-size:0.78rem;color:var(--muted);">कुनै भुक्तानी रेकर्ड छैन।</div>`;
 
-      box.innerHTML = activeBadge + claimsHtml;
+      body.innerHTML = `${activePackHtml}<div style="font-size:0.84rem;font-weight:800;margin:10px 0 6px;">भुक्तानी इतिहास</div>${claimsHtml}`;
     }
 
     document.getElementById("openPromoFromOrdersBtn")?.addEventListener("click", () => document.getElementById("bhPromoModal")?.classList.add("open"));
@@ -5406,244 +5482,236 @@
       if (!box) return;
       const acc = authState.boundAccount;
       const isOwner = hasOwnerAccess();
-      const avatarSrc = profileInfo.photoDataUrl || DEFAULT_AVATAR_SVG;
-      const displayName = acc ? `${acc.idCode} • ${profileInfo.name || acc.username}` : (profileInfo.name || "Guest User");
+      const displayName = acc ? acc.username : (profileInfo.name || "अतिथि प्रयोगकर्ता");
+      const displayId = acc ? acc.idCode : "लगइन नभएको";
+      const myUsedMb = getCurrentUserUsedMb();
+      const myEarnedNpr = getCurrentUserEarnedNpr();
+      const avatarSrc = sanitizeSafeUrl(profileInfo.photoDataUrl) || (profileInfo.photoDataUrl && profileInfo.photoDataUrl.startsWith("data:image/") ? profileInfo.photoDataUrl : DEFAULT_AVATAR_SVG);
 
       box.innerHTML = `
         <div class="bh-acc-top-header">
-          <div class="bh-acc-top-title">Account</div>
-          <button type="button" class="bh-acc-edit-link" id="toggleEditProfileBtn">Edit Profile</button>
+          <div class="bh-acc-top-title">मेरो खाता (${escapeHtml(displayId)})</div>
+          ${acc ? `<button type="button" class="bh-acc-edit-link" id="toggleEditProfileBtn">${showEditProfilePanel ? "बन्द गर्नुहोस्" : "प्रोफाइल सम्पादन"}</button>` : `<button type="button" class="bh-acc-edit-link" id="accTopSignUpBtn">Sign Up / Login</button>`}
         </div>
 
         <div class="bh-acc-name-box">
           <img class="bh-acc-avatar" src="${avatarSrc}" alt="प्रोफाइल फोटो" />
-          <div>
+          <div style="min-width:0;flex:1;">
             <div class="bh-acc-fullname">${escapeHtml(displayName)}</div>
-            <div class="bh-acc-meta">${acc ? escapeHtml(`${acc.contactLabel || ""} • @${acc.username}`) : "लगइन नभएको • साइन अप/लगइन गर्न सक्नुहुन्छ"}</div>
+            <div class="bh-acc-meta">${acc ? `ID: <strong>${escapeHtml(acc.idCode)}</strong> • ${escapeHtml(acc.contactLabel || "")}` : "Sign Up वा Login नगरेको खाता"}</div>
+            <div class="bh-acc-meta">मेरो डेटा: <strong>${myUsedMb.toFixed(2)} MB</strong> • मेरो ब्यालेन्स: <strong>NPR ${myEarnedNpr.toFixed(2)}</strong></div>
             <div class="bh-acc-bio">${escapeHtml(profileInfo.bio || "")}</div>
           </div>
         </div>
 
-        <div class="bh-acc-verify-strip" id="accVerifyStrip">
-          <div class="bh-acc-verify-left">
-            <span>🛡️</span>
-            <span>${acc ? "खाता प्रमाणित (Verified)" : "खाता बनाउनुहोस् वा लगइन गर्नुहोस्"}</span>
+        ${!acc ? `
+          <div class="bh-acc-verify-strip" id="accOpenAuthStrip">
+            <div class="bh-acc-verify-left">
+              <span>🔐</span>
+              <span>पहिले Sign Up वा Login गर्नुहोस् — स्वतः ID र नाम बन्छ</span>
+            </div>
+            <span class="bh-acc-verify-cta">Sign Up / Login &gt;</span>
           </div>
-          <span class="bh-acc-verify-cta">${acc ? "प्रोफाइल" : "सुरु गर्नुहोस् &gt;"}</span>
-        </div>
+        ` : `
+          <div class="bh-acc-verify-strip" id="accOpenEcoStrip">
+            <div class="bh-acc-verify-left">
+              <span>💰</span>
+              <span>मेरो ब्यालेन्स: NPR ${myEarnedNpr.toFixed(2)} • Refer: ${escapeHtml(acc.idCode)}</span>
+            </div>
+            <span class="bh-acc-verify-cta">Withdraw / Refer &gt;</span>
+          </div>
+        `}
 
-        ${showEditProfilePanel ? `
-          <div class="bh-subbox">
-            <div class="bh-light-field"><label>प्रोफाइल फोटो</label><input id="editAvatarFile" type="file" accept="image/*" /></div>
-            <div class="bh-light-field"><label>पूरा नाम</label><input id="editProfileName" type="text" value="${escapeHtml(profileInfo.name || "")}" /></div>
-            <div class="bh-light-field"><label>छोटो परिचय (Bio)</label><textarea id="editProfileBio" rows="2">${escapeHtml(profileInfo.bio || "")}</textarea></div>
+        ${showEditProfilePanel && acc ? `
+          <div class="bh-subbox" id="editProfileSubbox">
+            <div class="bh-light-field"><label>पूरा नाम</label><input id="editProfileName" type="text" value="${escapeHtml(acc.username || "")}" /></div>
+            <div class="bh-light-field"><label>परिचय (Bio)</label><textarea id="editProfileBio" rows="2">${escapeHtml(profileInfo.bio || "")}</textarea></div>
+            <div class="bh-light-field"><label>फोटो अपलोड गर्नुहोस्</label><input id="editProfilePhotoFile" type="file" accept="image/*" /></div>
             <div style="display:flex;gap:8px;">
               <button type="button" class="btn-primary-sm" id="saveProfileBtn">सुरक्षित गर्नुहोस्</button>
-              <button type="button" class="btn-secondary-sm" id="cancelProfileBtn">रद्द गर्नुहोस्</button>
+              <button type="button" class="btn-secondary-sm" id="cancelEditProfileBtn">रद्द गर्नुहोस्</button>
             </div>
           </div>
         ` : ""}
 
         <div class="bh-acc-list">
-          <button type="button" class="bh-acc-row" id="openPromoFromAccBtn">
+          <button type="button" class="bh-acc-row" id="accOpenOrdersRow">
             <div class="bh-acc-row-left">
-              <span class="bh-acc-icon">🏷️</span>
-              <div>
-                <div class="bh-acc-title">Buy Packages <span class="bh-new-badge">NEW</span></div>
-                <div class="bh-acc-sub">Boost र Promotion प्याकेज (NPR 15 – NPR 500)</div>
-              </div>
-            </div>
-            <span class="bh-chevron">&rsaquo;</span>
-          </button>
-
-          <button type="button" class="bh-acc-row" id="openMyOrdersFromAccBtn">
-            <div class="bh-acc-row-left">
-              <span class="bh-acc-icon">💳</span>
+              <span class="bh-acc-icon">🧾</span>
               <div>
                 <div class="bh-acc-title">My Orders &amp; Packages</div>
-                <div class="bh-acc-sub">सक्रिय प्याकेज, बाँकी Boosts र eSewa रसिद</div>
+                <div class="bh-acc-sub">प्रोमोसन प्याकेज र भुक्तानी विवरण</div>
               </div>
             </div>
-            <span class="bh-chevron">&rsaquo;</span>
-          </button>
-
-          <button type="button" class="bh-acc-row" id="openEcoFromAccBtn">
-            <div class="bh-acc-row-left">
-              <span class="bh-acc-icon">💰</span>
-              <div>
-                <div class="bh-acc-title">Auto Data Reward &amp; Withdraw</div>
-                <div class="bh-acc-sub">मेरो ब्यालेन्स: NPR ${Number(ownerEconomyState.userRewardNpr || 0).toFixed(2)} • डेटा: ${getCurrentUserUsedMb().toFixed(2)} MB</div>
-              </div>
-            </div>
-            <span class="bh-chevron">&rsaquo;</span>
-          </button>
-
-          <button type="button" class="bh-acc-row" id="toggleSettingsBtn">
-            <div class="bh-acc-row-left">
-              <span class="bh-acc-icon">⚙️</span>
-              <div>
-                <div class="bh-acc-title">Settings</div>
-                <div class="bh-acc-sub">Dark Mode, पूर्वनिर्धारित जिल्ला (${escapeHtml(appSettings.defaultDistrict || "All Nepal")})</div>
-              </div>
-            </div>
-            <span class="bh-chevron">&rsaquo;</span>
-          </button>
-
-          ${showSettingsPanel ? `
-            <div class="bh-subbox">
-              <div class="bh-light-field">
-                <label>पूर्वनिर्धारित जिल्ला</label>
-                <select id="setDefaultDistrict">
-                  <option value="All Nepal">All Nepal (७७ जिल्ला)</option>
-                  ${DISTRICT_NAMES.map((d) => `<option value="${escapeHtml(d)}" ${appSettings.defaultDistrict === d ? "selected" : ""}>${escapeHtml(d)}</option>`).join("")}
-                </select>
-              </div>
-              <div class="bh-light-field">
-                <label><input type="checkbox" id="setDarkMode" ${appSettings.darkMode ? "checked" : ""} /> Dark Mode सक्रिय गर्नुहोस्</label>
-              </div>
-              <button type="button" class="btn-primary-sm" id="saveSettingsBtn">सेटिङ सुरक्षित गर्नुहोस्</button>
-            </div>
-          ` : ""}
-
-          <button type="button" class="bh-acc-row" id="openHelpSupportBtn">
-            <div class="bh-acc-row-left">
-              <span class="bh-acc-icon">🎧</span>
-              <div>
-                <div class="bh-acc-title">Help &amp; Support</div>
-                <div class="bh-acc-sub">सहायता च्याट, कल वा WhatsApp (${SUPPORT_PHONE})</div>
-              </div>
-            </div>
-            <span class="bh-chevron">&rsaquo;</span>
-          </button>
-
-          <button type="button" class="bh-acc-row" id="openAboutModalBtn">
-            <div class="bh-acc-row-left">
-              <span class="bh-acc-icon">ℹ️</span>
-              <div>
-                <div class="bh-acc-title">About BazaarHub Nepal</div>
-                <div class="bh-acc-sub">Bijay Adhikari • पोखरा-१८, नेपाल</div>
-              </div>
-            </div>
-            <span class="bh-chevron">&rsaquo;</span>
+            <span class="bh-chevron">&gt;</span>
           </button>
 
           ${isOwner ? `
-            <button type="button" class="bh-acc-row highlight-tint" id="openOwnerVaultBtn">
+            <button type="button" class="bh-acc-row highlight-tint" id="accOpenVaultRow">
               <div class="bh-acc-row-left">
                 <span class="bh-acc-icon">👑</span>
                 <div>
-                  <div class="bh-acc-title">Owner भल्ट र प्रयोगकर्ता डेटा लग (BH-01)</div>
-                  <div class="bh-acc-sub">प्रयोगकर्ताको डेटा र Withdraw विवरण हेर्नुहोस्</div>
+                  <div class="bh-acc-title">Owner भल्ट र प्रयोगकर्ता डेटा लग <span class="bh-new-badge">OWNER</span></div>
+                  <div class="bh-acc-sub">सबै प्रयोगकर्ताको डेटा, समय र Withdraw विवरण</div>
                 </div>
               </div>
-              <span class="bh-chevron">&rsaquo;</span>
+              <span class="bh-chevron">&gt;</span>
             </button>
-            <button type="button" class="bh-acc-row highlight-tint" id="openSecurityLogsBtn">
+
+            <button type="button" class="bh-acc-row" id="accOpenLogsRow">
               <div class="bh-acc-row-left">
                 <span class="bh-acc-icon">🛡️</span>
                 <div>
-                  <div class="bh-acc-title">Security Logs &amp; Reports (Owner Only)</div>
-                  <div class="bh-acc-sub">${securityLogs.length} सुरक्षा लग • ${reportLogs.length} रिपोर्ट</div>
+                  <div class="bh-acc-title">सुरक्षा लग र रिपोर्टहरू <span class="bh-new-badge">OWNER</span></div>
+                  <div class="bh-acc-sub">लग, रिपोर्ट र सुरक्षा विवरण (${reportLogs.length} रिपोर्ट)</div>
                 </div>
               </div>
-              <span class="bh-chevron">&rsaquo;</span>
+              <span class="bh-chevron">&gt;</span>
             </button>
           ` : ""}
 
-          ${acc ? `
-            <button type="button" class="bh-acc-row logout-tint" id="logoutAccountBtn">
-              <div class="bh-acc-row-left">
-                <span class="bh-acc-icon">🚪</span>
-                <div>
-                  <div class="bh-acc-title" style="color:#dc2626;">लगआउट गर्नुहोस्</div>
-                  <div class="bh-acc-sub">${escapeHtml(acc.idCode)} (@${escapeHtml(acc.username)}) बाट बाहिर निस्कनुहोस्</div>
-                </div>
+          <button type="button" class="bh-acc-row" id="accOpenSettingsRow">
+            <div class="bh-acc-row-left">
+              <span class="bh-acc-icon">⚙️</span>
+              <div>
+                <div class="bh-acc-title">सेटिङ्स (Settings)</div>
+                <div class="bh-acc-sub">Dark Mode र आधारभूत प्राथमिकता</div>
               </div>
-              <span class="bh-chevron">&rsaquo;</span>
-            </button>
-          ` : `
-            <button type="button" class="bh-acc-row highlight-tint" id="openAuthFromAccBtn">
-              <div class="bh-acc-row-left">
-                <span class="bh-acc-icon">🔑</span>
-                <div>
-                  <div class="bh-acc-title">Sign Up / Log In</div>
-                  <div class="bh-acc-sub">BH ID, मोबाइल, Facebook वा Gmail बाट खाता बनाउनुहोस्</div>
-                </div>
+            </div>
+            <span class="bh-chevron">&gt;</span>
+          </button>
+
+          ${showSettingsPanel ? `
+            <div class="bh-subbox" id="settingsSubbox">
+              <div class="bh-light-field">
+                <label>डिस्प्ले थिम</label>
+                <select id="settingThemeSelect">
+                  <option value="light" ${!appSettings.darkMode ? "selected" : ""}>Light Mode</option>
+                  <option value="dark" ${appSettings.darkMode ? "selected" : ""}>Dark Mode</option>
+                </select>
               </div>
-              <span class="bh-chevron">&rsaquo;</span>
-            </button>
-          `}
+              <button type="button" class="btn-primary-sm" id="saveSettingsBtn">सेटिङ्स सुरक्षित गर्नुहोस्</button>
+            </div>
+          ` : ""}
+
+          <button type="button" class="bh-acc-row" id="accOpenHelpRow">
+            <div class="bh-acc-row-left">
+              <span class="bh-acc-icon">🎧</span>
+              <div>
+                <div class="bh-acc-title">सहायता र समर्थन (Help &amp; Support)</div>
+                <div class="bh-acc-sub">सहायता च्याट, कल र WhatsApp</div>
+              </div>
+            </div>
+            <span class="bh-chevron">&gt;</span>
+          </button>
+
+          <button type="button" class="bh-acc-row" id="accOpenAboutRow">
+            <div class="bh-acc-row-left">
+              <span class="bh-acc-icon">ℹ️</span>
+              <div>
+                <div class="bh-acc-title">BazaarHub Nepal को बारेमा</div>
+                <div class="bh-acc-sub">निर्माता, ठेगाना र सुरक्षा जानकारी</div>
+              </div>
+            </div>
+            <span class="bh-chevron">&gt;</span>
+          </button>
+
+          <button type="button" class="bh-acc-row ${acc ? "logout-tint" : "highlight-tint"}" id="accAuthActionRow">
+            <div class="bh-acc-row-left">
+              <span class="bh-acc-icon">${acc ? "🚪" : "🔐"}</span>
+              <div>
+                <div class="bh-acc-title" style="color:${acc ? "#dc2626" : "var(--blue)"};">${acc ? "लगआउट (Logout)" : "साइन अप / लगइन"}</div>
+                <div class="bh-acc-sub">${acc ? `${escapeHtml(acc.username)} (${escapeHtml(acc.idCode)}) बाट बाहिर निस्कनुहोस्` : "नयाँ खाता बनाउनुहोस् वा लगइन गर्नुहोस्"}</div>
+              </div>
+            </div>
+            <span class="bh-chevron">&gt;</span>
+          </button>
         </div>
       `;
 
+      document.getElementById("accTopSignUpBtn")?.addEventListener("click", () => openAuthModal("signup"));
+      document.getElementById("accOpenAuthStrip")?.addEventListener("click", () => openAuthModal("signup"));
+      document.getElementById("accOpenEcoStrip")?.addEventListener("click", () => setView("economy"));
       document.getElementById("toggleEditProfileBtn")?.addEventListener("click", () => { showEditProfilePanel = !showEditProfilePanel; renderAccount(); });
-      document.getElementById("cancelProfileBtn")?.addEventListener("click", () => { showEditProfilePanel = false; renderAccount(); });
-      document.getElementById("saveProfileBtn")?.addEventListener("click", async () => {
-        const nm = (document.getElementById("editProfileName")?.value || "").trim();
-        const bio = (document.getElementById("editProfileBio")?.value || "").trim();
-        const file = document.getElementById("editAvatarFile")?.files?.[0];
-        if (nm) profileInfo.name = nm;
-        profileInfo.bio = bio;
-        if (file) {
-          const raw = await new Promise((res) => {
-            const r = new FileReader();
-            r.onload = () => res(typeof r.result === "string" ? r.result : "");
-            r.readAsDataURL(file);
-          });
-          if (raw) profileInfo.photoDataUrl = await compressImageDataUrl(raw, 240, 0.72);
+      document.getElementById("cancelEditProfileBtn")?.addEventListener("click", () => { showEditProfilePanel = false; renderAccount(); });
+
+      document.getElementById("editProfilePhotoFile")?.addEventListener("change", async (e) => {
+        const f = e.target.files?.[0];
+        if (!f) return;
+        const reader = new FileReader();
+        reader.onload = async () => {
+          if (typeof reader.result === "string") {
+            profileInfo.photoDataUrl = await compressImageDataUrl(reader.result, 320, 0.72);
+            persistState();
+            renderAccount();
+          }
+        };
+        reader.readAsDataURL(f);
+      });
+
+      document.getElementById("saveProfileBtn")?.addEventListener("click", () => {
+        const nextName = (document.getElementById("editProfileName")?.value || "").trim();
+        if (nextName && authState.boundAccount) {
+          authState.boundAccount.username = nextName;
+          authState.accountsByUsername[nextName.toLowerCase()] = authState.boundAccount;
+          profileInfo.name = nextName;
         }
+        profileInfo.bio = (document.getElementById("editProfileBio")?.value || "").trim();
         showEditProfilePanel = false;
         persistState();
         renderAccount();
         showToast("प्रोफाइल सुरक्षित भयो!");
       });
 
-      document.getElementById("accVerifyStrip")?.addEventListener("click", () => { if (!authState.boundAccount) openAuthModal("signup"); });
-      document.getElementById("openAuthFromAccBtn")?.addEventListener("click", () => openAuthModal("login"));
-      document.getElementById("logoutAccountBtn")?.addEventListener("click", () => {
-        authState.boundAccount = null;
-        ownerEconomyState.vaultUnlocked = false;
-        persistState();
-        renderAccount();
-        showToast("खाताबाट लगआउट गरियो।");
-      });
-
-      document.getElementById("openPromoFromAccBtn")?.addEventListener("click", () => document.getElementById("bhPromoModal")?.classList.add("open"));
-      document.getElementById("openMyOrdersFromAccBtn")?.addEventListener("click", () => setView("myOrders"));
-      document.getElementById("openEcoFromAccBtn")?.addEventListener("click", () => setView("economy"));
-      document.getElementById("toggleSettingsBtn")?.addEventListener("click", () => { showSettingsPanel = !showSettingsPanel; renderAccount(); });
-      document.getElementById("saveSettingsBtn")?.addEventListener("click", () => {
-        appSettings.defaultDistrict = document.getElementById("setDefaultDistrict")?.value || "All Nepal";
-        appSettings.darkMode = Boolean(document.getElementById("setDarkMode")?.checked);
-        pickerLoc = appSettings.defaultDistrict;
-        const locSel = document.getElementById("locationSelect");
-        if (locSel) locSel.value = pickerLoc;
-        applyThemeMode();
-        showSettingsPanel = false;
-        persistState();
-        window.renderHome();
-        renderAccount();
-        showToast("सेटिङ सुरक्षित भयो!");
-      });
-
-      document.getElementById("openHelpSupportBtn")?.addEventListener("click", () => setView("helpSupport"));
-      document.getElementById("openAboutModalBtn")?.addEventListener("click", () => document.getElementById("bhAboutModal")?.classList.add("open"));
-      document.getElementById("openOwnerVaultBtn")?.addEventListener("click", () => {
+      document.getElementById("accOpenOrdersRow")?.addEventListener("click", () => setView("myOrders"));
+      document.getElementById("accOpenVaultRow")?.addEventListener("click", () => {
+        if (!hasOwnerAccess()) return;
         if (ownerEconomyState.vaultUnlocked) { renderOwnerVault(); setView("ownerVault"); }
         else document.getElementById("bhOwnerModal")?.classList.add("open");
       });
-      document.getElementById("openSecurityLogsBtn")?.addEventListener("click", () => setView("securityLogs"));
+      document.getElementById("accOpenLogsRow")?.addEventListener("click", () => {
+        if (!hasOwnerAccess()) return;
+        setView("securityLogs");
+      });
+      document.getElementById("accOpenSettingsRow")?.addEventListener("click", () => { showSettingsPanel = !showSettingsPanel; renderAccount(); });
+      document.getElementById("saveSettingsBtn")?.addEventListener("click", () => {
+        appSettings.darkMode = document.getElementById("settingThemeSelect")?.value === "dark";
+        showSettingsPanel = false;
+        applyThemeMode();
+        persistState();
+        renderAccount();
+      });
+      document.getElementById("accOpenHelpRow")?.addEventListener("click", () => setView("helpSupport"));
+      document.getElementById("accOpenAboutRow")?.addEventListener("click", () => document.getElementById("bhAboutModal")?.classList.add("open"));
+
+      document.getElementById("accAuthActionRow")?.addEventListener("click", () => {
+        if (authState.boundAccount) {
+          authState.boundAccount = null;
+          ownerEconomyState.vaultUnlocked = false;
+          persistState();
+          renderAccount();
+          showToast("लगआउट भयो।");
+        } else {
+          openAuthModal("signup");
+        }
+      });
     }
 
     function renderSecurityLogs() {
+      if (!hasOwnerAccess()) return;
       const logBox = document.getElementById("securityLogsList");
       const repBox = document.getElementById("reportedAdsList");
-      if (!hasOwnerAccess()) return;
       if (logBox) {
-        logBox.innerHTML = securityLogs.map((l) => `<div class="log-item"><strong>${escapeHtml(l.actor)}</strong> • ${escapeHtml(l.time)}<br/>${escapeHtml(l.reason)}</div>`).join("") || `<div style="font-size:0.78rem;color:var(--muted);">कुनै सुरक्षा लग छैन।</div>`;
+        logBox.innerHTML = securityLogs.map((l) =>
+          `<div class="log-item"><strong>${escapeHtml(l.actor)}</strong> — ${escapeHtml(l.reason)}<div style="font-size:0.7rem;margin-top:2px;">📍 ${escapeHtml(l.location)} • ${escapeHtml(l.time)}</div></div>`
+        ).join("");
       }
       if (repBox) {
-        repBox.innerHTML = reportLogs.map((r) => `<div class="log-item"><strong>AD #${escapeHtml(r.adId)}</strong> (${escapeHtml(r.title)}) • ${escapeHtml(r.time)}</div>`).join("") || `<div style="font-size:0.78rem;color:var(--muted);">कुनै रिपोर्ट छैन।</div>`;
+        repBox.innerHTML = reportLogs.length
+          ? reportLogs.map((r) =>
+              `<div class="log-item"><strong>AD #${escapeHtml(r.adId)}: ${escapeHtml(r.adTitle)}</strong> (${escapeHtml(r.reporter || "प्रयोगकर्ता")})<br/>कारण: ${escapeHtml(r.reason)}<div style="font-size:0.7rem;margin-top:2px;">${escapeHtml(r.time)}</div></div>`
+            ).join("")
+          : `<div style="font-size:0.78rem;color:var(--muted);">कुनै विज्ञापन रिपोर्ट गरिएको छैन।</div>`;
       }
     }
     document.getElementById("backFromLogsBtn")?.addEventListener("click", () => setView("account"));
@@ -5651,226 +5719,227 @@
     function renderHelpChat() {
       const box = document.getElementById("helpChatBox");
       if (!box) return;
-      box.innerHTML = helpMessages.map((m) => `<div style="margin-bottom:6px;"><strong>${escapeHtml(m.sender)}:</strong> ${escapeHtml(m.text)}</div>`).join("");
+      box.innerHTML = helpMessages.map((m) =>
+        `<div style="margin-bottom:6px;"><strong>${escapeHtml(m.sender)}:</strong> ${escapeHtml(m.text)}</div>`
+      ).join("");
       box.scrollTop = box.scrollHeight;
     }
 
-    document.getElementById("backToAccountBtn")?.addEventListener("click", () => setView("account"));
-    document.querySelectorAll(".help-q-btn").forEach((btn) => {
-      btn.addEventListener("click", () => {
-        const inp = document.getElementById("helpChatInput");
-        if (inp) { inp.value = btn.getAttribute("data-hq") || ""; document.getElementById("helpChatForm")?.requestSubmit(); }
-      });
-    });
+    function askHelpBot(text) {
+      const clean = (text || "").trim();
+      if (!clean) return;
+      helpMessages.push({ sender: "तपाईं", text: clean });
+      let reply = `तपाईंको प्रश्न "${clean}" प्राप्त भयो। थप मद्दतको लागि 9764504195 मा कल वा WhatsApp गर्नुहोस्।`;
+      const low = clean.toLowerCase();
+      if (low.includes("otp") || low.includes("id")) reply = "प्रथम पटक Sign Up गर्दा स्वतः BH-02, BH-03... ID बन्छ र OTP भेरिफाई हुन्छ। Owner ID BH-01 हो।";
+      else if (low.includes("withdraw") || low.includes("500")) reply = "प्रयोगकर्ता ब्यालेन्स NPR 500 पुगेपछि Auto Data Reward पेजबाट Withdraw अनुरोध गर्न मिल्छ।";
+      else if (low.includes("esewa") || low.includes("payment")) reply = "eSewa मा 9764504195 मा भुक्तानी गरी Transaction Code राख्नुहोस् वा 9764504195 मा सम्पर्क गर्नुहोस्।";
+      helpMessages.push({ sender: "सहायक बोट", text: reply });
+      persistState();
+      renderHelpChat();
+    }
 
+    document.querySelectorAll(".help-q-btn").forEach((b) => {
+      b.addEventListener("click", () => askHelpBot(b.getAttribute("data-hq") || ""));
+    });
     document.getElementById("helpChatForm")?.addEventListener("submit", (e) => {
       e.preventDefault();
       const inp = document.getElementById("helpChatInput");
-      const q = (inp?.value || "").trim();
-      if (!q) return;
-      helpMessages.push({ sender: "तपाईं", text: q });
-      let reply = `तपाईंको प्रश्न (${q}) टिपोट गरियो। थप सहयोगका लागि ${SUPPORT_PHONE} मा कल वा WhatsApp गर्न सक्नुहुन्छ।`;
-      const ql = q.toLowerCase();
-      if (ql.includes("otp") || ql.includes("id")) reply = "साइन अप गर्दा स्वतः नयाँ BH ID (जस्तै BH-02) बन्छ। मोबाइल, FB वा Gmail मध्ये कुनै एक र बलियो पासवर्ड चाहिन्छ।";
-      else if (ql.includes("withdraw")) reply = "प्रयोगकर्ता ब्यालेन्स NPR 500 पुगेपछि Auto Data Reward ट्याबबाट Withdraw गर्न सकिन्छ। Withdraw गरेपछि डेटा र समय स्वतः Reset हुन्छ।";
-      else if (ql.includes("esewa") || ql.includes("payment") || ql.includes("pay")) reply = `eSewa (${SUPPORT_PHONE}) भुक्तानीमा समस्या आए Transaction Code सहित ${SUPPORT_PHONE} मा सम्पर्क गर्नुहोस्।`;
-      helpMessages.push({ sender: "सहायक बोट", text: reply });
+      if (!inp || !inp.value.trim()) return;
+      askHelpBot(inp.value.trim());
       inp.value = "";
-      persistState();
-      renderHelpChat();
     });
+    document.getElementById("backToAccountBtn")?.addEventListener("click", () => setView("account"));
+    document.getElementById("closeAboutModal")?.addEventListener("click", () => document.getElementById("bhAboutModal")?.classList.remove("open"));
 
     const authModal = document.getElementById("bhAuthModal");
     let generatedOtp = "";
     let otpVerified = false;
     let resetGeneratedOtp = "";
     let resetOtpVerified = false;
+    let matchedResetAccount = null;
 
-    function getNextAutoBhId() {
-      const nextNum = Math.max(2, (Number(authState.lastUserSeq) || 1) + 1);
-      return "BH-" + String(nextNum).padStart(2, "0");
+    function getNextBhIdPreview() {
+      const seq = Number(authState.lastUserSeq || 1) + 1;
+      return `BH-${String(seq).padStart(2, "0")}`;
     }
 
-    function updateNextBhIdPreview() {
-      const el = document.getElementById("previewNextBhId");
-      if (el) el.textContent = getNextAutoBhId();
-    }
-
-    function isStrongPassword(pw) {
-      return typeof pw === "string" && pw.length >= 8 && /[A-Z]/.test(pw) && /[0-9]/.test(pw) && /[^A-Za-z0-9]/.test(pw);
-    }
-
-    function setAuthMode(mode) {
+    function switchAuthMode(mode) {
       const isSignUp = mode === "signup";
       document.getElementById("modeSignUpBtn")?.classList.toggle("active", isSignUp);
       document.getElementById("modeLoginBtn")?.classList.toggle("active", !isSignUp);
       document.getElementById("signUpPanel").style.display = isSignUp ? "block" : "none";
       document.getElementById("loginPanel").style.display = isSignUp ? "none" : "block";
-      if (isSignUp) updateNextBhIdPreview();
+      const prevIdEl = document.getElementById("previewNextBhId");
+      if (prevIdEl) prevIdEl.textContent = getNextBhIdPreview();
     }
 
     function openAuthModal(mode = "signup") {
-      setAuthMode(mode);
+      switchAuthMode(mode);
       authModal?.classList.add("open");
     }
 
-    document.getElementById("modeSignUpBtn")?.addEventListener("click", () => setAuthMode("signup"));
-    document.getElementById("modeLoginBtn")?.addEventListener("click", () => setAuthMode("login"));
+    document.getElementById("modeSignUpBtn")?.addEventListener("click", () => switchAuthMode("signup"));
+    document.getElementById("modeLoginBtn")?.addEventListener("click", () => switchAuthMode("login"));
     document.getElementById("closeAuthModal")?.addEventListener("click", () => authModal?.classList.remove("open"));
 
     document.querySelectorAll(".bh-pw-toggle").forEach((btn) => {
       btn.addEventListener("click", () => {
-        const targetId = btn.getAttribute("data-pw-target");
-        const inp = document.getElementById(targetId);
+        const inp = document.getElementById(btn.getAttribute("data-pw-target") || "");
         if (!inp) return;
-        const makeText = inp.type === "password";
-        inp.type = makeText ? "text" : "password";
-        btn.textContent = makeText ? "लुकाउनुहोस्" : "देखाउनुहोस्";
+        const show = inp.type === "password";
+        inp.type = show ? "text" : "password";
+        btn.textContent = show ? "लुकाउनुहोस्" : "देखाउनुहोस्";
       });
     });
 
-    function resolveContactInput(rawMobile, rawFb, rawGoogle) {
-      const digits = (rawMobile || "").replace(/\D/g, "");
-      const fb = (rawFb || "").trim();
-      const gm = (rawGoogle || "").trim().toLowerCase();
-      if (digits.length >= 7) return { key: `phone:${digits}`, label: `+977 ${digits}`, mobile: digits, fbHandle: fb, googleId: gm };
-      if (gm && gm.includes("@")) return { key: `email:${gm}`, label: gm, mobile: digits, fbHandle: fb, googleId: gm };
-      if (fb) return { key: `fb:${fb.toLowerCase()}`, label: fb, mobile: digits, fbHandle: fb, googleId: gm };
+    function isStrongPassword(pw) {
+      return typeof pw === "string" && pw.length >= 8 && /[A-Z]/.test(pw) && /\d/.test(pw) && /[^A-Za-z0-9]/.test(pw);
+    }
+
+    function normalizeContact(mobileRaw, fbRaw, googleRaw) {
+      const m = (mobileRaw || "").replace(/\D/g, "");
+      const fb = (fbRaw || "").trim().toLowerCase();
+      const g = (googleRaw || "").trim().toLowerCase();
+      if (m.length >= 7) return { key: "phone:" + m, label: "+977 " + m, mobile: m, fbHandle: fbRaw.trim(), googleId: g };
+      if (g && g.includes("@")) return { key: "email:" + g, label: g, mobile: m, fbHandle: fbRaw.trim(), googleId: g };
+      if (fb.length >= 2) return { key: "fb:" + fb, label: "FB: " + fbRaw.trim(), mobile: m, fbHandle: fbRaw.trim(), googleId: g };
       return null;
     }
 
     document.getElementById("sendOtpBtn")?.addEventListener("click", () => {
-      const contact = resolveContactInput(
+      const c = normalizeContact(
         document.getElementById("authMobile")?.value,
         document.getElementById("authFbHandle")?.value,
         document.getElementById("authGoogleId")?.value
       );
-      const statusEl = document.getElementById("otpStatusText");
-      if (!contact) {
-        if (statusEl) statusEl.textContent = "❌ पहिले मोबाइल, FB वा Gmail मध्ये कम्तीमा एउटा भर्नुहोस्।";
-        return;
-      }
+      const st = document.getElementById("otpStatusText");
+      if (!c) { st.textContent = "❌ पहिले Mobile, FB वा Gmail राख्नुहोस्।"; return; }
       generatedOtp = String(Math.floor(100000 + Math.random() * 900000));
       otpVerified = false;
       document.getElementById("authOtpInput").value = generatedOtp;
-      if (statusEl) statusEl.textContent = `OTP (${contact.label}): ${generatedOtp} — 'प्रमाणित' थिच्नुहोस्।`;
+      st.textContent = `${c.label} मा OTP पठाइयो: ${generatedOtp} — 'प्रमाणित' थिच्नुहोस्।`;
     });
 
     document.getElementById("verifyOtpBtn")?.addEventListener("click", () => {
       const code = (document.getElementById("authOtpInput")?.value || "").trim();
-      const statusEl = document.getElementById("otpStatusText");
-      if (!generatedOtp) {
-        if (statusEl) statusEl.textContent = "❌ पहिले 'OTP पठाउनुहोस्' थिच्नुहोस्।";
-        return;
-      }
-      otpVerified = code === generatedOtp;
-      if (statusEl) statusEl.textContent = otpVerified ? "✅ OTP प्रमाणित भयो!" : "❌ गलत OTP कोड।";
+      const st = document.getElementById("otpStatusText");
+      otpVerified = Boolean(generatedOtp && code === generatedOtp);
+      st.textContent = otpVerified ? "✅ OTP प्रमाणित भयो!" : "❌ गलत OTP कोड।";
     });
 
     document.getElementById("oneTimeSignUpForm")?.addEventListener("submit", (e) => {
       e.preventDefault();
-      const contact = resolveContactInput(
+      const msg = document.getElementById("authMsg");
+      const rawName = (document.getElementById("authUsername")?.value || "").trim();
+      const pw = document.getElementById("authPin")?.value || "";
+      const cpw = document.getElementById("authConfirmPin")?.value || "";
+      const c = normalizeContact(
         document.getElementById("authMobile")?.value,
         document.getElementById("authFbHandle")?.value,
         document.getElementById("authGoogleId")?.value
       );
-      const customUsername = (document.getElementById("authUsername")?.value || "").trim();
-      const refBy = (document.getElementById("authRefBy")?.value || "").trim().toUpperCase();
-      const pw = document.getElementById("authPin")?.value || "";
-      const cpw = document.getElementById("authConfirmPin")?.value || "";
-      const msg = document.getElementById("authMsg");
 
-      if (!contact) {
-        msg.textContent = "❌ मोबाइल, FB वा Gmail मध्ये कम्तीमा एउटा अनिवार्य छ।";
-        msg.className = "bh-msg show err";
-        return;
-      }
-      if (!isStrongPassword(pw)) {
-        msg.textContent = "❌ पासवर्ड कम्तीमा ८ अक्षरको, १ ठुलो अक्षर (A–Z), १ अंक (0–9) र १ चिन्ह हुनुपर्छ।";
-        msg.className = "bh-msg show err";
-        return;
-      }
-      if (pw !== cpw) {
-        msg.textContent = "❌ दुवै पासवर्ड मिलेन।";
-        msg.className = "bh-msg show err";
-        return;
-      }
-      if (!otpVerified) {
-        msg.textContent = "❌ पहिले OTP पठाएर 'प्रमाणित' गर्नुहोस्।";
-        msg.className = "bh-msg show err";
-        return;
+      if (!rawName) { msg.textContent = "❌ कृपया आफ्नो नाम लेख्नुहोस्।"; msg.className = "bh-msg show err"; return; }
+      if (!c) { msg.textContent = "❌ Mobile, FB वा Gmail मध्ये कम्तीमा एउटा भर्नुहोस्।"; msg.className = "bh-msg show err"; return; }
+      if (!isStrongPassword(pw)) { msg.textContent = "❌ पासवर्ड कम्तीमा ८ अक्षर, १ ठुलो अक्षर, १ अंक र १ चिन्ह भएको हुनुपर्छ।"; msg.className = "bh-msg show err"; return; }
+      if (pw !== cpw) { msg.textContent = "❌ दुवै पासवर्ड मिलेन।"; msg.className = "bh-msg show err"; return; }
+      if (!otpVerified) { msg.textContent = "❌ पहिले OTP पठाई प्रमाणित गर्नुहोस्।"; msg.className = "bh-msg show err"; return; }
+
+      const isOwnerSignup = matchesOwnerIdentity({
+        mobile: c.mobile,
+        email: c.googleId,
+        fb: c.fbHandle
+      });
+
+      let idCode;
+      if (isOwnerSignup) {
+        idCode = "BH-01";
+      } else {
+        authState.lastUserSeq = Number(authState.lastUserSeq || 1) + 1;
+        idCode = `BH-${String(authState.lastUserSeq).padStart(2, "0")}`;
       }
 
-      authState.lastUserSeq = Math.max(1, Number(authState.lastUserSeq) || 1) + 1;
-      const assignedId = "BH-" + String(authState.lastUserSeq).padStart(2, "0");
-      const finalUsername = customUsername || assignedId.toLowerCase();
-
-      if (refBy && refBy !== assignedId) {
-        ownerEconomyState.referralCount = Number(ownerEconomyState.referralCount || 0) + 1;
-      }
-
+      const username = rawName;
       const newAcc = {
-        idCode: assignedId,
-        username: finalUsername,
+        idCode,
+        username,
         password: pw,
-        mobile: contact.mobile || "",
-        fbHandle: contact.fbHandle || "",
-        googleId: contact.googleId || "",
-        contactKey: contact.key,
-        contactLabel: contact.label,
-        referredBy: refBy || "",
+        mobile: c.mobile,
+        fbHandle: c.fbHandle,
+        googleId: c.googleId,
+        contactKey: c.key,
+        contactLabel: c.label,
         createdAt: new Date().toISOString()
       };
 
-      authState.accountsByKey[contact.key] = newAcc;
-      authState.accountsByUsername[finalUsername.toLowerCase()] = newAcc;
-      authState.accountsByUsername[assignedId.toLowerCase()] = newAcc;
-      authState.boundAccount = newAcc;
-      if (customUsername) profileInfo.name = customUsername;
+      authState.accountsByKey[c.key] = newAcc;
+      if (c.mobile) authState.accountsByKey["phone:" + c.mobile] = newAcc;
+      if (c.googleId) authState.accountsByKey["email:" + c.googleId] = newAcc;
+      if (c.fbHandle) authState.accountsByKey["fb:" + c.fbHandle.toLowerCase()] = newAcc;
 
+      authState.accountsByUsername[username.toLowerCase()] = newAcc;
+      authState.accountsByUsername[idCode.toLowerCase()] = newAcc;
+      authState.boundAccount = newAcc;
+      profileInfo.name = username;
+      if (!isOwnerSignup) {
+        ownerEconomyState.vaultUnlocked = false;
+      }
+
+      const refBy = (document.getElementById("authRefBy")?.value || "").trim();
+      if (refBy) ownerEconomyState.referralCount = Number(ownerEconomyState.referralCount || 0) + 1;
+
+      touchPerUserLedger(0, 0);
       persistState();
-      updateNextBhIdPreview();
-      msg.textContent = `✅ खाता बन्यो! तपाईंको ID: ${assignedId} (@${finalUsername})`;
+      msg.textContent = `✅ खाता तयार भयो! नाम: ${username}, ID: ${idCode}`;
       msg.className = "bh-msg show ok";
       setTimeout(() => {
         authModal?.classList.remove("open");
-        if (document.getElementById("accountView")?.style.display !== "none") renderAccount();
+        renderAccount();
         if (document.getElementById("economyView")?.style.display !== "none") renderEconomyView();
-      }, 650);
+      }, 600);
     });
 
-    function findAccountByLoginLookup(rawLookup) {
-      const clean = (rawLookup || "").trim().toLowerCase();
-      if (!clean) return null;
-      if (authState.accountsByUsername && authState.accountsByUsername[clean]) return authState.accountsByUsername[clean];
-      const digits = clean.replace(/\D/g, "");
-      if (digits.length >= 7 && authState.accountsByKey && authState.accountsByKey[`phone:${digits}`]) return authState.accountsByKey[`phone:${digits}`];
-      if (authState.accountsByKey && authState.accountsByKey[`email:${clean}`]) return authState.accountsByKey[`email:${clean}`];
-      if (authState.accountsByKey && authState.accountsByKey[`fb:${clean}`]) return authState.accountsByKey[`fb:${clean}`];
-      return null;
+    function findAccountByIdentifier(identRaw) {
+      const low = (identRaw || "").trim().toLowerCase();
+      if (!low) return null;
+      if (matchesOwnerIdentity({ mobile: low, email: low, fb: low, idCode: low })) {
+        return authState.accountsByKey["phone:9764504195"] || { ...defaultFounderAccount };
+      }
+      if (authState.accountsByUsername[low]) return authState.accountsByUsername[low];
+      if (authState.accountsByKey[low]) return authState.accountsByKey[low];
+      const digits = low.replace(/\D/g, "");
+      if (digits.length >= 7 && authState.accountsByKey["phone:" + digits]) return authState.accountsByKey["phone:" + digits];
+      if (authState.accountsByKey["email:" + low]) return authState.accountsByKey["email:" + low];
+      if (authState.accountsByKey["fb:" + low]) return authState.accountsByKey["fb:" + low];
+      return Object.values(authState.accountsByKey).find((a) =>
+        a && (a.username.toLowerCase() === low || a.idCode.toLowerCase() === low || a.googleId.toLowerCase() === low || (a.fbHandle && a.fbHandle.toLowerCase() === low))
+      ) || null;
     }
 
     document.getElementById("usernamePasswordLoginForm")?.addEventListener("submit", (e) => {
       e.preventDefault();
-      const lookup = (document.getElementById("loginUsername")?.value || "").trim();
+      const ident = (document.getElementById("loginUsername")?.value || "").trim();
       const pw = document.getElementById("loginPassword")?.value || "";
       const msg = document.getElementById("loginMsg");
-      const found = findAccountByLoginLookup(lookup);
-
-      if (!found || found.password !== pw) {
-        msg.textContent = "❌ ID / मोबाइल / Gmail / Username वा पासवर्ड मिलेन।";
+      const acc = findAccountByIdentifier(ident);
+      if (!acc || acc.password !== pw) {
+        msg.textContent = "❌ ID/नाम/सम्पर्क वा पासवर्ड मिलेन।";
         msg.className = "bh-msg show err";
         return;
       }
-
-      authState.boundAccount = found;
-      if (isOwnerAccount(found)) ownerEconomyState.vaultUnlocked = true;
+      authState.boundAccount = acc;
+      profileInfo.name = acc.username;
+      if (!isOwnerAccount(acc)) {
+        ownerEconomyState.vaultUnlocked = false;
+      }
+      touchPerUserLedger(0, 0);
       persistState();
-      msg.textContent = `✅ स्वागत छ, ${found.idCode} (@${found.username})!`;
+      msg.textContent = `✅ स्वागत छ ${acc.username} (${acc.idCode})!`;
       msg.className = "bh-msg show ok";
       setTimeout(() => {
         authModal?.classList.remove("open");
-        if (document.getElementById("accountView")?.style.display !== "none") renderAccount();
+        renderAccount();
         if (document.getElementById("economyView")?.style.display !== "none") renderEconomyView();
       }, 500);
     });
@@ -5881,124 +5950,100 @@
     });
 
     document.getElementById("sendResetOtpBtn")?.addEventListener("click", () => {
-      const lookup = (document.getElementById("resetLookupInput")?.value || "").trim();
-      const statusEl = document.getElementById("resetOtpStatus");
-      const found = findAccountByLoginLookup(lookup);
-      if (!found) {
-        if (statusEl) statusEl.textContent = "❌ यो विवरणसँग मेल खाने खाता भेटिएन।";
-        return;
-      }
+      const ident = (document.getElementById("resetLookupInput")?.value || "").trim();
+      const st = document.getElementById("resetOtpStatus");
+      matchedResetAccount = findAccountByIdentifier(ident);
+      if (!matchedResetAccount) { st.textContent = "❌ यो विवरण फेला परेन।"; return; }
       resetGeneratedOtp = String(Math.floor(100000 + Math.random() * 900000));
       resetOtpVerified = false;
       document.getElementById("resetOtpInput").value = resetGeneratedOtp;
-      if (statusEl) statusEl.textContent = `रिसेट OTP (${found.idCode}): ${resetGeneratedOtp} — 'प्रमाणित' थिच्नुहोस्।`;
+      st.textContent = `OTP पठाइयो: ${resetGeneratedOtp} — 'प्रमाणित' थिच्नुहोस्।`;
     });
 
     document.getElementById("verifyResetOtpBtn")?.addEventListener("click", () => {
       const code = (document.getElementById("resetOtpInput")?.value || "").trim();
-      const statusEl = document.getElementById("resetOtpStatus");
+      const st = document.getElementById("resetOtpStatus");
       resetOtpVerified = Boolean(resetGeneratedOtp && code === resetGeneratedOtp);
-      if (statusEl) statusEl.textContent = resetOtpVerified ? "✅ रिसेट OTP प्रमाणित भयो!" : "❌ गलत रिसेट OTP कोड।";
+      st.textContent = resetOtpVerified ? "✅ OTP प्रमाणित भयो!" : "❌ गलत OTP कोड।";
     });
 
     document.getElementById("saveNewPasswordBtn")?.addEventListener("click", () => {
-      const lookup = (document.getElementById("resetLookupInput")?.value || "").trim();
-      const newPw = document.getElementById("newResetPassword")?.value || "";
-      const confPw = document.getElementById("confirmResetPassword")?.value || "";
+      const pw = document.getElementById("newResetPassword")?.value || "";
+      const cpw = document.getElementById("confirmResetPassword")?.value || "";
       const msg = document.getElementById("resetPassMsg");
-      const found = findAccountByLoginLookup(lookup);
-
-      if (!found) { msg.textContent = "❌ खाता भेटिएन।"; msg.className = "bh-msg show err"; return; }
-      if (!resetOtpVerified) { msg.textContent = "❌ पहिले रिसेट OTP प्रमाणित गर्नुहोस्।"; msg.className = "bh-msg show err"; return; }
-      if (!isStrongPassword(newPw)) { msg.textContent = "❌ नयाँ पासवर्ड कम्तीमा ८ अक्षर, १ ठुलो अक्षर, १ अंक र १ चिन्हको हुनुपर्छ।"; msg.className = "bh-msg show err"; return; }
-      if (newPw !== confPw) { msg.textContent = "❌ दुवै नयाँ पासवर्ड मिलेन।"; msg.className = "bh-msg show err"; return; }
-
-      found.password = newPw;
-      authState.accountsByKey[found.contactKey] = found;
-      authState.accountsByUsername[found.username.toLowerCase()] = found;
-      authState.accountsByUsername[found.idCode.toLowerCase()] = found;
+      if (!matchedResetAccount || !resetOtpVerified) { msg.textContent = "❌ पहिले खाता र OTP प्रमाणित गर्नुहोस्।"; msg.className = "bh-msg show err"; return; }
+      if (!isStrongPassword(pw) || pw !== cpw) { msg.textContent = "❌ बलियो पासवर्ड राख्नुहोस् र दुवै पासवर्ड मिलाउनुहोस्।"; msg.className = "bh-msg show err"; return; }
+      matchedResetAccount.password = pw;
       persistState();
-      msg.textContent = "✅ पासवर्ड सफलतापूर्वक रिसेट भयो! अब लगइन गर्नुहोस्।";
+      msg.textContent = "✅ नयाँ पासवर्ड सुरक्षित भयो! अब लगइन गर्नुहोस्।";
       msg.className = "bh-msg show ok";
     });
 
     const promoModal = document.getElementById("bhPromoModal");
+    function selectPromoPlan(name, price, days, boosts) {
+      ruleState.selectedPlan = { name, price: Number(price), days: Number(days), boosts: Number(boosts) };
+      document.querySelectorAll(".promo-card").forEach((c) => c.classList.toggle("active-pack", c.getAttribute("data-plan") === name));
+      document.getElementById("selectedPlanText").textContent = `छानिएको: ${name} (NPR ${price} to ${SUPPORT_PHONE})`;
+    }
     document.getElementById("openPromoBtn")?.addEventListener("click", () => promoModal?.classList.add("open"));
     document.getElementById("closePromoModal")?.addEventListener("click", () => promoModal?.classList.remove("open"));
+    document.querySelectorAll(".promo-select-btn").forEach((b) => {
+      b.addEventListener("click", () => selectPromoPlan(b.getAttribute("data-plan"), b.getAttribute("data-price"), b.getAttribute("data-days"), b.getAttribute("data-boosts")));
+    });
 
     document.getElementById("qrFileFallbackInput")?.addEventListener("change", async (e) => {
       const f = e.target.files?.[0];
       if (!f) return;
-      const raw = await new Promise((res) => {
-        const r = new FileReader();
-        r.onload = () => res(typeof r.result === "string" ? r.result : "");
-        r.readAsDataURL(f);
-      });
-      if (raw) {
-        const imgEl = document.getElementById("esewaQrImg");
-        if (imgEl) imgEl.src = await compressImageDataUrl(raw, 420, 0.72);
-      }
-    });
-
-    document.querySelectorAll(".promo-select-btn").forEach((btn) => {
-      btn.addEventListener("click", () => {
-        const plan = btn.getAttribute("data-plan") || "Weekly Promotion";
-        const price = Number(btn.getAttribute("data-price") || 30);
-        const days = Number(btn.getAttribute("data-days") || 7);
-        const boosts = Number(btn.getAttribute("data-boosts") || 3);
-        ruleState.selectedPlan = { name: plan, price, days, boosts };
-        document.querySelectorAll(".promo-card").forEach((c) => c.classList.remove("active-pack"));
-        btn.closest(".promo-card")?.classList.add("active-pack");
-        document.getElementById("selectedPlanText").textContent = `छानिएको: ${plan} (NPR ${price} to ${SUPPORT_PHONE})`;
-      });
+      const reader = new FileReader();
+      reader.onload = async () => {
+        if (typeof reader.result === "string") {
+          const comp = await compressImageDataUrl(reader.result, 520, 0.75);
+          const img = document.getElementById("esewaQrImg");
+          if (img) img.src = comp;
+          showToast("QR फोटो अपडेट भयो!");
+        }
+      };
+      reader.readAsDataURL(f);
     });
 
     document.getElementById("esewaVerifyForm")?.addEventListener("submit", (e) => {
       e.preventDefault();
-      const txn = (document.getElementById("esewaTxnInput")?.value || "").trim().toUpperCase();
+      const txn = (document.getElementById("esewaTxnInput")?.value || "").trim();
       const msg = document.getElementById("promoMsg");
-      if (txn.length < 5) {
-        msg.textContent = "❌ मान्य eSewa Transaction Code राख्नुहोस्।";
-        msg.className = "bh-msg show err";
-        return;
-      }
-      const sp = ruleState.selectedPlan || { name: "Weekly Promotion", price: 30, days: 7, boosts: 3 };
-      ruleState.promoPlan = sp.name;
-      ruleState.promoExpiresAt = Date.now() + sp.days * DAY_MS;
-      ruleState.boosts = (ruleState.boosts || 0) + sp.boosts;
-
+      if (txn.length < 4) { msg.textContent = "❌ मान्य eSewa Transaction Code राख्नुहोस्।"; msg.className = "bh-msg show err"; return; }
+      const plan = ruleState.selectedPlan || { name: "Weekly Promotion", price: 30, days: 7, boosts: 3 };
+      ruleState.promoPlan = plan.name;
+      ruleState.promoExpiresAt = Date.now() + (plan.days * DAY_MS);
+      ruleState.boosts = Number(ruleState.boosts || 0) + Number(plan.boosts || 3);
       promoClaims.unshift({
-        plan: sp.name, amount: sp.price, txnCode: txn,
-        userLabel: authState.boundAccount ? `${authState.boundAccount.idCode} (@${authState.boundAccount.username})` : "GUEST",
+        ownerId: authState.boundAccount?.idCode || "GUEST",
+        plan: plan.name,
+        price: plan.price,
+        txn,
         time: new Date().toLocaleString()
       });
-
-      const amt = Number(sp.price || 0);
-      ownerEconomyState.ownerShareNpr = Number(((ownerEconomyState.ownerShareNpr || 0) + amt * OWNER_SHARE_RATIO).toFixed(2));
-      ownerEconomyState.withdrawableNpr = Number(((ownerEconomyState.withdrawableNpr ?? ownerEconomyState.ownerShareNpr) + amt * OWNER_SHARE_RATIO).toFixed(2));
-
-      document.getElementById("esewaTxnInput").value = "";
       persistState();
       updatePlanUI();
-      msg.textContent = `✅ ${sp.name} सक्रिय भयो! +${sp.boosts} Boosts थपियो।`;
+      msg.textContent = `✅ ${plan.name} सक्रिय भयो!`;
       msg.className = "bh-msg show ok";
-      setTimeout(() => { promoModal?.classList.remove("open"); msg.className = "bh-msg"; }, 800);
+      setTimeout(() => { promoModal?.classList.remove("open"); document.getElementById("esewaTxnInput").value = ""; }, 650);
     });
 
     const postModal = document.getElementById("bhPostModal");
     function openPostModal() {
+      if (!requireAuthOrPrompt("signup")) return;
       editingAdId = null;
+      detectDeviceCameraInfo();
       capturedAdImages = [];
       renderAdGalleryStrip();
-      detectDeviceCameraInfo();
       document.getElementById("postAdForm")?.reset();
       document.getElementById("newContactPhone").value = authState.boundAccount?.mobile || SUPPORT_PHONE;
       document.getElementById("newDistrict").value = "Kaski";
       populateCitiesForDistrict("Kaski");
       document.getElementById("submitPostAdBtn").textContent = "विज्ञापन प्रकाशित गर्नुहोस्";
       document.getElementById("postRuleBanner").textContent = isPromoActive()
-        ? `सक्रिय प्याकेज (${ruleState.promoPlan}): असीमित पोस्ट उपलब्ध छ।`
-        : `निःशुल्क कोटा: ${usedPostsInCurrentCycle()}/${currentPostLimit()} पोस्ट प्रयोग भएको।`;
+        ? `सक्रिय प्याकेज (${ruleState.promoPlan}): असीमित पोस्ट गर्न सक्नुहुन्छ।`
+        : `निःशुल्क पोस्ट सीमा: ${usedPostsInCurrentCycle()}/${currentPostLimit()} प्रयोग भएको।`;
       showCategoryPickerStep();
       postModal?.classList.add("open");
     }
@@ -6008,88 +6053,107 @@
 
     document.getElementById("postAdForm")?.addEventListener("submit", (e) => {
       e.preventDefault();
+      if (!requireAuthOrPrompt("signup")) return;
       if (!editingAdId && !isPromoActive() && usedPostsInCurrentCycle() >= currentPostLimit()) {
         postModal?.classList.remove("open");
-        document.getElementById("bhPromoModal")?.classList.add("open");
+        promoModal?.classList.add("open");
         return;
       }
 
-      const cat = document.getElementById("newCat")?.value || "Mobiles";
-      const title = (document.getElementById("newTitle")?.value || "").trim();
-      const subCategory = (document.getElementById("newSubCategory")?.value || "").trim();
-      const priceType = document.getElementById("newPriceType")?.value || "Fixed";
-      const price = priceType === "Free" ? 0 : Math.max(0, Number(document.getElementById("newPrice")?.value || 0));
-      const condition = document.getElementById("newCondition")?.value || "Used - Good";
-      const phone = (document.getElementById("newContactPhone")?.value || SUPPORT_PHONE).trim();
-      const delivery = document.getElementById("newDelivery")?.value || "उपलब्ध छ";
-      const installment = document.getElementById("newInstallment")?.value || "उपलब्ध छैन";
-      const warranty = document.getElementById("newWarranty")?.value || "छैन";
-      const exchange = document.getElementById("newExchange")?.value || "मिल्दैन";
-      const videoLink = (document.getElementById("newVideoLink")?.value || "").trim();
-      const district = document.getElementById("newDistrict")?.value || "Kaski";
-      const city = document.getElementById("newCity")?.value || "Pokhara Metropolitan";
-      const ward = (document.getElementById("newWard")?.value || "").trim();
-      const place = (document.getElementById("newPlace")?.value || "").trim();
-      const desc = (document.getElementById("newDesc")?.value || "").trim();
-      const distInfo = NEPAL_DISTRICTS[district] || NEPAL_DISTRICTS["Kaski"];
+      const title = document.getElementById("newTitle").value.trim();
+      const subCategory = document.getElementById("newSubCategory").value.trim();
+      const priceType = document.getElementById("newPriceType").value || "Fixed";
+      const price = priceType === "Free" ? 0 : Number(document.getElementById("newPrice").value || 0);
+      const condition = document.getElementById("newCondition").value || "Used - Good";
+      const phone = document.getElementById("newContactPhone").value.trim() || SUPPORT_PHONE;
+      const delivery = document.getElementById("newDelivery").value || "उपलब्ध छ";
+      const installment = document.getElementById("newInstallment").value || "उपलब्ध छैन";
+      const warranty = document.getElementById("newWarranty").value || "छैन";
+      const exchange = document.getElementById("newExchange").value || "मिल्दैन";
+      const videoLink = sanitizeSafeUrl(document.getElementById("newVideoLink").value || "");
+      const cat = document.getElementById("newCat").value || "Mobiles";
+      const district = document.getElementById("newDistrict").value || "Kaski";
+      const city = document.getElementById("newCity").value || "Pokhara Metropolitan";
+      const ward = document.getElementById("newWard").value.trim();
+      const place = document.getElementById("newPlace").value.trim();
+      const desc = document.getElementById("newDesc").value.trim();
+      const dInfo = NEPAL_DISTRICTS[district] || NEPAL_DISTRICTS["Kaski"];
+      const gallery = capturedAdImages.length ? [...capturedAdImages] : [makeSvg(`${cat} • ${district}`, "#0f172a", "#fde047")];
+      const mainImg = gallery[0];
 
       const specs = {};
-      if (document.getElementById("specBrand")?.value?.trim()) specs.Brand = document.getElementById("specBrand").value.trim();
-      if (document.getElementById("specYear")?.value?.trim()) specs.Year = document.getElementById("specYear").value.trim();
-      if (document.getElementById("specPropType")?.value?.trim()) specs["Property Type"] = document.getElementById("specPropType").value.trim();
-      if (document.getElementById("specArea")?.value?.trim()) specs.Area = document.getElementById("specArea").value.trim();
-
-      const finalImages = capturedAdImages.length ? [...capturedAdImages] : [makeSvg(`${cat} • ${district}`, "#0f172a", "#fde047")];
-      const finalImg = finalImages[0];
+      const bVal = document.getElementById("specBrand")?.value?.trim();
+      const yVal = document.getElementById("specYear")?.value?.trim();
+      const pVal = document.getElementById("specPropType")?.value?.trim();
+      const aVal = document.getElementById("specArea")?.value?.trim();
+      if (bVal) specs.Brand = bVal;
+      if (yVal) specs.Year = yVal;
+      if (pVal) specs["Property Type"] = pVal;
+      if (aVal) specs.Area = aVal;
 
       if (editingAdId) {
         const target = adsData.find((x) => x.id === editingAdId);
         if (target) {
-          Object.assign(target, { title, subCategory, priceType, price, condition, phone, delivery, installment, warranty, exchange, videoLink, category: cat, district, city, ward, place, lat: distInfo.lat, lng: distInfo.lng, specs, desc, img: finalImg, images: finalImages });
+          Object.assign(target, { title, subCategory, priceType, price, condition, phone, delivery, installment, warranty, exchange, videoLink, category: cat, district, city, ward, place, lat: dInfo.lat, lng: dInfo.lng, specs, desc, img: mainImg, images: gallery });
         }
         editingAdId = null;
       } else {
+        const shouldFeature = ruleState.boosts > 0;
+        if (shouldFeature) ruleState.boosts -= 1;
         adsData.unshift({
-          id: Date.now(), title, subCategory, priceType, price, condition, phone, delivery, installment, warranty, exchange, videoLink,
-          category: cat, district, city, ward, place, lat: distInfo.lat, lng: distInfo.lng,
-          featured: false, sold: false, ownerId: authState.boundAccount?.idCode || "USER", specs, desc,
-          seller: profileInfo.name || "Bijay Adhikari", img: finalImg, images: finalImages
+          id: Date.now(), title, subCategory, priceType, price, condition, delivery, installment, warranty, exchange, videoLink,
+          category: cat, district, city, ward, place, lat: dInfo.lat, lng: dInfo.lng,
+          featured: shouldFeature, sold: false, ownerId: authState.boundAccount.idCode,
+          specs, desc, seller: authState.boundAccount.username, phone, img: mainImg, images: gallery
         });
-        if (!isPromoActive() && ruleState.generation === 0) ruleState.initialFreeUsed = (ruleState.initialFreeUsed || 0) + 1;
+        if (!isPromoActive()) {
+          if (ruleState.generation === 0) ruleState.initialFreeUsed += 1;
+          const totalUserAds = adsData.filter((a) => a.ownerId !== "BH-OFFICIAL").length;
+          if (totalUserAds >= currentPostLimit()) ruleState.generation += 1;
+        }
         clearPostDraft();
       }
 
       stopAdLiveCamera();
-      postModal?.classList.remove("open");
-      recordTrafficMb(0.6);
       persistState();
       updatePlanUI();
+      postModal?.classList.remove("open");
       window.renderHome();
       if (document.getElementById("myAdsView")?.style.display !== "none") window.renderMyAds();
-      showToast("विज्ञापन सफलतापूर्वक प्रकाशित भयो!");
+      showToast("विज्ञापन प्रकाशित भयो!");
     });
-
-    document.getElementById("closeAboutModal")?.addEventListener("click", () => document.getElementById("bhAboutModal")?.classList.remove("open"));
 
     function recordSearchTerm(term) {
       const clean = (term || "").trim();
       if (!clean) return;
-      recentSearches = [clean, ...recentSearches.filter((x) => x.toLowerCase() !== clean.toLowerCase())].slice(0, 8);
+      recentSearches = [clean, ...recentSearches.filter((x) => x.toLowerCase() !== clean.toLowerCase())].slice(0, 6);
     }
+
+    document.getElementById("logoHome")?.addEventListener("click", () => setView("home"));
+    document.getElementById("navHome")?.addEventListener("click", () => setView("home"));
+    document.getElementById("navChats")?.addEventListener("click", () => setView("chats"));
+    document.getElementById("navMyAds")?.addEventListener("click", () => setView("myAds"));
+    document.getElementById("navAccount")?.addEventListener("click", () => {
+      if (!authState.boundAccount) {
+        openAuthModal("signup");
+        return;
+      }
+      setView("account");
+    });
 
     document.querySelectorAll("#categoryStrip .bh-cat-tile-item").forEach((tile) => {
       tile.addEventListener("click", () => {
-        document.querySelectorAll("#categoryStrip .bh-cat-tile-item").forEach((c) => c.classList.remove("active"));
-        tile.classList.add("active");
         selectedCategory = tile.getAttribute("data-cat") || "All";
         selectedSubCategory = "All";
+        document.querySelectorAll("#categoryStrip .bh-cat-tile-item").forEach((c) => c.classList.remove("active"));
+        tile.classList.add("active");
         renderSubCategoryChips();
         window.renderHome();
       });
     });
 
     document.getElementById("locationSelect")?.addEventListener("change", (e) => {
-      pickerLoc = e.target.value;
+      pickerLoc = e.target.value || "All Nepal";
       if (pickerLoc !== "All Nepal" && NEPAL_DISTRICTS[pickerLoc]) {
         const d = NEPAL_DISTRICTS[pickerLoc];
         buyerCoords = { ...buyerCoords, lat: d.lat, lng: d.lng, label: `${pickerLoc}, Nepal` };
@@ -6098,93 +6162,61 @@
         buyerCoords = { ...buyerCoords, lat: 28.209, lng: 83.985, label: "6WWW+GP7, Pokhara" };
         refreshWeatherForCoords(28.209, 83.985);
       }
-      persistState();
       updateLiveClockAndWeather();
+      persistState();
       window.renderHome();
     });
 
     document.getElementById("searchInput")?.addEventListener("input", (e) => {
       const val = e.target.value || "";
       document.getElementById("clearSearchBtn").style.display = val.trim() ? "inline-block" : "none";
+      if (val.trim().length >= 2) recordSearchTerm(val.trim());
       window.renderHome();
-    });
-    document.getElementById("searchInput")?.addEventListener("change", (e) => {
-      if ((e.target.value || "").trim()) { recordSearchTerm(e.target.value); persistState(); }
     });
 
     document.getElementById("sortSelect")?.addEventListener("change", window.renderHome);
     document.getElementById("minPriceFilter")?.addEventListener("input", window.renderHome);
     document.getElementById("maxPriceFilter")?.addEventListener("input", window.renderHome);
-    document.getElementById("logoHome")?.addEventListener("click", () => setView("home"));
-    document.getElementById("navHome")?.addEventListener("click", () => setView("home"));
-    document.getElementById("navChats")?.addEventListener("click", () => setView("chats"));
-    document.getElementById("navMyAds")?.addEventListener("click", () => setView("myAds"));
-    document.getElementById("navAccount")?.addEventListener("click", () => setView("account"));
+
+    setInterval(() => {
+      updateLiveClockAndWeather();
+      const nowMs = Date.now();
+      const deltaSec = Math.max(1, Math.min(30, Math.round((nowMs - lastTickMs) / 1000)));
+      lastTickMs = nowMs;
+      upsertCurrentVisitorSession(deltaSec);
+      if (document.getElementById("ownerVaultView")?.style.display !== "none" && hasOwnerAccess()) {
+        renderOwnerVault();
+      }
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify({
+          adsData, wishlist, recentSearches, profileInfo, appSettings, ruleState, ownerEconomyState,
+          perUserDataLedger, withdrawRequests, authState, securityLogs, reportLogs, promoClaims,
+          sellerReviews, postDraft, threads, helpMessages, buyerCoords, visitorSessions
+        }));
+      } catch (_) {}
+    }, 1000);
+
+    setInterval(scanAutoDataUsage, 2000);
+    window.addEventListener("load", () => {
+      setTimeout(scanAutoDataUsage, 300);
+      refreshWeatherForCoords(buyerCoords.lat || 28.209, buyerCoords.lng || 83.985);
+    });
+    document.addEventListener("visibilitychange", () => {
+      if (document.visibilityState === "visible") scanAutoDataUsage();
+    });
 
     applyThemeMode();
     populateDistrictSelects();
-    updatePlanUI();
-    updateEconomyStripUI();
     updateLiveClockAndWeather();
-    refreshWeatherForCoords(buyerCoords.lat || 28.209, buyerCoords.lng || 83.985);
-    window.renderHome();
+    updateEconomyStripUI();
+    updatePlanUI();
     checkDataNeedGate();
-    scanAutoDataUsage();
+    window.renderHome();
 
-    setInterval(() => {
-      const nowMs = Date.now();
-      const elapsedSec = Math.max(1, Math.round((nowMs - lastTickMs) / 1000));
-      lastTickMs = nowMs;
-      upsertCurrentVisitorSession(elapsedSec);
-      updateLiveClockAndWeather();
-      scanAutoDataUsage();
-    }, 1000);
- if ("serviceWorker" in navigator) {
-  window.addEventListener("load", () => {
-    navigator.serviceWorker.register("sw.js")
-      .then(() => console.log("SW Registered"))
-      .catch((err) => console.log("SW Error:", err));
-  });
-}
-
-let deferredPrompt = null;
-const installBtn = document.getElementById("installAppBtn");
-const isIos = /iphone|ipad|ipod/i.test(navigator.userAgent);
-const isStandalone = window.matchMedia("(display-mode: standalone)").matches || window.navigator.standalone === true;
-
-if (!isStandalone && isIos && installBtn) {
-  installBtn.style.display = "inline-flex";
-  installBtn.addEventListener("click", () => {
-    alert("iPhone मा: तलको Share (↑) बटन थिचेर 'Add to Home Screen' छान्नुहोस्।");
-  });
-}
-
-window.addEventListener("beforeinstallprompt", (e) => {
-  e.preventDefault();
-  deferredPrompt = e;
-  if (installBtn && !isStandalone) {
-    installBtn.style.display = "inline-flex";
-  }
-});
-
-if (installBtn && !isIos) {
-  installBtn.addEventListener("click", async () => {
-    if (!deferredPrompt) {
-      alert("ब्राउजरको मेनु (⋮) बाट 'Install app' वा 'Add to Home screen' छान्नुहोस्।");
-      return;
+    // पहिलो पटक खोल्दा वा लगइन नभएको अवस्थामा पहिले Sign Up / Login मोडल देखाउने
+    if (!authState.boundAccount) {
+      setTimeout(() => openAuthModal("signup"), 250);
     }
-    deferredPrompt.prompt();
-    const { outcome } = await deferredPrompt.userChoice;
-    if (outcome === "accepted") {
-      installBtn.style.display = "none";
-    }
-    deferredPrompt = null;
-  });
-}
-
-window.addEventListener("appinstalled", () => {
-  if (installBtn) installBtn.style.display = "none";
-});
-</script>
+  </script>
 </body>
 </html>
