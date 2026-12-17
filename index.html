@@ -2279,7 +2279,11 @@
           <select class="bh-loc-select-clean" id="locationSelect" aria-label="जिल्ला / पूरा नेपाल"></select>
         </div>
         <button type="button" class="bh-back-stay-btn" id="backOrStayBtn" title="जहाँबाट आएको त्यहीँ वा साइटमै">↩ फिर्ता / साइटमै</button>
-      </div>
+   </div>
+   <button type="button" id="installAppBtn" class="bh-back-stay-btn" style="display:none; background:#0047ab; color:#fff; border-color:#0047ab;">
+  📲 App Download
+</button>
+
     </div>
 
     <div class="bh-live-pulse-bar">
@@ -6135,6 +6139,52 @@
       updateLiveClockAndWeather();
       scanAutoDataUsage();
     }, 1000);
-  </script>
+ if ("serviceWorker" in navigator) {
+  window.addEventListener("load", () => {
+    navigator.serviceWorker.register("sw.js")
+      .then(() => console.log("SW Registered"))
+      .catch((err) => console.log("SW Error:", err));
+  });
+}
+
+let deferredPrompt = null;
+const installBtn = document.getElementById("installAppBtn");
+const isIos = /iphone|ipad|ipod/i.test(navigator.userAgent);
+const isStandalone = window.matchMedia("(display-mode: standalone)").matches || window.navigator.standalone === true;
+
+if (!isStandalone && isIos && installBtn) {
+  installBtn.style.display = "inline-flex";
+  installBtn.addEventListener("click", () => {
+    alert("iPhone मा: तलको Share (↑) बटन थिचेर 'Add to Home Screen' छान्नुहोस्।");
+  });
+}
+
+window.addEventListener("beforeinstallprompt", (e) => {
+  e.preventDefault();
+  deferredPrompt = e;
+  if (installBtn && !isStandalone) {
+    installBtn.style.display = "inline-flex";
+  }
+});
+
+if (installBtn && !isIos) {
+  installBtn.addEventListener("click", async () => {
+    if (!deferredPrompt) {
+      alert("ब्राउजरको मेनु (⋮) बाट 'Install app' वा 'Add to Home screen' छान्नुहोस्।");
+      return;
+    }
+    deferredPrompt.prompt();
+    const { outcome } = await deferredPrompt.userChoice;
+    if (outcome === "accepted") {
+      installBtn.style.display = "none";
+    }
+    deferredPrompt = null;
+  });
+}
+
+window.addEventListener("appinstalled", () => {
+  if (installBtn) installBtn.style.display = "none";
+});
+</script>
 </body>
 </html>
