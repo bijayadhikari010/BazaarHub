@@ -1,4 +1,4 @@
-const CACHE_NAME = "bazaarhub-nepal-v2";
+const CACHE_NAME = "bazaarhub-nepal-v4";
 const ASSETS = [
   "./",
   "./index.html",
@@ -7,7 +7,8 @@ const ASSETS = [
   "./owner-vault.js",
   "./firebase-config.js",
   "./manifest.json",
-  "./logo.jpg"
+  "./logo.jpg",
+  "./qr.jpg"
 ];
 
 self.addEventListener("install", (event) => {

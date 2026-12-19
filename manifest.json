@@ -1,25 +1,24 @@
 {
   "name": "BazaarHub Nepal",
   "short_name": "BazaarHub",
-  "id": "/BazaarHub/",
+  "description": "Buy, sell, find jobs, and connect across Nepal.",
   "start_url": "/BazaarHub/index.html",
   "scope": "/BazaarHub/",
   "display": "standalone",
-  "background_color": "#ffffff",
+  "background_color": "#0047ab",
   "theme_color": "#0047ab",
-  "orientation": "portrait",
   "icons": [
     {
-      "src": "logo.jpg",
+      "src": "https://bijayadhikari010.github.io/BazaarHub/logo.jpg",
       "sizes": "192x192",
       "type": "image/jpeg",
-      "purpose": "any"
+      "purpose": "any maskable"
     },
     {
-      "src": "logo.jpg",
+      "src": "https://bijayadhikari010.github.io/BazaarHub/logo.jpg",
       "sizes": "512x512",
       "type": "image/jpeg",
-      "purpose": "any"
+      "purpose": "any maskable"
     }
   ]
 }

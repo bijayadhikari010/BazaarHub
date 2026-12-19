@@ -1406,6 +1406,67 @@
     }
 
     .hidden { display: none !important; }
+
+    /* Mobile overflow & polish fixes */
+    .panel, .chat-layout, .chat-layout > *, #chatThreadsList, #chatActivePane, #sendMsgForm {
+      min-width: 0;
+      max-width: 100%;
+    }
+    .thread-card { max-width: 100%; overflow: hidden; }
+    .bubble { max-width: 86%; word-break: break-word; overflow-wrap: anywhere; }
+    #msgInp { min-width: 0; width: 100%; }
+    #sendMsgForm { width: 100%; align-items: center; }
+    .bh-chips-row { max-width: 100%; overflow-x: auto; flex-wrap: nowrap; padding-bottom: 4px; -webkit-overflow-scrolling: touch; }
+    .bh-chips-row > * { flex-shrink: 0; }
+
+    /* Password show/hide toggle & strength rules */
+    .pw-wrap { position: relative; display: flex; align-items: center; }
+    .pw-wrap input { padding-right: 40px !important; width: 100%; }
+    .pw-eye {
+      position: absolute; right: 6px; top: 50%; transform: translateY(-50%);
+      border: none; background: transparent; cursor: pointer; font-size: 1rem;
+      padding: 4px 6px; color: var(--muted); line-height: 1;
+    }
+    .pw-rules {
+      display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; font-size: 0.7rem;
+    }
+    .pw-rule {
+      padding: 2px 7px; border-radius: 999px; border: 1px solid var(--border);
+      background: var(--surface-soft); color: var(--muted); font-weight: 600;
+    }
+    .pw-rule.ok {
+      border-color: #16a34a; background: rgba(22,163,74,0.12); color: #15803d;
+    }
+
+    /* Install App pill */
+    .bh-install-pill {
+      background: linear-gradient(135deg, #059669, #0f766e);
+      color: #fff !important;
+      border-color: transparent !important;
+      font-weight: 700;
+    }
+    .bh-install-pill.hidden { display: none !important; }
+
+    /* Distinct category & EMI badges */
+    .badge-job-hire { background: rgba(124,58,237,0.12); color: #6d28d9; border: 1px solid rgba(124,58,237,0.28); }
+    .badge-job-seek { background: rgba(14,165,233,0.14); color: #0369a1; border: 1px solid rgba(14,165,233,0.3); }
+    .badge-emi { background: rgba(22,163,74,0.12); color: #15803d; border: 1px solid rgba(22,163,74,0.28); }
+    .badge-pending { background: rgba(245,158,11,0.16); color: #b45309; border: 1px solid rgba(245,158,11,0.35); }
+    .badge-approved { background: rgba(22,163,74,0.14); color: #15803d; border: 1px solid rgba(22,163,74,0.3); }
+    .badge-rejected { background: rgba(239,68,68,0.12); color: #b91c1c; border: 1px solid rgba(239,68,68,0.3); }
+    .cat-specs-box {
+      background: var(--surface-soft);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 10px 12px;
+      margin-bottom: 12px;
+    }
+    .cat-specs-title {
+      font-size: 0.78rem;
+      font-weight: 800;
+      color: var(--brand);
+      margin-bottom: 8px;
+    }
   </style>
 </head>
 <body>
@@ -1430,6 +1491,7 @@
           </div>
           <button type="button" class="bh-pill-btn" id="langToggleBtn" aria-label="Switch language">EN</button>
           <button type="button" class="bh-pill-btn" id="themeToggleBtn" aria-label="Toggle dark mode">🌙</button>
+          <button type="button" class="bh-pill-btn bh-install-pill hidden" id="installAppBtn">⬇ एप</button>
           <button type="button" class="bh-pill-btn primary" id="headerAuthBtn">लगइन</button>
         </div>
       </div>
@@ -1619,15 +1681,39 @@
         </div>
         <div class="field"><label for="suRef">निमन्त्रणा कोड (ऐच्छिक)</label><input id="suRef" type="text" placeholder="REF-..." /></div>
         <div class="field-row">
-          <div class="field"><label for="suPass">पासवर्ड *</label><input id="suPass" type="password" required placeholder="कम्तीमा ६ अक्षर" /></div>
-          <div class="field"><label for="suPassConfirm">पासवर्ड पुनः *</label><input id="suPassConfirm" type="password" required placeholder="दोहोर्याउनुहोस्" /></div>
+          <div class="field">
+            <label for="suPass">पासवर्ड * (८+ अक्षर)</label>
+            <div class="pw-wrap">
+              <input id="suPass" type="password" required placeholder="उदा: Bijay@123" />
+              <button type="button" class="pw-eye" data-toggle-pw="suPass" aria-label="Show password">👁</button>
+            </div>
+          </div>
+          <div class="field">
+            <label for="suPassConfirm">पासवर्ड पुनः *</label>
+            <div class="pw-wrap">
+              <input id="suPassConfirm" type="password" required placeholder="दोहोर्याउनुहोस्" />
+              <button type="button" class="pw-eye" data-toggle-pw="suPassConfirm" aria-label="Show password">👁</button>
+            </div>
+          </div>
+        </div>
+        <div class="pw-rules" id="pwRules">
+          <span class="pw-rule" id="prLen">८+ अक्षर</span>
+          <span class="pw-rule" id="prCap">१ ठूलो अक्षर (A-Z)</span>
+          <span class="pw-rule" id="prNum">१ अङ्क (0-9)</span>
+          <span class="pw-rule" id="prSym">१ चिन्ह (@#$!)</span>
         </div>
         <button type="submit" class="btn btn-primary" style="width:100%;">खाता बनाउनुहोस्</button>
         <div class="inline-msg" id="signupMsg"></div>
       </form>
       <form id="loginForm" class="hidden">
         <div class="field"><label for="liIdent">मोबाइल / इमेल / ID *</label><input id="liIdent" type="text" required placeholder="98XXXXXXXX वा name@example.com" /></div>
-        <div class="field"><label for="liPass">पासवर्ड *</label><input id="liPass" type="password" required placeholder="पासवर्ड" /></div>
+        <div class="field">
+          <label for="liPass">पासवर्ड *</label>
+          <div class="pw-wrap">
+            <input id="liPass" type="password" required placeholder="पासवर्ड" />
+            <button type="button" class="pw-eye" data-toggle-pw="liPass" aria-label="Show password">👁</button>
+          </div>
+        </div>
         <button type="submit" class="btn btn-primary" style="width:100%;">लगइन गर्नुहोस्</button>
         <div class="inline-msg" id="loginMsg"></div>
       </form>
@@ -1653,6 +1739,7 @@
         </div>
 
         <div id="jobPresetsRow" class="hidden" style="margin-bottom:10px;display:flex;gap:6px;flex-wrap:wrap;"></div>
+        <div id="categoryFieldsWrap"></div>
 
         <div class="field">
           <label for="adFileInput">फोटोहरू (अधिकतम ४)</label>
@@ -1701,12 +1788,33 @@
         <button type="button" class="modal-close" data-close-modal="promoModal" aria-label="Close">×</button>
       </div>
       <div id="planCardsWrap"></div>
-      <form id="promoPayForm" style="margin-top:12px;">
+      <div class="item-box" style="margin-top:12px;text-align:center;">
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:8px;flex-wrap:wrap;">
+          <span style="font-size:0.8rem;font-weight:800;">📲 QR स्क्यान गरी भुक्तानी गर्नुहोस्</span>
+          <span id="promoTimerBadge" class="badge badge-pending" style="font-size:0.76rem;font-weight:800;">⏱ 10:00</span>
+        </div>
+        <img id="promoQrImg" src="https://bijayadhikari010.github.io/BazaarHub/qr.jpg" alt="BazaarHub Payment QR" style="width:190px;max-width:100%;border-radius:12px;border:1px solid var(--border);background:#fff;padding:6px;" onerror="this.style.display='none';" />
+        <div style="margin-top:6px;display:flex;justify-content:center;gap:8px;flex-wrap:wrap;">
+          <a class="btn btn-secondary btn-sm" href="https://bijayadhikari010.github.io/BazaarHub/qr.jpg" download="bazaarhub-qr.jpg" target="_blank" rel="noopener">⬇ QR सेभ गर्नुहोस्</a>
+          <button type="button" class="btn btn-secondary btn-sm" id="resetPromoTimerBtn">↻ समय रिसेट</button>
+        </div>
+        <div style="font-size:0.72rem;color:var(--muted);margin-top:6px;">
+          eSewa / Khalti / Mobile Banking बाट स्क्यान गरी १० मिनेटभित्र TXN कोड र स्क्रिनसट पठाउनुहोस्।
+        </div>
+      </div>
+      <form id="promoPayForm" style="margin-top:10px;">
         <div class="field">
-          <label for="promoTxnInp">eSewa / Khalti कारोबार कोड *</label>
+          <label for="promoTxnInp">eSewa / Khalti कारोबार कोड (TXN) *</label>
           <input id="promoTxnInp" type="text" required placeholder="ESW123456" />
         </div>
-        <button type="submit" class="btn btn-primary" style="width:100%;">प्रमाणित र सक्रिय गर्नुहोस्</button>
+        <div class="field">
+          <label for="promoProofInp">भुक्तानी स्क्रिनसट अपलोड (ऐच्छिक तर छिटो जाँचको लागि उत्तम)</label>
+          <input id="promoProofInp" type="file" accept="image/*" />
+          <div id="promoProofPreview" style="margin-top:6px;display:none;">
+            <img id="promoProofThumb" alt="Payment proof" style="max-height:110px;border-radius:8px;border:1px solid var(--border);" />
+          </div>
+        </div>
+        <button type="submit" class="btn btn-primary" style="width:100%;">भुक्तानी अनुरोध पठाउनुहोस्</button>
         <div class="inline-msg" id="promoMsg"></div>
       </form>
     </div>
@@ -1764,6 +1872,174 @@
           cleanName === OWNER_FB ||
           cleanEmail.includes(OWNER_FB)
         );
+      }
+
+      function checkPasswordRules(pw) {
+        const s = String(pw || "");
+        return {
+          len: s.length >= 8,
+          cap: /[A-Z]/.test(s),
+          num: /[0-9]/.test(s),
+          sym: /[^A-Za-z0-9]/.test(s)
+        };
+      }
+
+      function buildSmartAutoReply(userText, active) {
+        const t = String(userText || "").toLowerCase();
+        const title = active.adTitle || "listing";
+        const price = Number(active.price || 0);
+        const priceStr = price ? `NPR ${price.toLocaleString("en-IN")}` : tr("मूल्य छलफलयोग्य", "Negotiable");
+        if (t.includes("price") || t.includes("rate") || t.includes("discount") || t.includes("कम") || t.includes("मूल्य") || t.includes("कति") || t.includes("last")) {
+          return tr(
+            `सहायक (Auto-Reply): "${title}" को मूल्य ${priceStr} हो। अलि मिल्छ कि मिल्दैन भनेर बिक्रेताले छिट्टै पक्का गर्नुहुनेछ। तपाईंको उचित प्रस्ताव तलको बटनबाट पठाउन सक्नुहुन्छ!`,
+            `Auto-Reply: The listed price for "${title}" is ${priceStr}. You can send your best offer using the quick offer buttons below, and the seller will confirm shortly.`
+          );
+        }
+        if (t.includes("emi") || t.includes("kista") || t.includes("किस्ता") || t.includes("installment") || t.includes("finance")) {
+          return tr(
+            `सहायक (Auto-Reply): किस्ता (EMI) सुविधाबारे विज्ञापन विवरणमा जाँच्नुहोस् वा सिधै फोन/WhatsApp बाट बिक्रेतासँग डाउन-पेमेन्ट र समय सोध्न सक्नुहुन्छ।`,
+            `Auto-Reply: Please check the listing specs for installment (EMI) availability, or ask the seller directly via Call/WhatsApp about down payment and terms.`
+          );
+        }
+        if (t.includes("job") || t.includes("salary") || t.includes("तलब") || t.includes("काम") || t.includes("apply") || t.includes("interview")) {
+          return tr(
+            `सहायक (Auto-Reply): सन्देशको लागि धन्यवाद! कृपया आफ्नो अनुभव, सीप र सम्पर्क नम्बर पठाउनुहोस् ताकि सम्बन्धित व्यक्तिले छिट्टै सम्पर्क गर्न सकून्।`,
+            `Auto-Reply: Thanks for reaching out! Please share your experience, skills, and contact number so the employer or applicant can respond quickly.`
+          );
+        }
+        if (t.includes("where") || t.includes("location") || t.includes("कहाँ") || t.includes("ठाउँ") || t.includes("visit") || t.includes("हेर्न")) {
+          return tr(
+            `सहायक (Auto-Reply): भेटेर हेर्नुपरे सुरक्षित सार्वजनिक स्थान छान्नुहोस् र पहिले कागजात/अवस्था राम्ररी जाँच्नुहोस्। बिक्रेता अनलाइन हुँदा तुरुन्त जवाफ आउनेछ।`,
+            `Auto-Reply: For viewing or pickup, please meet in a safe public place and inspect the item carefully. The seller will confirm the exact time soon.`
+          );
+        }
+        if (t.includes("avail") || t.includes("छ") || t.includes("बाँकी") || t.includes("sold") || t.includes("बिक्यो")) {
+          return tr(
+            `सहायक (Auto-Reply): हो, "${title}" अहिले BazaarHub Nepal मा सक्रिय छ। थप पक्का गर्न कल वा WhatsApp गर्न सक्नुहुन्छ।`,
+            `Auto-Reply: Yes, "${title}" is currently active on BazaarHub Nepal. Feel free to Call or WhatsApp to confirm availability.`
+          );
+        }
+        return tr(
+          `सहायक (Auto-Reply): नमस्ते! "${title}" को लागि तपाईंको सन्देश प्राप्त भयो। बिक्रेताले छिट्टै जवाफ दिनुहुनेछ — हतार भए माथिको Call/WhatsApp बटन प्रयोग गर्नुहोस्।`,
+          `Auto-Reply: Hello! Your message about "${title}" has been received. The seller will reply shortly — use Call/WhatsApp above if it is urgent.`
+        );
+      }
+
+      function renderCategoryFields(cat, specs = {}) {
+        const wrap = document.getElementById("categoryFieldsWrap");
+        if (!wrap) return;
+        const val = (k) => esc(specs[k] || "");
+        const emiOptions = (cur) => `
+          <option value="हो (EMI / किस्तामा मिल्छ)" ${cur === "हो (EMI / किस्तामा मिल्छ)" ? "selected" : ""}>${tr("हो (किस्तामा मिल्छ)", "Yes (Installment / EMI)")}</option>
+          <option value="होइन (नगद मात्र)" ${cur === "होइन (नगद मात्र)" ? "selected" : ""}>${tr("होइन (नगद मात्र)", "No (Cash Only)")}</option>
+        `;
+        if (cat === "Cars") {
+          wrap.innerHTML = `<div class="cat-specs-box">
+            <div class="cat-specs-title">🚗 ${tr("गाडीको विशेष विवरण", "Car Details")}</div>
+            <div class="field-row">
+              <div class="field"><label>${tr("ब्रान्ड / मोडल", "Brand / Model")}</label><input data-spec="Brand" value="${val("Brand")}" placeholder="Suzuki Swift" /></div>
+              <div class="field"><label>${tr("वर्ष (Year)", "Year")}</label><input data-spec="Year" type="number" value="${val("Year")}" placeholder="2021" /></div>
+            </div>
+            <div class="field-row">
+              <div class="field"><label>${tr("चलेको दूरी (KM)", "KM Driven")}</label><input data-spec="KM" type="number" value="${val("KM")}" placeholder="24000" /></div>
+              <div class="field"><label>${tr("इन्धन (Fuel)", "Fuel Type")}</label>
+                <select data-spec="Fuel"><option ${specs.Fuel==="Petrol"?"selected":""}>Petrol</option><option ${specs.Fuel==="Diesel"?"selected":""}>Diesel</option><option ${specs.Fuel==="Electric"?"selected":""}>Electric</option><option ${specs.Fuel==="Hybrid"?"selected":""}>Hybrid</option></select>
+              </div>
+            </div>
+            <div class="field-row">
+              <div class="field"><label>${tr("गियर (Transmission)", "Transmission")}</label>
+                <select data-spec="Transmission"><option ${specs.Transmission==="Manual"?"selected":""}>Manual</option><option ${specs.Transmission==="Automatic"?"selected":""}>Automatic</option></select>
+              </div>
+              <div class="field"><label>${tr("किस्तामा मिल्छ?", "Installment (EMI)?")}</label>
+                <select data-spec="EMI">${emiOptions(specs.EMI)}</select>
+              </div>
+            </div>
+          </div>`;
+        } else if (cat === "Bikes") {
+          wrap.innerHTML = `<div class="cat-specs-box">
+            <div class="cat-specs-title">🏍️ ${tr("बाइक / स्कुटर विवरण", "Bike / Scooter Details")}</div>
+            <div class="field-row">
+              <div class="field"><label>${tr("कम्पनी / मोडल", "Brand / Model")}</label><input data-spec="Brand" value="${val("Brand")}" placeholder="Honda Dio / Yamaha FZ" /></div>
+              <div class="field"><label>${tr("वर्ष (Year)", "Year")}</label><input data-spec="Year" type="number" value="${val("Year")}" placeholder="2022" /></div>
+            </div>
+            <div class="field-row">
+              <div class="field"><label>${tr("इन्जिन (CC)", "Engine CC")}</label><input data-spec="CC" type="number" value="${val("CC")}" placeholder="125" /></div>
+              <div class="field"><label>${tr("चलेको दूरी (KM)", "KM Driven")}</label><input data-spec="KM" type="number" value="${val("KM")}" placeholder="11000" /></div>
+            </div>
+            <div class="field"><label>${tr("किस्तामा मिल्छ?", "Installment (EMI)?")}</label>
+              <select data-spec="EMI">${emiOptions(specs.EMI)}</select>
+            </div>
+          </div>`;
+        } else if (cat === "Jobs") {
+          wrap.innerHTML = `<div class="cat-specs-box">
+            <div class="cat-specs-title">💼 ${tr("रोजगारी विवरण", "Job Details")}</div>
+            <div class="field-row">
+              <div class="field"><label>${tr("पोस्ट प्रकार", "Job Post Type")}</label>
+                <select data-spec="JobRole">
+                  <option value="कर्मचारी चाहिएको (Hiring)" ${specs.JobRole==="कर्मचारी चाहिएको (Hiring)"?"selected":""}>${tr("कर्मचारी चाहिएको छ (Hiring)", "Hiring / Employer")}</option>
+                  <option value="काम चाहिएको (Job Seeker)" ${specs.JobRole==="काम चाहिएको (Job Seeker)"?"selected":""}>${tr("काम चाहिएको छ (Job Seeker)", "Looking for Job (Seeker)")}</option>
+                </select>
+              </div>
+              <div class="field"><label>${tr("कामको समय", "Job Type")}</label>
+                <select data-spec="JobType"><option ${specs.JobType==="Full-time"?"selected":""}>Full-time</option><option ${specs.JobType==="Part-time"?"selected":""}>Part-time</option><option ${specs.JobType==="Remote"?"selected":""}>Remote</option><option ${specs.JobType==="Contract"?"selected":""}>Contract</option></select>
+              </div>
+            </div>
+            <div class="field-row">
+              <div class="field"><label>${tr("अनुभव (Experience)", "Experience")}</label><input data-spec="Experience" value="${val("Experience")}" placeholder="1+ वर्ष / Fresher" /></div>
+              <div class="field"><label>${tr("योग्यता / सीप", "Qualification / Skills")}</label><input data-spec="Skills" value="${val("Skills")}" placeholder="+2 / License / Barista" /></div>
+            </div>
+          </div>`;
+        } else if (cat === "Properties") {
+          wrap.innerHTML = `<div class="cat-specs-box">
+            <div class="cat-specs-title">🏢 ${tr("घरजग्गा / कोठा विवरण", "Property Details")}</div>
+            <div class="field-row">
+              <div class="field"><label>${tr("प्रकार", "Type")}</label>
+                <select data-spec="PropertyType"><option ${specs.PropertyType==="Room / Flat"?"selected":""}>Room / Flat</option><option ${specs.PropertyType==="House"?"selected":""}>House</option><option ${specs.PropertyType==="Land"?"selected":""}>Land</option><option ${specs.PropertyType==="Shop / Office"?"selected":""}>Shop / Office</option></select>
+              </div>
+              <div class="field"><label>${tr("क्षेत्रफल (Area)", "Area")}</label><input data-spec="Area" value="${val("Area")}" placeholder="4 Aana / 2BHK" /></div>
+            </div>
+            <div class="field-row">
+              <div class="field"><label>${tr("बाटो / सुविधा", "Road / Access")}</label><input data-spec="Road" value="${val("Road")}" placeholder="20 ft pitch" /></div>
+              <div class="field"><label>${tr("किस्तामा मिल्छ?", "Installment (EMI)?")}</label>
+                <select data-spec="EMI">${emiOptions(specs.EMI)}</select>
+              </div>
+            </div>
+          </div>`;
+        } else if (cat === "Mobiles" || cat === "Electronics") {
+          wrap.innerHTML = `<div class="cat-specs-box">
+            <div class="cat-specs-title">📱 ${tr("मोबाइल / इलेक्ट्रोनिक्स विवरण", "Device Details")}</div>
+            <div class="field-row">
+              <div class="field"><label>${tr("ब्रान्ड / मोडल", "Brand / Model")}</label><input data-spec="Brand" value="${val("Brand")}" placeholder="iPhone 13 / Dell i5" /></div>
+              <div class="field"><label>${tr("RAM / Storage", "RAM / Storage")}</label><input data-spec="Storage" value="${val("Storage")}" placeholder="8GB / 128GB" /></div>
+            </div>
+            <div class="field-row">
+              <div class="field"><label>${tr("वारेन्टी / अवस्था", "Warranty / Condition")}</label><input data-spec="Condition" value="${val("Condition") || "Good"}" placeholder="Like New / 6 mo warranty" /></div>
+              <div class="field"><label>${tr("किस्तामा मिल्छ?", "Installment (EMI)?")}</label>
+                <select data-spec="EMI">${emiOptions(specs.EMI)}</select>
+              </div>
+            </div>
+          </div>`;
+        } else {
+          wrap.innerHTML = `<div class="cat-specs-box">
+            <div class="cat-specs-title">📦 ${tr("थप विवरण", "Item Details")}</div>
+            <div class="field-row">
+              <div class="field"><label>${tr("अवस्था (Condition)", "Condition")}</label>
+                <select data-spec="Condition"><option ${specs.Condition==="New"?"selected":""}>New</option><option ${specs.Condition==="Like New"?"selected":""}>Like New</option><option ${specs.Condition==="Good"?"selected":""}>Good</option><option ${specs.Condition==="Used"?"selected":""}>Used</option></select>
+              </div>
+              <div class="field"><label>${tr("उपलब्धता", "Availability")}</label><input data-spec="Availability" value="${val("Availability") || "Available"}" placeholder="Ready now" /></div>
+            </div>
+          </div>`;
+        }
+      }
+
+      function collectCategorySpecs() {
+        const specs = {};
+        document.querySelectorAll("#categoryFieldsWrap [data-spec]").forEach((el) => {
+          const k = el.getAttribute("data-spec");
+          const v = String(el.value || "").trim();
+          if (k && v) specs[k] = v;
+        });
+        return specs;
       }
 
       function makeUserId({ phone = "", email = "", name = "" } = {}) {
@@ -2619,8 +2895,14 @@
           const v = document.getElementById("msgInp").value.trim();
           if (!v) return;
           active.messages.push({ sender: "You", text: v });
+          const autoReply = buildSmartAutoReply(v, active);
           persist();
           renderChats();
+          setTimeout(() => {
+            active.messages.push({ sender: tr("सहायक (Auto-Reply)", "Assistant (Auto-Reply)"), text: autoReply });
+            persist();
+            if (state.view === "chats") renderChats();
+          }, 550);
         });
       }
 
@@ -2854,7 +3136,26 @@
               <div class="item-box" style="margin:0;"><div class="bh-stat-lbl">${tr("रिपोर्ट", "Reports")}</div><div class="bh-stat-val">${toDigits(state.reports.length)}</div></div>
               <div class="item-box" style="margin:0;"><div class="bh-stat-lbl">${tr("अर्डर", "Orders")}</div><div class="bh-stat-val">${toDigits(state.orders.length)}</div></div>
             </div>
-            <div class="item-box">${tr("अहिले स्थानीय ब्राउजर डेटा देखाइएको छ। सर्भरमा जोड्न Firebase वा API जडान गर्न सक्नुहुन्छ।", "Currently displaying local browser state. Connect Firebase or your REST API for multi-user sync.")}</div>
+            <div style="margin-bottom:12px;">
+              <h4 style="font-size:0.9rem;font-weight:800;margin-bottom:8px;">💳 ${tr("भुक्तानी अनुरोधहरू (स्वीकार / अस्वीकार)", "Payment Requests (Accept / Reject)")}</h4>
+              ${state.orders.length ? state.orders.map((o, idx) => `
+                <div class="item-box" style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:8px;">
+                  <div>
+                    <div style="font-weight:800;font-size:0.86rem;">${esc(o.plan)} — NPR ${esc(o.price)} <span class="badge ${o.status === "Pending" ? "badge-pending" : o.status === "Rejected" ? "badge-rejected" : "badge-approved"}">${esc(o.status)}</span></div>
+                    <div style="font-size:0.74rem;color:var(--muted);">${esc(o.userName || "User")} (${esc(o.userId || "")}) • TXN: ${esc(o.txn || "-")} • ${esc(o.time || "")}</div>
+                    ${o.risk ? `<div style="font-size:0.7rem;margin-top:3px;font-weight:700;color:${o.risk.includes("Unique") ? "#15803d" : "#b45309"};">🛡 ${esc(o.risk)}${o.inTimeWindow ? " • ⏱ समयभित्र" : ""}</div>` : ""}
+                    ${o.proof ? `<img src="${o.proof}" alt="Proof" style="margin-top:6px;max-height:90px;border-radius:8px;border:1px solid var(--border);display:block;" />` : ""}
+                  </div>
+                  ${o.status === "Pending" ? `
+                    <div style="display:flex;gap:6px;">
+                      <button type="button" class="btn btn-success btn-sm" data-acc-ord="${idx}">✓ ${tr("स्वीकार", "Accept")}</button>
+                      <button type="button" class="btn btn-danger btn-sm" data-rej-ord="${idx}">✕ ${tr("अस्वीकार", "Reject")}</button>
+                    </div>
+                  ` : ""}
+                </div>
+              `).join("") : `<div class="item-box">${tr("अहिले कुनै भुक्तानी अनुरोध छैन।", "No payment requests yet.")}</div>`}
+            </div>
+            <div class="item-box">${tr("नोट: वास्तविक मल्टी-युजर सिङ्कको लागि Firebase Console मा Firestore Security Rules सेट गर्नुहोला।", "Note: Configure Firestore Security Rules in Firebase Console for full multi-user sync.")}</div>
           </div>
         `;
         document.getElementById("exportJsonBtn").addEventListener("click", () => {
@@ -2866,6 +3167,35 @@
           a.click();
           URL.revokeObjectURL(url);
           toast(tr("ब्याकअप डाउनलोड भयो।", "Backup exported."));
+        });
+        el.querySelectorAll("[data-acc-ord]").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            const idx = Number(btn.getAttribute("data-acc-ord"));
+            const o = state.orders[idx];
+            if (!o) return;
+            o.status = "Approved";
+            state.quota.planName = o.plan;
+            state.quota.planExpiresAt = Date.now() + (Number(o.days) || 7) * 86400000;
+            state.quota.boosts += Number(o.boosts) || 1;
+            addLog("Admin", `Approved ${o.plan} (${o.txn})`);
+            persist();
+            applyStaticText();
+            renderStatStrip();
+            renderOwnerVault();
+            toast(tr("भुक्तानी स्वीकार गरियो र प्याकेज सक्रिय भयो!", "Payment approved and plan activated!"));
+          });
+        });
+        el.querySelectorAll("[data-rej-ord]").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            const idx = Number(btn.getAttribute("data-rej-ord"));
+            const o = state.orders[idx];
+            if (!o) return;
+            o.status = "Rejected";
+            addLog("Admin", `Rejected ${o.plan} (${o.txn})`);
+            persist();
+            renderOwnerVault();
+            toast(tr("भुक्तानी अस्वीकार गरियो।", "Payment rejected."));
+          });
         });
       }
 
@@ -3177,9 +3507,15 @@
         const pass = document.getElementById("suPass").value;
         const pass2 = document.getElementById("suPassConfirm").value;
         const msg = document.getElementById("signupMsg");
-        if (pass.length < 6 || pass !== pass2) {
+        const pr = checkPasswordRules(pass);
+        if (!pr.len || !pr.cap || !pr.num || !pr.sym) {
           msg.className = "inline-msg err";
-          msg.textContent = tr("पासवर्ड कम्तीमा ६ अक्षर र दुवै मिलेको हुनुपर्छ।", "Passwords must match and be at least 6 characters.");
+          msg.textContent = tr("पासवर्ड कम्तीमा ८ अक्षरको हुनुपर्छ र त्यसमा १ ठूलो अक्षर (A-Z), १ अङ्क (0-9) र १ चिन्ह (@#$!) अनिवार्य हुनुपर्छ।", "Password must be 8+ chars with 1 uppercase (A-Z), 1 number (0-9), and 1 symbol (@#$!).");
+          return;
+        }
+        if (pass !== pass2) {
+          msg.className = "inline-msg err";
+          msg.textContent = tr("दुवै पासवर्ड मिलेनन्।", "Passwords do not match.");
           return;
         }
         const isOwner = isOwnerIdentity({ phone, email, name });
@@ -3274,7 +3610,7 @@
           lat: coords[0], lng: coords[1],
           seller: state.user.name, ownerId: state.user.id,
           featured: false, sold: false,
-          specs: { Condition: "Good" },
+          specs: collectCategorySpecs(),
           images: pendingPhotos.length ? [...pendingPhotos] : [STARTER_IMAGES.car]
         };
 
@@ -3298,6 +3634,66 @@
         toast(state.editingAdId ? tr("विज्ञापन अद्यावधिक भयो।", "Listing updated.") : tr("विज्ञापन प्रकाशित भयो।", "Listing published!"));
       });
 
+      // Promo QR countdown timer & screenshot fingerprint helper
+      let promoTimerSec = 600;
+      let promoTimerHandle = null;
+      let pendingProofDataUrl = "";
+      let pendingProofHash = "";
+
+      function formatMmSs(sec) {
+        const s = Math.max(0, Math.floor(sec));
+        return `${String(Math.floor(s / 60)).padStart(2, "0")}:${String(s % 60).padStart(2, "0")}`;
+      }
+      function startPromoTimer() {
+        clearInterval(promoTimerHandle);
+        promoTimerSec = 600;
+        const badge = document.getElementById("promoTimerBadge");
+        if (badge) badge.textContent = "⏱ " + formatMmSs(promoTimerSec);
+        promoTimerHandle = setInterval(() => {
+          promoTimerSec--;
+          if (badge) {
+            badge.textContent = promoTimerSec > 0 ? ("⏱ " + formatMmSs(promoTimerSec)) : tr("⏱ समय सकियो", "⏱ Expired");
+          }
+          if (promoTimerSec <= 0) clearInterval(promoTimerHandle);
+        }, 1000);
+      }
+      document.getElementById("resetPromoTimerBtn")?.addEventListener("click", startPromoTimer);
+      document.getElementById("heroPromoBtn")?.addEventListener("click", startPromoTimer);
+      document.querySelectorAll("[data-open-promo]").forEach((b) => b.addEventListener("click", startPromoTimer));
+
+      async function computeProofHash(str) {
+        try {
+          if (window.crypto?.subtle) {
+            const buf = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(str));
+            return Array.from(new Uint8Array(buf)).slice(0, 8).map((b) => b.toString(16).padStart(2, "0")).join("");
+          }
+        } catch (_) {}
+        let h = 0;
+        for (let i = 0; i < Math.min(str.length, 4000); i++) h = ((h << 5) - h + str.charCodeAt(i)) | 0;
+        return "h" + Math.abs(h).toString(16);
+      }
+
+      document.getElementById("promoProofInp")?.addEventListener("change", (e) => {
+        const file = e.target.files?.[0];
+        const prev = document.getElementById("promoProofPreview");
+        const thumb = document.getElementById("promoProofThumb");
+        if (!file) {
+          pendingProofDataUrl = ""; pendingProofHash = "";
+          if (prev) prev.style.display = "none";
+          return;
+        }
+        const reader = new FileReader();
+        reader.onload = async () => {
+          if (typeof reader.result === "string") {
+            pendingProofDataUrl = reader.result;
+            pendingProofHash = await computeProofHash(reader.result);
+            if (thumb) thumb.src = reader.result;
+            if (prev) prev.style.display = "block";
+          }
+        };
+        reader.readAsDataURL(file);
+      });
+
       // Promo submit
       document.getElementById("promoPayForm").addEventListener("submit", (e) => {
         e.preventDefault();
@@ -3310,18 +3706,105 @@
           return;
         }
         const plan = PLANS.find((p) => p.key === state.selectedPlan) || PLANS[1];
-        state.quota.planName = state.lang === "en" ? plan.en : plan.ne;
-        state.quota.planExpiresAt = Date.now() + plan.days * 86400000;
-        state.quota.boosts += plan.boosts;
-        state.orders.unshift({ plan: state.quota.planName, price: plan.price, txn, status: "Active", time: new Date().toLocaleString() });
-        addLog(state.user.name, `Activated ${plan.en}`);
+        const isAdm = Boolean(state.user?.isOwner);
+        const dupTxn = state.orders.some((o) => String(o.txn || "").toUpperCase() === txn);
+        const dupProof = pendingProofHash && state.orders.some((o) => o.proofHash && o.proofHash === pendingProofHash);
+        if (dupTxn || dupProof) {
+          msg.className = "inline-msg err";
+          msg.textContent = tr(
+            "⚠️ यो कारोबार कोड (TXN) वा स्क्रिनसट पहिले नै प्रयोग भइसकेको छ! कृपया नयाँ भुक्तानी विवरण पठाउनुहोस्।",
+            "⚠️ This TXN code or screenshot has already been submitted! Please upload a new payment proof."
+          );
+          return;
+        }
+        const riskLevel = (!pendingProofDataUrl || promoTimerSec <= 0) ? "जाँच आवश्यक (Review)" : "सामान्य (Unique Proof)";
+        const orderObj = {
+          id: "ORD-" + Date.now().toString().slice(-5),
+          userId: state.user.id,
+          userName: state.user.name,
+          planKey: plan.key,
+          plan: state.lang === "en" ? plan.en : plan.ne,
+          price: plan.price,
+          days: plan.days,
+          boosts: plan.boosts,
+          txn,
+          proof: pendingProofDataUrl || "",
+          proofHash: pendingProofHash || "",
+          risk: riskLevel,
+          inTimeWindow: promoTimerSec > 0,
+          status: isAdm ? "Approved" : "Pending",
+          time: new Date().toLocaleString()
+        };
+        pendingProofDataUrl = "";
+        pendingProofHash = "";
+        const proofPrev = document.getElementById("promoProofPreview");
+        if (proofPrev) proofPrev.style.display = "none";
+        const proofInp = document.getElementById("promoProofInp");
+        if (proofInp) proofInp.value = "";
+        state.orders.unshift(orderObj);
+        if (isAdm) {
+          state.quota.planName = orderObj.plan;
+          state.quota.planExpiresAt = Date.now() + plan.days * 86400000;
+          state.quota.boosts += plan.boosts;
+          msg.textContent = tr("Admin को लागि प्याकेज तुरुन्त सक्रिय भयो!", "Plan activated immediately for Admin!");
+        } else {
+          msg.textContent = tr("भुक्तानी अनुरोध पठाइयो (Pending)। Admin ले स्वीकार गरेपछि सक्रिय हुन्छ।", "Payment submitted (Pending). It will activate once Admin approves.");
+        }
+        addLog(state.user.name, `${isAdm ? "Activated" : "Requested"} ${plan.en} (${txn})`);
         persist();
         applyStaticText();
         renderStatStrip();
         msg.className = "inline-msg ok";
-        msg.textContent = tr("प्याकेज सक्रिय भयो!", "Plan activated!");
         setTimeout(() => { closeModal("promoModal"); msg.className = "inline-msg"; }, 800);
       });
+
+      // Password eye show/hide toggle
+      document.querySelectorAll("[data-toggle-pw]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const inp = document.getElementById(btn.getAttribute("data-toggle-pw"));
+          if (!inp) return;
+          const isPw = inp.type === "password";
+          inp.type = isPw ? "text" : "password";
+          btn.textContent = isPw ? "🙈" : "👁";
+        });
+      });
+      const suPassEl = document.getElementById("suPass");
+      if (suPassEl) {
+        suPassEl.addEventListener("input", () => {
+          const pr = checkPasswordRules(suPassEl.value);
+          document.getElementById("prLen")?.classList.toggle("ok", pr.len);
+          document.getElementById("prCap")?.classList.toggle("ok", pr.cap);
+          document.getElementById("prNum")?.classList.toggle("ok", pr.num);
+          document.getElementById("prSym")?.classList.toggle("ok", pr.sym);
+        });
+      }
+
+      // Safe PWA Install App button (shows ONLY in website mode, hidden in installed app mode)
+      let deferredInstallPrompt = null;
+      const installBtn = document.getElementById("installAppBtn");
+      const isStandalone = window.matchMedia("(display-mode: standalone)").matches || window.navigator.standalone === true;
+      if (!isStandalone && installBtn) {
+        installBtn.classList.remove("hidden");
+        window.addEventListener("beforeinstallprompt", (e) => {
+          e.preventDefault();
+          deferredInstallPrompt = e;
+          installBtn.classList.remove("hidden");
+        });
+        window.addEventListener("appinstalled", () => {
+          deferredInstallPrompt = null;
+          installBtn.classList.add("hidden");
+          toast(tr("BazaarHub एप सुरक्षित रूपमा इन्स्टल भयो!", "BazaarHub app installed safely!"));
+        });
+        installBtn.addEventListener("click", async () => {
+          if (deferredInstallPrompt) {
+            deferredInstallPrompt.prompt();
+            await deferredInstallPrompt.userChoice;
+            deferredInstallPrompt = null;
+          } else {
+            toast(tr("ब्राउजरको मेनु (⋮) खोलेर 'Add to Home screen / Install app' थिच्नुहोस् — सुरक्षित र भाइरस-मुक्त!", "Open browser menu (⋮) and tap 'Install app / Add to Home screen' — safe & virus-free!"));
+          }
+        });
+      }
 
       // Init
       populateDistricts();
