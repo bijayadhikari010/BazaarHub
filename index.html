@@ -1708,6 +1708,73 @@
       .bh-weather-chip { padding: 2px 8px; font-size: 0.65rem; max-width: 155px; }
     }
 
+    .bh-saved-searches {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+      margin: 8px 0 12px;
+      align-items: center;
+    }
+    .bh-saved-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: var(--brand-soft);
+      color: var(--brand);
+      border: 1px solid color-mix(in srgb, var(--brand) 25%, transparent);
+      border-radius: 999px;
+      padding: 4px 10px;
+      font-size: 0.72rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .bh-saved-chip .chip-x {
+      background: none;
+      border: none;
+      color: var(--danger);
+      font-weight: 800;
+      font-size: 0.85rem;
+      padding: 0 2px;
+      line-height: 1;
+      cursor: pointer;
+    }
+    .bh-recent-strip {
+      display: flex;
+      gap: 10px;
+      overflow-x: auto;
+      padding-bottom: 6px;
+      scrollbar-width: none;
+      -webkit-overflow-scrolling: touch;
+    }
+    .bh-recent-strip::-webkit-scrollbar { display: none; }
+    .bh-recent-card {
+      flex: 0 0 148px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      overflow: hidden;
+      cursor: pointer;
+      box-shadow: var(--shadow-xs);
+      text-align: left;
+      padding: 0;
+    }
+    .bh-recent-card img {
+      width: 100%;
+      height: 86px;
+      object-fit: cover;
+      background: var(--surface-soft);
+    }
+    .bh-recent-card .rc-body { padding: 6px 8px; }
+    .bh-recent-card .rc-price { font-size: 0.78rem; font-weight: 800; color: var(--brand); }
+    .bh-recent-card .rc-title {
+      font-size: 0.72rem;
+      font-weight: 600;
+      color: var(--ink);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
     /* Compact scrolled state: keeps only search bar pinned cleanly */
     .bh-header.scrolled {
       box-shadow: 0 6px 20px rgba(15, 23, 42, 0.08);
@@ -1948,7 +2015,10 @@
             <span id="freshHeading">तपाईंको लागि छानिएका</span>
             <span class="bh-count-pill" id="countPill">० विज्ञापन</span>
           </h2>
-          <button type="button" class="btn btn-secondary btn-sm" id="resetFiltersBtn">सबै हेर्नुहोस्</button>
+          <div style="display:flex;gap:6px;flex-wrap:wrap;">
+            <button type="button" class="btn btn-secondary btn-sm" id="saveSearchBtn">🔖 सेभ खोज</button>
+            <button type="button" class="btn btn-secondary btn-sm" id="resetFiltersBtn">सबै हेर्नुहोस्</button>
+          </div>
         </div>
 
         <div class="bh-filter-bar" style="margin-bottom:14px;">
@@ -1968,7 +2038,18 @@
           </div>
         </div>
 
+        <div id="savedSearchBar" class="bh-saved-searches hidden"></div>
         <div class="bh-grid" id="listingsGrid"></div>
+      </section>
+
+      <section id="recentAdsSection" class="hidden" style="margin:14px 0 12px;">
+        <div class="bh-section-head" style="margin-bottom:8px;">
+          <h3 class="bh-section-title" style="font-size:0.98rem;">
+            <span id="recentAdsHeading">भर्खरै हेर्नुभएका</span>
+          </h3>
+          <button type="button" class="btn btn-secondary btn-sm" id="clearRecentBtn" style="padding:4px 9px;font-size:0.72rem;">हटाउनुहोस्</button>
+        </div>
+        <div id="recentAdsBar" class="bh-recent-strip"></div>
       </section>
 
       <div class="bh-safety">
@@ -2146,6 +2227,9 @@
           </div>
         </div>
         <button type="submit" class="btn btn-primary" style="width:100%;">लगइन गर्नुहोस्</button>
+        <div style="text-align:center;margin-top:10px;">
+          <button type="button" id="forgotPwBtn" style="background:none;border:none;color:var(--brand);font-size:0.8rem;font-weight:700;cursor:pointer;">पासवर्ड बिर्सनुभयो? / Forgot Password?</button>
+        </div>
         <div class="inline-msg" id="loginMsg"></div>
       </form>
     </div>
@@ -3370,6 +3454,12 @@
         const ad = state.ads.find((a) => a.id === adId);
         if (!ad) return;
         state.activeAdId = ad.id;
+        try {
+          const rec = JSON.parse(localStorage.getItem("bh_recent_ads") || "[]").filter((x) => x !== ad.id);
+          rec.unshift(ad.id);
+          localStorage.setItem("bh_recent_ads", JSON.stringify(rec.slice(0, 6)));
+          if (typeof renderRecentAds === "function") renderRecentAds();
+        } catch (_) {}
         const imgs = ad.images?.length ? ad.images : [STARTER_IMAGES.car];
         const km = distanceKm(state.userCoords.lat, state.userCoords.lng, ad.lat || 28.209, ad.lng || 83.985).toFixed(1);
         const isSaved = state.savedIds.includes(ad.id);
@@ -4673,8 +4763,122 @@
         } catch (_) {}
       })();
 
+      // v15: Saved Searches, Recently Viewed Ads & Forgot Password helper
+      function getSavedSearches() {
+        try { return JSON.parse(localStorage.getItem("bh_saved_searches") || "[]"); } catch (_) { return []; }
+      }
+      function setSavedSearches(list) {
+        try { localStorage.setItem("bh_saved_searches", JSON.stringify(list.slice(0, 8))); } catch (_) {}
+      }
+      function renderSavedSearches() {
+        const bar = document.getElementById("savedSearchBar");
+        const saveBtn = document.getElementById("saveSearchBtn");
+        if (saveBtn) saveBtn.textContent = tr("🔖 सेभ खोज", "🔖 Save Search");
+        if (!bar) return;
+        const list = getSavedSearches();
+        if (!list.length) { bar.classList.add("hidden"); bar.innerHTML = ""; return; }
+        bar.classList.remove("hidden");
+        bar.innerHTML = list.map((s, i) => `
+          <span class="bh-saved-chip" data-ss-idx="${i}">
+            <span>🔔 ${esc(s.label)}</span>
+            <button type="button" class="chip-x" data-ss-del="${i}" aria-label="Remove">×</button>
+          </span>`).join("");
+        bar.querySelectorAll("[data-ss-del]").forEach((btn) => {
+          btn.addEventListener("click", (e) => {
+            e.stopPropagation();
+            const idx = Number(btn.getAttribute("data-ss-del"));
+            setSavedSearches(getSavedSearches().filter((_, k) => k !== idx));
+            renderSavedSearches();
+          });
+        });
+        bar.querySelectorAll("[data-ss-idx]").forEach((chip) => {
+          chip.addEventListener("click", () => {
+            const s = getSavedSearches()[Number(chip.getAttribute("data-ss-idx"))];
+            if (!s) return;
+            state.category = s.category || "All";
+            state.subCategory = "";
+            state.district = s.district || "Kaski";
+            state.search = s.search || "";
+            state.minPrice = s.minPrice || "";
+            state.maxPrice = s.maxPrice || "";
+            const dSel = document.getElementById("districtSelect");
+            if (dSel) dSel.value = state.district;
+            const si = document.getElementById("searchInput");
+            if (si) si.value = state.search;
+            const minI = document.getElementById("minPriceInp");
+            if (minI) minI.value = state.minPrice;
+            const maxI = document.getElementById("maxPriceInp");
+            if (maxI) maxI.value = state.maxPrice;
+            renderCategories();
+            renderSubCategories();
+            renderListings();
+            showToast(tr("सेभ गरिएको खोज लागू भयो!", "Saved search applied!"));
+          });
+        });
+      }
+      document.getElementById("saveSearchBtn")?.addEventListener("click", () => {
+        const parts = [];
+        if (state.district) parts.push(state.district);
+        if (state.category && state.category !== "All") parts.push(state.category);
+        if (state.search) parts.push(`"${state.search.slice(0, 16)}"`);
+        if (state.maxPrice) parts.push(`≤ ${state.maxPrice}`);
+        const label = parts.join(" • ") || tr("सबै विज्ञापन", "All Ads");
+        const list = getSavedSearches().filter((x) => x.label !== label);
+        list.unshift({
+          label,
+          category: state.category || "All",
+          district: state.district || "Kaski",
+          search: state.search || "",
+          minPrice: state.minPrice || "",
+          maxPrice: state.maxPrice || ""
+        });
+        setSavedSearches(list);
+        renderSavedSearches();
+        showToast(tr("खोज सेभ भयो! अब १-क्लिकमा फेरि हेर्न सक्नुहुन्छ।", "Search saved! Tap the chip anytime to re-apply."));
+      });
+
+      function renderRecentAds() {
+        const sec = document.getElementById("recentAdsSection");
+        const bar = document.getElementById("recentAdsBar");
+        const hd = document.getElementById("recentAdsHeading");
+        const clr = document.getElementById("clearRecentBtn");
+        if (hd) hd.textContent = tr("भर्खरै हेर्नुभएका", "Recently Viewed");
+        if (clr) clr.textContent = tr("हटाउनुहोस्", "Clear");
+        if (!sec || !bar) return;
+        let ids = [];
+        try { ids = JSON.parse(localStorage.getItem("bh_recent_ads") || "[]"); } catch (_) {}
+        const ads = ids.map((id) => state.ads.find((a) => a.id === id)).filter(Boolean);
+        if (!ads.length) { sec.classList.add("hidden"); bar.innerHTML = ""; return; }
+        sec.classList.remove("hidden");
+        bar.innerHTML = ads.map((ad) => {
+          const img = (ad.images && ad.images[0]) ? ad.images[0] : STARTER_IMAGES.car;
+          return `<button type="button" class="bh-recent-card" data-rec-id="${esc(ad.id)}">
+            <img src="${esc(img)}" alt="${esc(ad.title)}" loading="lazy" />
+            <div class="rc-body">
+              <div class="rc-price">${esc(formatPrice(ad))}</div>
+              <div class="rc-title">${esc(ad.title)}</div>
+            </div>
+          </button>`;
+        }).join("");
+        bar.querySelectorAll("[data-rec-id]").forEach((el) => {
+          el.addEventListener("click", () => openDetail(el.getAttribute("data-rec-id")));
+        });
+      }
+      document.getElementById("clearRecentBtn")?.addEventListener("click", () => {
+        try { localStorage.removeItem("bh_recent_ads"); } catch (_) {}
+        renderRecentAds();
+      });
+
+      document.getElementById("forgotPwBtn")?.addEventListener("click", () => {
+        const ident = (document.getElementById("liIdent")?.value || "").trim();
+        const text = `Namaste BazaarHub Support, I forgot my password. My registered phone/email: ${ident || "(please type here)"}`;
+        window.open(`https://wa.me/977${SUPPORT_PHONE}?text=${encodeURIComponent(text)}`, "_blank", "noopener");
+      });
+
       // Init
       populateDistricts();
+      renderSavedSearches();
+      renderRecentAds();
       applyStaticText();
       renderCategories();
       renderSubCategories();
