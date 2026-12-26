@@ -6,6 +6,19 @@
   <title>BazaarHub Nepal — Buy, Sell &amp; Connect</title>
   <meta name="description" content="BazaarHub Nepal — Buy, sell, rent properties, find jobs, and connect across Nepal." />
   <meta name="theme-color" content="#0b4f9c" />
+  <meta property="og:type" content="website" />
+  <meta property="og:site_name" content="BazaarHub Nepal" />
+  <meta property="og:title" content="BazaarHub Nepal — Buy, Sell &amp; Connect" />
+  <meta property="og:description" content="Trusted local marketplace across all 77 districts of Nepal — cars, bikes, rooms, jobs &amp; live local climate." />
+  <meta property="og:url" content="https://bijayadhikari010.github.io/BazaarHub/" />
+  <meta property="og:image" content="https://bijayadhikari010.github.io/BazaarHub/icon-512.png" />
+  <meta property="og:image:type" content="image/png" />
+  <meta property="og:image:width" content="512" />
+  <meta property="og:image:height" content="512" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="BazaarHub Nepal — Buy, Sell &amp; Connect" />
+  <meta name="twitter:description" content="Buy, sell, rent properties, find jobs &amp; connect across Nepal." />
+  <meta name="twitter:image" content="https://bijayadhikari010.github.io/BazaarHub/icon-512.png" />
   <link rel="manifest" href="./manifest.json" />
   <link rel="apple-touch-icon" href="https://bijayadhikari010.github.io/BazaarHub/logo.jpg" />
   <meta name="mobile-web-app-capable" content="yes" />
@@ -1682,6 +1695,18 @@
     }
     .bh-status-strip::-webkit-scrollbar { display: none; }
     .bh-status-strip > * { flex-shrink: 0; }
+    .bh-weather-chip {
+      max-width: 190px;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      flex-shrink: 1 !important;
+      min-width: 0;
+    }
+    @media (max-width: 480px) {
+      .bh-status-strip { gap: 6px; font-size: 0.65rem; }
+      .bh-weather-chip { padding: 2px 8px; font-size: 0.65rem; max-width: 155px; }
+    }
 
     /* Compact scrolled state: keeps only search bar pinned cleanly */
     .bh-header.scrolled {
@@ -4191,11 +4216,19 @@
       });
 
       // Auth modal logic
+      function applyPendingRef() {
+        try {
+          const ref = (localStorage.getItem("bh_pending_ref") || "").trim().toUpperCase();
+          const inp = document.getElementById("suRef");
+          if (ref && inp && !inp.value.trim()) inp.value = ref;
+        } catch (_) {}
+      }
       document.getElementById("authTabSignup").addEventListener("click", () => {
         document.getElementById("authTabSignup").classList.add("active");
         document.getElementById("authTabLogin").classList.remove("active");
         document.getElementById("signupForm").classList.remove("hidden");
         document.getElementById("loginForm").classList.add("hidden");
+        applyPendingRef();
       });
       document.getElementById("authTabLogin").addEventListener("click", () => {
         document.getElementById("authTabLogin").classList.add("active");
@@ -4218,6 +4251,7 @@
         const name = document.getElementById("suName").value.trim();
         const phone = document.getElementById("suPhone").value.replace(/\D/g, "");
         const email = document.getElementById("suEmail").value.trim().toLowerCase();
+        const refInput = (document.getElementById("suRef")?.value || "").trim().toUpperCase();
         const pass = document.getElementById("suPass").value;
         const pass2 = document.getElementById("suPassConfirm").value;
         const msg = document.getElementById("signupMsg");
@@ -4254,11 +4288,17 @@
           id: makeUserId({ phone, email, name }),
           name, phone, email, passHash,
           isOwner,
+          referredBy: refInput || "",
           createdAt: Date.now()
         };
         state.accounts.push(user);
         state.user = user;
-        addLog(user.name, "Account created");
+        if (refInput) {
+          addLog(user.name, `Joined with referral ${refInput}`);
+          try { localStorage.removeItem("bh_pending_ref"); } catch (_) {}
+        } else {
+          addLog(user.name, "Account created");
+        }
         persist();
         if (window.BH_CLOUD?.saveUser) {
           window.BH_CLOUD.saveUser(user).catch(() => {});
@@ -4609,6 +4649,28 @@
         }
         window.addEventListener("scroll", onScroll, { passive: true });
         topBtn?.addEventListener("click", () => window.scrollTo({ top: 0, behavior: "smooth" }));
+      })();
+
+      // Capture referral invite code from URL (?ref=REF-BH-010)
+      (function captureReferralFromUrl() {
+        try {
+          const params = new URLSearchParams(window.location.search);
+          const ref = (params.get("ref") || "").trim().toUpperCase();
+          if (ref) {
+            localStorage.setItem("bh_pending_ref", ref);
+            applyPendingRef();
+            if (!state.user) {
+              setTimeout(() => {
+                showToast(tr(
+                  `स्वागत छ! तपाईंलाई ${ref} ले निमन्त्रणा पठाउनुभएको छ — नयाँ खाता बनाउँदा कोड आफैं भरिनेछ।`,
+                  `Welcome! Invited by ${ref} — the code will auto-fill when you Sign Up.`
+                ));
+              }, 700);
+            }
+          } else {
+            applyPendingRef();
+          }
+        } catch (_) {}
       })();
 
       // Init
