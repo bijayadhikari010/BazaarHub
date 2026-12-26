@@ -1650,6 +1650,138 @@
     .share-x { background: #0f172a; color: #fff; border-color: #0f172a; }
     .share-msg { background: #0ea5e9; color: #fff; border-color: #0ea5e9; }
     .share-native { background: linear-gradient(135deg, var(--brand), #0d9488); color: #fff; border-color: transparent; }
+
+    /* Smooth Auto-Compact Sticky Header on Scroll */
+    .bh-header {
+      transition: box-shadow 0.22s ease, background-color 0.22s ease;
+    }
+    .bh-header-inner {
+      transition: padding 0.24s cubic-bezier(0.22, 1, 0.36, 1), gap 0.24s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .bh-top-row,
+    .bh-status-strip {
+      max-height: 160px;
+      opacity: 1;
+      overflow: hidden;
+      transition: max-height 0.26s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.18s ease, margin 0.24s ease;
+    }
+    .bh-status-strip {
+      flex-wrap: nowrap !important;
+      overflow-x: auto;
+      scrollbar-width: none;
+      white-space: nowrap;
+      font-size: 0.68rem;
+      gap: 8px;
+      -webkit-overflow-scrolling: touch;
+    }
+    .bh-status-strip::-webkit-scrollbar { display: none; }
+    .bh-status-strip > * { flex-shrink: 0; }
+
+    /* Compact scrolled state: keeps only search bar pinned cleanly */
+    .bh-header.scrolled {
+      box-shadow: 0 6px 20px rgba(15, 23, 42, 0.08);
+    }
+    body.dark-mode .bh-header.scrolled {
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45);
+    }
+    .bh-header.scrolled .bh-header-inner {
+      padding: 8px 16px;
+      gap: 0;
+    }
+    .bh-header.scrolled .bh-top-row,
+    .bh-header.scrolled .bh-status-strip,
+    .bh-header.scrolled .bh-web-nav {
+      max-height: 0 !important;
+      opacity: 0 !important;
+      padding-top: 0 !important;
+      padding-bottom: 0 !important;
+      margin: 0 !important;
+      border: none !important;
+      pointer-events: none;
+    }
+    .bh-web-nav {
+      max-height: 80px;
+      opacity: 1;
+      overflow: hidden;
+      transition: max-height 0.24s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.18s ease, padding 0.24s ease;
+    }
+
+    /* Smooth scrolling & Floating Scroll-to-Top button */
+    html, body {
+      scroll-behavior: smooth;
+      -webkit-overflow-scrolling: touch;
+      overscroll-behavior-y: auto;
+    }
+    .bh-scroll-top {
+      position: fixed;
+      right: 16px;
+      bottom: calc(var(--nav-h) + 18px);
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      border: 1px solid var(--border);
+      background: color-mix(in srgb, var(--surface) 92%, transparent);
+      backdrop-filter: blur(10px);
+      color: var(--brand);
+      font-size: 1.05rem;
+      font-weight: 800;
+      display: grid;
+      place-items: center;
+      box-shadow: var(--shadow-sm);
+      z-index: 44;
+      opacity: 0;
+      transform: translateY(14px) scale(0.9);
+      pointer-events: none;
+      transition: opacity 0.22s ease, transform 0.22s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    body.web-mode .bh-scroll-top {
+      bottom: 20px;
+    }
+    .bh-scroll-top.show {
+      opacity: 1;
+      transform: translateY(0) scale(1);
+      pointer-events: auto;
+    }
+    .ad-card {
+      transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.2s ease, border-color 0.2s ease;
+    }
+
+    /* v9: ultra-compact single-row web nav & clean mobile header */
+    .bh-web-nav {
+      flex-wrap: nowrap !important;
+      overflow-x: auto;
+      scrollbar-width: none;
+      white-space: nowrap;
+      -webkit-overflow-scrolling: touch;
+      gap: 5px;
+      padding-top: 6px;
+      padding-bottom: 2px;
+    }
+    .bh-web-nav::-webkit-scrollbar { display: none; }
+    .bh-web-nav-btn {
+      flex-shrink: 0;
+      padding: 4px 10px;
+      font-size: 0.74rem;
+    }
+    .bh-web-nav-btn.cta {
+      margin-left: 4px;
+      padding: 4px 12px;
+    }
+    @media (min-width: 720px) {
+      .bh-web-nav-btn.cta { margin-left: auto; }
+    }
+    .bh-top-controls {
+      gap: 5px;
+    }
+    .bh-pill-btn {
+      padding: 5px 9px;
+      font-size: 0.72rem;
+    }
+    .bh-loc-chip {
+      padding: 4px 8px;
+      font-size: 0.72rem;
+    }
+    .bh-loc-select { max-width: 105px; font-size: 0.72rem; }
   </style>
 </head>
 <body>
@@ -4366,6 +4498,34 @@
         }
       };
 
+
+      // Smooth auto-compact header & scroll-to-top button
+      (function initSmoothScrollHeader() {
+        const hdr = document.getElementById("mainHeader");
+        const topBtn = document.getElementById("scrollTopBtn");
+        let ticking = false;
+        let isCompact = false;
+        function onScroll() {
+          if (ticking) return;
+          ticking = true;
+          requestAnimationFrame(() => {
+            const y = window.scrollY || document.documentElement.scrollTop || 0;
+            // Hysteresis prevents jitter around threshold
+            if (!isCompact && y > 68) {
+              isCompact = true;
+              hdr?.classList.add("scrolled");
+            } else if (isCompact && y < 22) {
+              isCompact = false;
+              hdr?.classList.remove("scrolled");
+            }
+            if (topBtn) topBtn.classList.toggle("show", y > 360);
+            ticking = false;
+          });
+        }
+        window.addEventListener("scroll", onScroll, { passive: true });
+        topBtn?.addEventListener("click", () => window.scrollTo({ top: 0, behavior: "smooth" }));
+      })();
+
       // Init
       populateDistricts();
       applyStaticText();
@@ -4438,5 +4598,7 @@
       }
     })();
   </script>
+
+  <button type="button" class="bh-scroll-top" id="scrollTopBtn" aria-label="Scroll to top">↑</button>
 </body>
 </html>
