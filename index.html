@@ -1467,6 +1467,115 @@
       color: var(--brand);
       margin-bottom: 8px;
     }
+
+    /* Website Mode vs Installed App Mode */
+    .bh-web-nav {
+      display: none;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+      padding-top: 6px;
+      border-top: 1px dashed var(--border);
+    }
+    .bh-web-nav-btn {
+      border: 1px solid transparent;
+      background: transparent;
+      color: var(--ink-secondary);
+      border-radius: 999px;
+      padding: 5px 12px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      transition: all 0.15s ease;
+    }
+    .bh-web-nav-btn:hover { background: var(--surface-soft); color: var(--ink); }
+    .bh-web-nav-btn.active {
+      background: var(--brand-soft);
+      color: var(--brand);
+      border-color: rgba(11, 79, 156, 0.22);
+    }
+    .bh-web-nav-btn.cta {
+      margin-left: auto;
+      background: linear-gradient(135deg, var(--brand), #0284c7);
+      color: #fff;
+      padding: 5px 14px;
+    }
+    .bh-web-nav-btn.cta:hover { filter: brightness(1.06); color: #fff; }
+
+    .bh-install-banner {
+      display: none;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      background: linear-gradient(135deg, rgba(11, 79, 156, 0.08), rgba(13, 148, 136, 0.1));
+      border: 1px solid rgba(11, 79, 156, 0.22);
+      border-radius: var(--radius-md);
+      padding: 12px 16px;
+      margin-top: 14px;
+    }
+    .bh-web-footer {
+      display: none;
+      max-width: var(--max-w);
+      margin: 18px auto 0;
+      padding: 20px 16px 28px;
+      border-top: 1px solid var(--border);
+      color: var(--muted);
+      font-size: 0.78rem;
+    }
+    .bh-footer-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+      gap: 16px;
+      margin-bottom: 14px;
+    }
+    .bh-footer-title {
+      font-weight: 800;
+      color: var(--ink);
+      font-size: 0.84rem;
+      margin-bottom: 6px;
+    }
+    .bh-footer-links {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+    .bh-footer-link {
+      border: none;
+      background: none;
+      color: var(--muted);
+      text-align: left;
+      padding: 0;
+      font-size: 0.78rem;
+      font-weight: 500;
+    }
+    .bh-footer-link:hover { color: var(--brand); text-decoration: underline; }
+    .bh-mode-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      font-size: 0.68rem;
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: var(--surface-soft);
+      border: 1px solid var(--border);
+      color: var(--muted);
+    }
+
+    /* When opened as Website (normal browser) */
+    body.web-mode { padding-bottom: 24px; }
+    body.web-mode .bh-nav { display: none !important; }
+    body.web-mode .bh-web-nav { display: flex; }
+    body.web-mode .bh-install-banner { display: flex; }
+    body.web-mode .bh-web-footer { display: block; }
+
+    /* When installed & opened in App Mode (standalone PWA) */
+    body.app-mode { padding-bottom: calc(var(--nav-h) + 28px); }
+    body.app-mode .bh-nav { display: flex; }
+    body.app-mode .bh-web-nav { display: none !important; }
+    body.app-mode .bh-install-banner { display: none !important; }
+    body.app-mode .bh-web-footer { display: none !important; }
+    body.app-mode #installAppBtn { display: none !important; }
   </style>
 </head>
 <body>
@@ -1513,6 +1622,15 @@
           🔔<span class="bh-dot-badge" id="notifDot"></span>
         </button>
       </div>
+
+      <nav class="bh-web-nav" id="webTopNav" aria-label="Website navigation">
+        <button type="button" class="bh-web-nav-btn active" data-nav="home" id="webNavHome">🏠 गृहपृष्ठ</button>
+        <button type="button" class="bh-web-nav-btn" data-nav="chats" id="webNavChats">💬 च्याट</button>
+        <button type="button" class="bh-web-nav-btn" data-nav="myAds" id="webNavMyAds">📄 मेरा पोस्ट</button>
+        <button type="button" class="bh-web-nav-btn" data-nav="economy" id="webNavEco">🎁 रिवार्ड</button>
+        <button type="button" class="bh-web-nav-btn" data-nav="account" id="webNavAccount">👤 खाता</button>
+        <button type="button" class="bh-web-nav-btn cta" id="webNavPostBtn">+ विज्ञापन पोस्ट</button>
+      </nav>
     </div>
   </header>
 
@@ -1586,6 +1704,14 @@
           <strong>सुरक्षा सुझाव:</strong> कारोबार गर्नुअघि सामान र कागजात राम्ररी जाँच्नुहोस् र सुरक्षित सार्वजनिक स्थानमा मात्र भेट्नुहोस्। अग्रिम भुक्तानी नगर्नुहोस्।
         </div>
       </div>
+
+      <div class="bh-install-banner" id="webInstallBanner">
+        <div>
+          <div style="font-weight:800;font-size:0.9rem;color:var(--ink);" id="webInstallTitle">📲 BazaarHub सुरक्षित एप इन्स्टल गर्नुहोस्</div>
+          <div style="font-size:0.75rem;color:var(--muted);" id="webInstallSub">अहिले वेबसाइट मोडमा हुनुहुन्छ। एप इन्स्टल गरेपछि फोनमा सिधै App Mode मा खुल्छ — छिटो र सुरक्षित।</div>
+        </div>
+        <button type="button" class="btn btn-primary btn-sm" id="bannerInstallBtn">⬇ एप इन्स्टल</button>
+      </div>
     </div>
 
     <!-- DETAIL VIEW -->
@@ -1636,6 +1762,38 @@
     <!-- OWNER VAULT VIEW -->
     <section id="ownerVaultView" class="hidden"></section>
   </main>
+
+  <!-- Website Mode Footer -->
+  <footer class="bh-web-footer" id="webFooter">
+    <div class="bh-footer-grid">
+      <div>
+        <div class="bh-footer-title">BazaarHub Nepal</div>
+        <div id="footerDesc" style="line-height:1.5;">नेपालका ७७ जिल्लाका लागि भरपर्दो स्थानीय किनबेच, घरजग्गा भाडा र रोजगारी बजार।</div>
+        <div style="margin-top:8px;"><span class="bh-mode-badge" id="modeBadgeText">🌐 वेबसाइट मोड</span></div>
+      </div>
+      <div>
+        <div class="bh-footer-title" id="footerLinksTitle">छिटो लिङ्कहरू</div>
+        <div class="bh-footer-links">
+          <button type="button" class="bh-footer-link" data-nav="home" id="fLinkHome">गृहपृष्ठ</button>
+          <button type="button" class="bh-footer-link" data-nav="myAds" id="fLinkAds">मेरा पोस्ट</button>
+          <button type="button" class="bh-footer-link" data-nav="economy" id="fLinkEco">रिवार्ड र निमन्त्रणा</button>
+          <button type="button" class="bh-footer-link" data-nav="help" id="fLinkHelp">सहायता केन्द्र</button>
+        </div>
+      </div>
+      <div>
+        <div class="bh-footer-title" id="footerContactTitle">सम्पर्क</div>
+        <div style="display:flex;flex-direction:column;gap:4px;">
+          <span>📞 9764504195</span>
+          <span>✉️ bijayadhikari010@gmail.com</span>
+          <span>📍 पोखरा, कास्की, नेपाल</span>
+        </div>
+      </div>
+    </div>
+    <div style="border-top:1px solid var(--border);padding-top:10px;display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px;font-size:0.72rem;">
+      <span>© 2026 BazaarHub Nepal • All rights reserved</span>
+      <span id="footerModeHint">एप इन्स्टल गरेपछि App Mode मा खुल्छ</span>
+    </div>
+  </footer>
 
   <!-- Bottom Navigation -->
   <nav class="bh-nav" aria-label="Main navigation">
@@ -2511,7 +2669,124 @@
           `;
           sortSel.value = curSort;
         }
+        syncModalAndStaticTranslations();
         updateClock();
+      }
+
+      function syncModalAndStaticTranslations() {
+        const setLbl = (forId, txt) => {
+          const el = document.querySelector(`label[for="${forId}"]`);
+          if (el) el.textContent = txt;
+        };
+        const setTxt = (id, txt) => {
+          const el = document.getElementById(id);
+          if (el) el.textContent = txt;
+        };
+        const setPh = (id, txt) => {
+          const el = document.getElementById(id);
+          if (el) el.placeholder = txt;
+        };
+
+        // Web top nav & footer
+        setTxt("webNavHome", tr("🏠 गृहपृष्ठ", "🏠 Home"));
+        setTxt("webNavChats", tr("💬 च्याट", "💬 Chats"));
+        setTxt("webNavMyAds", tr("📄 मेरा पोस्ट", "📄 My Ads"));
+        setTxt("webNavEco", tr("🎁 रिवार्ड", "🎁 Rewards"));
+        setTxt("webNavAccount", tr("👤 खाता", "👤 Account"));
+        setTxt("webNavPostBtn", tr("+ विज्ञापन पोस्ट", "+ Post Ad"));
+        setTxt("webInstallTitle", tr("📲 BazaarHub सुरक्षित एप इन्स्टल गर्नुहोस्", "📲 Install Safe BazaarHub App"));
+        setTxt("webInstallSub", tr("अहिले वेबसाइट मोडमा हुनुहुन्छ। एप इन्स्टल गरेपछि फोनमा सिधै App Mode मा खुल्छ — छिटो र सुरक्षित।", "You are currently in Website Mode. After installing, it opens directly in App Mode on your phone — fast and safe."));
+        setTxt("bannerInstallBtn", tr("⬇ एप इन्स्टल", "⬇ Install App"));
+        setTxt("footerDesc", tr("नेपालका ७७ जिल्लाका लागि भरपर्दो स्थानीय किनबेच, घरजग्गा भाडा र रोजगारी बजार।", "Trusted local marketplace for buying, selling, rentals, and jobs across all 77 districts of Nepal."));
+        setTxt("footerLinksTitle", tr("छिटो लिङ्कहरू", "Quick Links"));
+        setTxt("fLinkHome", tr("गृहपृष्ठ", "Home"));
+        setTxt("fLinkAds", tr("मेरा पोस्ट", "My Ads"));
+        setTxt("fLinkEco", tr("रिवार्ड र निमन्त्रणा", "Rewards & Referrals"));
+        setTxt("fLinkHelp", tr("सहायता केन्द्र", "Help & Support"));
+        setTxt("footerContactTitle", tr("सम्पर्क", "Contact"));
+        setTxt("footerModeHint", tr("एप इन्स्टल गरेपछि App Mode मा खुल्छ", "Opens in full App Mode after installing"));
+        setTxt("modeBadgeText", document.body.classList.contains("app-mode") ? tr("📱 एप मोड", "📱 App Mode") : tr("🌐 वेबसाइट मोड", "🌐 Website Mode"));
+
+        // Subtabs
+        document.querySelectorAll("#chatFilterTabs [data-cfilter]").forEach((b) => {
+          const v = b.getAttribute("data-cfilter");
+          b.textContent = v === "ALL" ? tr("सबै", "All") : (v === "BUYING" ? tr("पठाइएका", "Sent") : tr("प्राप्त", "Received"));
+        });
+        document.querySelectorAll("#myAdsTabs [data-mtab]").forEach((b) => {
+          const v = b.getAttribute("data-mtab");
+          b.textContent = v === "MINE" ? tr("मेरा पोस्ट", "My Ads") : (v === "BOOSTED" ? tr("बूस्ट गरिएका", "Boosted") : tr("मनपर्ने", "Saved"));
+        });
+
+        // Auth Modal
+        setTxt("authModalTitle", tr("खाता प्रवेश", "Account Access"));
+        setTxt("authTabSignup", tr("नयाँ खाता", "Sign Up"));
+        setTxt("authTabLogin", tr("लगइन", "Login"));
+        setLbl("suName", tr("पूरा नाम *", "Full Name *"));
+        setPh("suName", tr("पूरा नाम", "Full Name"));
+        setLbl("suPhone", tr("मोबाइल नम्बर *", "Mobile Number *"));
+        setLbl("suEmail", tr("इमेल ठेगाना", "Email Address"));
+        setLbl("suRef", tr("निमन्त्रणा कोड (ऐच्छिक)", "Referral Code (Optional)"));
+        setLbl("suPass", tr("पासवर्ड * (८+ अक्षर)", "Password * (8+ chars)"));
+        setPh("suPass", tr("उदा: Bijay@123", "Ex: Bijay@123"));
+        setLbl("suPassConfirm", tr("पासवर्ड पुनः *", "Confirm Password *"));
+        setPh("suPassConfirm", tr("दोहोर्याउनुहोस्", "Re-enter password"));
+        setTxt("prLen", tr("८+ अक्षर", "8+ chars"));
+        setTxt("prCap", tr("१ ठूलो अक्षर (A-Z)", "1 uppercase (A-Z)"));
+        setTxt("prNum", tr("१ अङ्क (0-9)", "1 number (0-9)"));
+        setTxt("prSym", tr("१ चिन्ह (@#$!)", "1 symbol (@#$!)"));
+        const suBtn = document.querySelector("#signupForm button[type='submit']");
+        if (suBtn) suBtn.textContent = tr("खाता बनाउनुहोस्", "Create Account");
+        setLbl("liIdent", tr("मोबाइल / इमेल / ID *", "Mobile / Email / ID *"));
+        setPh("liIdent", tr("98XXXXXXXX वा name@example.com", "98XXXXXXXX or name@example.com"));
+        setLbl("liPass", tr("पासवर्ड *", "Password *"));
+        setPh("liPass", tr("पासवर्ड", "Password"));
+        const liBtn = document.querySelector("#loginForm button[type='submit']");
+        if (liBtn) liBtn.textContent = tr("लगइन गर्नुहोस्", "Login");
+
+        // Post / Edit Ad Modal
+        setTxt("pickedCatLbl", tr("वर्ग:", "Category:"));
+        setTxt("changeCatBtn", tr("⇄ बदल्नुहोस्", "⇄ Change"));
+        setLbl("adFileInput", tr("फोटोहरू (अधिकतम ४)", "Photos (Max 4)"));
+        setLbl("adTitleInp", tr("शीर्षक *", "Title *"));
+        setPh("adTitleInp", tr("जस्तै: Suzuki Swift Dzire", "Ex: Suzuki Swift Dzire"));
+        setLbl("adSubInp", tr("उप-वर्ग", "Sub-category"));
+        setPh("adSubInp", tr("Sedan / Scooter", "Sedan / Scooter"));
+        setLbl("adPriceType", tr("मूल्य प्रकार", "Price Type"));
+        const ptSel = document.getElementById("adPriceType");
+        if (ptSel) {
+          const curPt = ptSel.value || "Negotiable";
+          ptSel.innerHTML = `
+            <option value="Negotiable">${tr("छलफलयोग्य (Negotiable)", "Negotiable")}</option>
+            <option value="Fixed">${tr("निश्चित (Fixed)", "Fixed")}</option>
+            <option value="Free">${tr("निःशुल्क (Free)", "Free")}</option>
+          `;
+          ptSel.value = curPt;
+        }
+        setLbl("adPriceInp", tr("मूल्य / तलब (NPR) *", "Price / Salary (NPR) *"));
+        setLbl("adPhoneInp", tr("सम्पर्क नम्बर *", "Contact Number *"));
+        setLbl("adDistrictSel", tr("जिल्ला *", "District *"));
+        setLbl("adCitySel", tr("नगरपालिका *", "Municipality / City *"));
+        setLbl("adWardInp", tr("वडा नं. *", "Ward No. *"));
+        setLbl("adPlaceInp", tr("ठाउँ / टोल *", "Area / Tole *"));
+        setLbl("adDescInp", tr("विस्तृत विवरण *", "Description *"));
+        setPh("adDescInp", tr("सामानको अवस्था, कागजात वा कामको विवरण...", "Condition, documents, or job details..."));
+        setTxt("postSubmitBtn", tr("प्रकाशित गर्नुहोस्", "Publish Listing"));
+        setTxt("clearDraftBtn", tr("ड्राफ्ट मेटाउनुहोस्", "Clear Draft"));
+
+        // Re-render category specs inside open post modal when language toggles
+        const postForm = document.getElementById("postForm");
+        if (postForm && !postForm.classList.contains("hidden")) {
+          const curCat = document.getElementById("pickedCatVal")?.textContent;
+          if (curCat) renderCategoryFields(curCat, collectCategorySpecs());
+        }
+
+        // Promo Modal
+        setTxt("promoModalTitle", tr("बूस्ट र प्रचार प्याकेज", "Boost & Promo Plans"));
+        setLbl("promoTxnInp", tr("eSewa / Khalti कारोबार कोड (TXN) *", "eSewa / Khalti Transaction Code (TXN) *"));
+        setLbl("promoProofInp", tr("भुक्तानी स्क्रिनसट अपलोड (छिटो जाँचको लागि)", "Upload Payment Screenshot (for faster review)"));
+        const pBtn = document.querySelector("#promoPayForm button[type='submit']");
+        if (pBtn) pBtn.textContent = tr("भुक्तानी अनुरोध पठाउनुहोस्", "Submit Payment Request");
+        setTxt("resetPromoTimerBtn", tr("↻ समय रिसेट", "↻ Reset Timer"));
       }
 
       function renderCategories() {
@@ -3394,7 +3669,7 @@
           document.getElementById("subpageSub").textContent = titles[viewName][1];
         }
 
-        document.querySelectorAll(".nav-item").forEach((n) => n.classList.toggle("active", n.getAttribute("data-nav") === viewName));
+        document.querySelectorAll(".nav-item, .bh-web-nav-btn[data-nav]").forEach((n) => n.classList.toggle("active", n.getAttribute("data-nav") === viewName));
         if (viewName === "chats") renderChats();
         if (viewName === "myAds") renderMyAds();
         if (viewName === "economy") renderEconomy();
@@ -3495,9 +3770,10 @@
       ["minPriceInp", "maxPriceInp", "sortSelect"].forEach((id) => {
         document.getElementById(id).addEventListener(id === "sortSelect" ? "change" : "input", renderListings);
       });
-      document.querySelectorAll(".nav-item").forEach((b) => {
+      document.querySelectorAll(".nav-item, .bh-web-nav-btn[data-nav], .bh-footer-link[data-nav]").forEach((b) => {
         b.addEventListener("click", () => setView(b.getAttribute("data-nav")));
       });
+      document.getElementById("webNavPostBtn")?.addEventListener("click", openPostModal);
       document.querySelectorAll("#chatFilterTabs .subtab").forEach((b) => {
         b.addEventListener("click", () => {
           state.chatFilter = b.getAttribute("data-cfilter");
@@ -3835,6 +4111,11 @@
       let deferredInstallPrompt = null;
       const installBtn = document.getElementById("installAppBtn");
       const isStandalone = window.matchMedia("(display-mode: standalone)").matches || window.navigator.standalone === true;
+      document.body.classList.toggle("app-mode", isStandalone);
+      document.body.classList.toggle("web-mode", !isStandalone);
+      document.getElementById("bannerInstallBtn")?.addEventListener("click", () => {
+        installBtn?.click();
+      });
       if (!isStandalone && installBtn) {
         installBtn.classList.remove("hidden");
         window.addEventListener("beforeinstallprompt", (e) => {
@@ -3842,7 +4123,14 @@
           deferredInstallPrompt = e;
           installBtn.classList.remove("hidden");
         });
-        window.addEventListener("appinstalled", () => {
+        window.matchMedia("(display-mode: standalone)").addEventListener?.("change", (ev) => {
+        document.body.classList.toggle("app-mode", ev.matches);
+        document.body.classList.toggle("web-mode", !ev.matches);
+        applyStaticText();
+      });
+      window.addEventListener("appinstalled", () => {
+        document.body.classList.add("app-mode");
+        document.body.classList.remove("web-mode");
           deferredInstallPrompt = null;
           installBtn.classList.add("hidden");
           toast(tr("BazaarHub एप सुरक्षित रूपमा इन्स्टल भयो!", "BazaarHub app installed safely!"));
