@@ -1809,6 +1809,21 @@
       opacity: 1 !important;
       transform: translateX(-50%) translateY(0) !important;
     }
+
+    /* v12: keep Install button crisp emerald green in all states (normal/hover/focus) */
+    .bh-install-pill,
+    .bh-install-pill:hover,
+    .bh-install-pill:focus,
+    .bh-install-pill:active {
+      background: linear-gradient(135deg, #059669, #0f766e) !important;
+      color: #ffffff !important;
+      border-color: transparent !important;
+      box-shadow: 0 3px 10px rgba(5, 150, 105, 0.28) !important;
+      opacity: 1 !important;
+    }
+    .bh-install-pill:hover {
+      filter: brightness(1.06);
+    }
   </style>
 </head>
 <body>
