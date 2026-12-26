@@ -1477,7 +1477,7 @@
     <div class="bh-header-inner">
       <div class="bh-top-row">
         <button type="button" class="bh-brand" id="logoHomeBtn" aria-label="BazaarHub Nepal Home">
-          <span class="bh-brand-mark">BH</span>
+          <span class="bh-brand-mark" style="overflow:hidden;padding:0;"><img src="https://bijayadhikari010.github.io/BazaarHub/logo.jpg" alt="BH" style="width:100%;height:100%;object-fit:cover;" onerror="this.remove();this.parentElement.textContent='BH';" /></span>
           <span>
             <div class="bh-brand-name">BazaarHub <span>Nepal</span></div>
             <div class="bh-brand-sub" id="brandTagline">किन्नुहोस्, बेच्नुहोस् र जोडिनुहोस्</div>
@@ -1497,7 +1497,7 @@
       </div>
 
       <div class="bh-status-strip">
-        <span id="liveClockText"><span class="bh-status-dot"></span>पुस ५, २०८३ • --:--:--</span>
+        <span id="liveClockText"><span class="bh-status-dot"></span>शनिबार, ११ पुस २०८३ • --:--:--</span>
         <span id="liveWeatherText">🌤 पोखरा • १४°C सफा</span>
       </div>
 
@@ -2371,15 +2371,66 @@
         if (state.logs.length > 40) state.logs.length = 40;
       }
 
+      const BS_MONTH_DAYS = {
+        2082: [31, 31, 32, 31, 31, 31, 30, 29, 30, 29, 30, 30],
+        2083: [31, 31, 32, 31, 31, 31, 30, 29, 30, 29, 30, 30],
+        2084: [31, 31, 32, 31, 31, 30, 30, 30, 29, 30, 30, 30],
+        2085: [31, 32, 31, 32, 30, 31, 30, 30, 29, 30, 30, 30]
+      };
+      const BS_MONTHS_NE = ["वैशाख", "जेठ", "असार", "साउन", "भदौ", "असोज", "कात्तिक", "मंसिर", "पुस", "माघ", "फागुन", "चैत"];
+      const BS_MONTHS_EN = ["Baisakh", "Jestha", "Ashadh", "Shrawan", "Bhadra", "Ashwin", "Kartik", "Mangsir", "Poush", "Magh", "Falgun", "Chaitra"];
+
+      function adToBs(yr, mo, dy) {
+        const targetMs = Date.UTC(yr, mo, dy);
+        const anchorMs = Date.UTC(2026, 3, 14); // 1 Baisakh 2083 BS
+        let diff = Math.round((targetMs - anchorMs) / 86400000);
+        let by = 2083, bm = 0;
+        if (diff >= 0) {
+          while (BS_MONTH_DAYS[by] && diff >= BS_MONTH_DAYS[by][bm]) {
+            diff -= BS_MONTH_DAYS[by][bm];
+            bm += 1;
+            if (bm === 12) { bm = 0; by += 1; }
+          }
+          if (!BS_MONTH_DAYS[by]) return null;
+          return { y: by, m: bm, d: diff + 1 };
+        }
+        while (diff < 0) {
+          bm -= 1;
+          if (bm < 0) { bm = 11; by -= 1; }
+          if (!BS_MONTH_DAYS[by]) return null;
+          diff += BS_MONTH_DAYS[by][bm];
+        }
+        return { y: by, m: bm, d: diff + 1 };
+      }
+
       function updateClock() {
         const now = new Date();
         const npt = new Date(now.getTime() + 345 * 60000);
         const hh = String(npt.getUTCHours()).padStart(2, "0");
         const mm = String(npt.getUTCMinutes()).padStart(2, "0");
         const ss = String(npt.getUTCSeconds()).padStart(2, "0");
+        const daysNe = ["आइतबार", "सोमबार", "मंगलबार", "बुधबार", "बिहिबार", "शुक्रबार", "शनिबार"];
+        const daysEn = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
+        const monthsNe = ["जनवरी", "फेब्रुअरी", "मार्च", "अप्रिल", "मे", "जुन", "जुलाई", "अगस्ट", "सेप्टेम्बर", "अक्टोबर", "नोभेम्बर", "डिसेम्बर"];
+        const monthsEn = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+        const dIdx = npt.getUTCDay();
+        const mIdx = npt.getUTCMonth();
+        const dayNum = npt.getUTCDate();
+        const yr = npt.getUTCFullYear();
+        const bs = adToBs(yr, mIdx, dayNum);
+        let dateStr;
+        if (bs) {
+          dateStr = state.lang === "en"
+            ? `${daysEn[dIdx]}, ${bs.d} ${BS_MONTHS_EN[bs.m]} ${bs.y} (${monthsEn[mIdx]} ${dayNum})`
+            : `${daysNe[dIdx]}, ${toDigits(bs.d)} ${BS_MONTHS_NE[bs.m]} ${toDigits(bs.y)}`;
+        } else {
+          dateStr = state.lang === "en"
+            ? `${daysEn[dIdx]}, ${monthsEn[mIdx]} ${dayNum}, ${yr}`
+            : `${daysNe[dIdx]}, ${monthsNe[mIdx]} ${toDigits(dayNum)}, ${toDigits(yr)}`;
+        }
         const el = document.getElementById("liveClockText");
         if (el) {
-          el.innerHTML = `<span class="bh-status-dot"></span>${tr("पोखरा समय", "Nepal Time")} • ${toDigits(`${hh}:${mm}:${ss}`)}`;
+          el.innerHTML = `<span class="bh-status-dot"></span>${dateStr} • ${toDigits(`${hh}:${mm}:${ss}`)}`;
         }
         const w = document.getElementById("liveWeatherText");
         if (w) {
@@ -2445,6 +2496,21 @@
         document.getElementById("navLblMyAds").textContent = tr("मेरा पोस्ट", "My Ads");
         document.getElementById("navLblAccount").textContent = tr("खाता", "Account");
         document.getElementById("subpageBackBtn").textContent = tr("← गृहपृष्ठ", "← Home");
+        const instBtn = document.getElementById("installAppBtn");
+        if (instBtn) instBtn.textContent = tr("⬇ एप", "⬇ Install");
+        const heroBadge = document.querySelector(".bh-hero-badge");
+        if (heroBadge) heroBadge.textContent = tr("✦ नेपालको स्थानीय बजार", "✦ Nepal's Local Marketplace");
+        const sortSel = document.getElementById("sortSelect");
+        if (sortSel) {
+          const curSort = sortSel.value || "featured";
+          sortSel.innerHTML = `
+            <option value="featured">${tr("विशेष / बूस्ट", "Featured / Boost")}</option>
+            <option value="nearest">${tr("नजिकैको", "Nearest First")}</option>
+            <option value="low">${tr("कम मूल्य", "Lowest Price")}</option>
+            <option value="high">${tr("बढी मूल्य", "Highest Price")}</option>
+          `;
+          sortSel.value = curSort;
+        }
         updateClock();
       }
 
@@ -2497,7 +2563,7 @@
           <button type="button" class="bh-stat-card" data-go="economy">
             <div class="bh-stat-lbl">${tr("निमन्त्रणा", "Referrals")}</div>
             <div class="bh-stat-val">+${toDigits(state.bonusCredits)} ${tr("क्रेडिट", "Credits")}</div>
-            <div class="bh-stat-sub">${toDigits(state.referrals)} ${tr("सफल निमन्त्रणा", "friends joined")}</div>
+            <div class="bh-stat-sub">${toDigits(state.referrals)} ${state.lang === "en" ? (state.referrals === 1 ? "friend joined" : "friends joined") : "सफल निमन्त्रणा"}</div>
           </button>
           <button type="button" class="bh-stat-card" data-go="orders">
             <div class="bh-stat-lbl">${tr("बूस्ट बाँकी", "Boosts Left")}</div>
@@ -3241,6 +3307,8 @@
 
       function selectPostCat(catId) {
         document.getElementById("pickedCatVal").textContent = catId;
+        const editSpecs = state.editingAdId ? (state.ads.find((x) => x.id === state.editingAdId)?.specs || {}) : {};
+        renderCategoryFields(catId, editSpecs);
         document.getElementById("postCatStep").classList.add("hidden");
         document.getElementById("postForm").classList.remove("hidden");
         document.getElementById("postModalTitle").textContent = state.editingAdId ? tr("विज्ञापन सच्याउनुहोस्", "Edit Listing") : tr("नयाँ विज्ञापन", "New Listing");
@@ -3366,23 +3434,7 @@
           state.userCoords.lat = DISTRICTS[state.district][0];
           state.userCoords.lng = DISTRICTS[state.district][1];
           state.userCoords.label = state.district;
-          window.BH_MERGE_CLOUD_ADS = (cloudAds) => {
-        if (!Array.isArray(cloudAds) || !cloudAds.length) return;
-        const existingIds = new Set(state.ads.map((a) => String(a.id)));
-        let added = 0;
-        cloudAds.forEach((ad) => {
-          if (ad && ad.id && !existingIds.has(String(ad.id))) {
-            state.ads.unshift(ad);
-            added++;
-          }
-        });
-        if (added > 0) {
-          persist();
-          renderStatStrip();
-          renderListings();
-        }
-      };
-      fetchWeather(state.userCoords.lat, state.userCoords.lng);
+          fetchWeather(state.userCoords.lat, state.userCoords.lng);
         }
         persist();
         renderListings();
@@ -3805,6 +3857,24 @@
           }
         });
       }
+
+      // Cloud merge helper (available on initial load)
+      window.BH_MERGE_CLOUD_ADS = (cloudAds) => {
+        if (!Array.isArray(cloudAds) || !cloudAds.length) return;
+        const existingIds = new Set(state.ads.map((a) => String(a.id)));
+        let added = 0;
+        cloudAds.forEach((ad) => {
+          if (ad && ad.id && !existingIds.has(String(ad.id))) {
+            state.ads.unshift(ad);
+            added++;
+          }
+        });
+        if (added > 0) {
+          persist();
+          renderStatStrip();
+          renderListings();
+        }
+      };
 
       // Init
       populateDistricts();
