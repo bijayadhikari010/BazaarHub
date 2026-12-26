@@ -1,21 +1,22 @@
 {
-  "name": "BazaarHub Nepal",
+  "name": "BazaarHub Nepal — Buy, Sell & Connect",
   "short_name": "BazaarHub",
-  "description": "Buy, sell, find jobs, and connect across Nepal.",
-  "start_url": "/BazaarHub/index.html",
-  "scope": "/BazaarHub/",
+  "description": "Buy, sell, rent properties, find jobs, and connect across all 77 districts of Nepal.",
+  "start_url": "./",
+  "scope": "./",
   "display": "standalone",
-  "background_color": "#0047ab",
-  "theme_color": "#0047ab",
+  "orientation": "portrait",
+  "background_color": "#f6f8fb",
+  "theme_color": "#0b4f9c",
   "icons": [
     {
-      "src": "https://bijayadhikari010.github.io/BazaarHub/logo.jpg",
+      "src": "./logo.jpg",
       "sizes": "192x192",
       "type": "image/jpeg",
       "purpose": "any maskable"
     },
     {
-      "src": "https://bijayadhikari010.github.io/BazaarHub/logo.jpg",
+      "src": "./logo.jpg",
       "sizes": "512x512",
       "type": "image/jpeg",
       "purpose": "any maskable"

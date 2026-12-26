@@ -6,6 +6,12 @@
   <title>BazaarHub Nepal — Buy, Sell &amp; Connect</title>
   <meta name="description" content="BazaarHub Nepal — Buy, sell, rent properties, find jobs, and connect across Nepal." />
   <meta name="theme-color" content="#0b4f9c" />
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="apple-touch-icon" href="https://bijayadhikari010.github.io/BazaarHub/logo.jpg" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="BazaarHub Nepal" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Noto+Sans+Devanagari:wght@400;500;600;700&display=swap" rel="stylesheet" />
@@ -1782,6 +1788,27 @@
       font-size: 0.72rem;
     }
     .bh-loc-select { max-width: 105px; font-size: 0.72rem; }
+
+    /* Sleek bottom snackbar toast (never covers logo/header) */
+    .bh-toast {
+      top: auto !important;
+      bottom: 22px !important;
+      border-radius: 14px !important;
+      font-size: 0.78rem !important;
+      line-height: 1.4 !important;
+      padding: 10px 15px !important;
+      transform: translateX(-50%) translateY(18px) !important;
+      max-width: min(360px, calc(100vw - 28px)) !important;
+      background: rgba(15, 23, 42, 0.94) !important;
+      backdrop-filter: blur(8px);
+    }
+    body.app-mode .bh-toast {
+      bottom: calc(var(--nav-h) + 16px) !important;
+    }
+    .bh-toast.show {
+      opacity: 1 !important;
+      transform: translateX(-50%) translateY(0) !important;
+    }
   </style>
 </head>
 <body>

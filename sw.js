@@ -1,4 +1,4 @@
-const CACHE_NAME = "bazaarhub-nepal-v12";
+const CACHE_NAME = "bazaarhub-nepal-v13";
 
 self.addEventListener("install", () => {
   self.skipWaiting();
