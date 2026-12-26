@@ -4161,7 +4161,17 @@
         document.getElementById("loginForm").classList.remove("hidden");
         document.getElementById("signupForm").classList.add("hidden");
       });
-      document.getElementById("signupForm").addEventListener("submit", (e) => {
+      async function hashPasswordSecure(pw) {
+        try {
+          if (window.crypto?.subtle) {
+            const buf = await crypto.subtle.digest("SHA-256", new TextEncoder().encode("bh_nepal_v1:" + pw));
+            return "s256_" + Array.from(new Uint8Array(buf)).map((b) => b.toString(16).padStart(2, "0")).join("");
+          }
+        } catch (_) {}
+        return btoa(unescape(encodeURIComponent(pw)));
+      }
+
+      document.getElementById("signupForm").addEventListener("submit", async (e) => {
         e.preventDefault();
         const name = document.getElementById("suName").value.trim();
         const phone = document.getElementById("suPhone").value.replace(/\D/g, "");
@@ -4180,29 +4190,62 @@
           msg.textContent = tr("दुवै पासवर्ड मिलेनन्।", "Passwords do not match.");
           return;
         }
+        // Prevent duplicate Sign Up — check local + Cloud Firestore first
+        let existing = state.accounts.find((a) => (phone && a.phone === phone) || (email && a.email === email));
+        if (!existing && window.BH_CLOUD?.findUser) {
+          try {
+            existing = await window.BH_CLOUD.findUser(email || phone);
+          } catch (_) {}
+        }
+        if (existing) {
+          msg.className = "inline-msg err";
+          msg.textContent = tr("यो मोबाइल वा इमेल पहिले नै दर्ता छ! अब सिधै लगइन गर्नुहोस्।", "This mobile or email is already registered! Please log in instead.");
+          document.getElementById("liIdent").value = email || phone;
+          setTimeout(() => {
+            document.getElementById("authTabLogin")?.click();
+          }, 900);
+          return;
+        }
         const isOwner = isOwnerIdentity({ phone, email, name });
+        const passHash = await hashPasswordSecure(pass);
         const user = {
           id: makeUserId({ phone, email, name }),
-          name, phone, email, passHash: btoa(unescape(encodeURIComponent(pass))),
-          isOwner
+          name, phone, email, passHash,
+          isOwner,
+          createdAt: Date.now()
         };
         state.accounts.push(user);
         state.user = user;
         addLog(user.name, "Account created");
         persist();
+        if (window.BH_CLOUD?.saveUser) {
+          window.BH_CLOUD.saveUser(user).catch(() => {});
+        }
         applyStaticText();
         closeModal("authModal");
-        toast(tr("स्वागत छ! खाता बन्यो।", "Welcome! Account created."));
+        toast(tr("स्वागत छ! खाता बन्यो — अब फेरि Sign Up गर्नु पर्दैन।", "Welcome! Account saved — you stay signed in automatically."));
         if (state.view === "account") renderAccount();
       });
-      document.getElementById("loginForm").addEventListener("submit", (e) => {
+      document.getElementById("loginForm").addEventListener("submit", async (e) => {
         e.preventDefault();
         const ident = document.getElementById("liIdent").value.trim().toLowerCase();
-        const pass = btoa(unescape(encodeURIComponent(document.getElementById("liPass").value)));
+        const rawPass = document.getElementById("liPass").value;
+        const passLegacy = btoa(unescape(encodeURIComponent(rawPass)));
+        const passSecure = await hashPasswordSecure(rawPass);
         const digits = ident.replace(/\D/g, "");
-        const found = state.accounts.find((a) =>
-          (a.email === ident || a.id.toLowerCase() === ident || (digits && a.phone === digits)) && a.passHash === pass
+        const matchPw = (a) => a && (a.passHash === passSecure || a.passHash === passLegacy);
+        let found = state.accounts.find((a) =>
+          (a.email === ident || String(a.id || "").toLowerCase() === ident || (digits && a.phone === digits)) && matchPw(a)
         );
+        if (!found && window.BH_CLOUD?.findUser) {
+          try {
+            const remote = await window.BH_CLOUD.findUser(ident);
+            if (remote && matchPw(remote)) {
+              found = remote;
+              if (!state.accounts.some((x) => x.id === remote.id)) state.accounts.push(remote);
+            }
+          } catch (_) {}
+        }
         const msg = document.getElementById("loginMsg");
         if (!found) {
           msg.className = "inline-msg err";
@@ -4222,7 +4265,7 @@
         persist();
         applyStaticText();
         closeModal("authModal");
-        toast(tr("लगइन सफल।", "Signed in."));
+        toast(tr("लगइन सफल — तपाईं लगइन नै रहनुहुनेछ।", "Signed in — you will stay logged in."));
         if (state.view === "account") renderAccount();
       });
 
@@ -4582,6 +4625,39 @@
               updatedAt: Date.now()
             };
             await fb.setDoc(fb.doc(db, "ads", String(ad.id)), payload, { merge: true });
+          },
+          async saveUser(u) {
+            if (!u || !u.id) return;
+            const payload = {
+              id: String(u.id),
+              name: String(u.name || ""),
+              phone: String(u.phone || ""),
+              email: String(u.email || "").toLowerCase(),
+              passHash: String(u.passHash || ""),
+              isOwner: Boolean(u.isOwner),
+              createdAt: u.createdAt || Date.now(),
+              updatedAt: Date.now()
+            };
+            await fb.setDoc(fb.doc(db, "users", String(u.id)), payload, { merge: true });
+          },
+          async findUser(ident) {
+            const q = String(ident || "").trim().toLowerCase();
+            if (!q) return null;
+            const digits = q.replace(/\D/g, "");
+            const snap = await fb.getDocs(fb.collection(db, "users"));
+            let matched = null;
+            snap.forEach((docSnap) => {
+              const d = docSnap.data();
+              if (!d) return;
+              if (
+                String(d.email || "").toLowerCase() === q ||
+                String(d.id || "").toLowerCase() === q ||
+                (digits && String(d.phone || "") === digits)
+              ) {
+                matched = d;
+              }
+            });
+            return matched;
           }
         };
         const snap = await fb.getDocs(fb.collection(db, "ads"));
