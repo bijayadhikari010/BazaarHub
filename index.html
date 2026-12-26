@@ -1576,6 +1576,80 @@
     body.app-mode .bh-install-banner { display: none !important; }
     body.app-mode .bh-web-footer { display: none !important; }
     body.app-mode #installAppBtn { display: none !important; }
+
+    .bh-weather-chip {
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      background: var(--surface-soft);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 3px 10px;
+      font-size: 0.72rem;
+      font-weight: 600;
+      color: var(--ink-secondary);
+      transition: all 0.15s ease;
+    }
+    .bh-weather-chip:hover {
+      border-color: var(--brand);
+      background: var(--brand-soft);
+      color: var(--brand);
+    }
+    .wx-hero {
+      background: linear-gradient(135deg, #0b4f9c 0%, #0284c7 55%, #0d9488 100%);
+      color: #fff;
+      border-radius: 16px;
+      padding: 16px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 12px;
+    }
+    .wx-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 8px;
+    }
+    .wx-card {
+      background: var(--surface-soft);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 10px 12px;
+    }
+    .wx-lbl { font-size: 0.68rem; color: var(--muted); font-weight: 700; text-transform: uppercase; }
+    .wx-val { font-size: 0.96rem; font-weight: 800; color: var(--ink); margin-top: 2px; }
+    .share-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(105px, 1fr));
+      gap: 7px;
+      margin-top: 8px;
+    }
+    .share-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+      padding: 7px 8px;
+      border-radius: 10px;
+      font-size: 0.74rem;
+      font-weight: 700;
+      text-decoration: none;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--ink);
+      cursor: pointer;
+      transition: transform 0.12s ease, opacity 0.12s ease;
+    }
+    .share-btn:hover { transform: translateY(-1px); opacity: 0.92; }
+    .share-wa { background: #16a34a; color: #fff; border-color: #16a34a; }
+    .share-fb { background: #1877f2; color: #fff; border-color: #1877f2; }
+    .share-tg { background: #0284c7; color: #fff; border-color: #0284c7; }
+    .share-viber { background: #7360f2; color: #fff; border-color: #7360f2; }
+    .share-x { background: #0f172a; color: #fff; border-color: #0f172a; }
+    .share-msg { background: #0ea5e9; color: #fff; border-color: #0ea5e9; }
+    .share-native { background: linear-gradient(135deg, var(--brand), #0d9488); color: #fff; border-color: transparent; }
   </style>
 </head>
 <body>
@@ -1607,7 +1681,7 @@
 
       <div class="bh-status-strip">
         <span id="liveClockText"><span class="bh-status-dot"></span>शनिबार, ११ पुस २०८३ • --:--:--</span>
-        <span id="liveWeatherText">🌤 पोखरा • १४°C सफा</span>
+        <button type="button" class="bh-weather-chip" id="liveWeatherText" title="पूरा मौसम विवरण हेर्नुहोस्">🌤 पोखरा • १४°C सफा</button>
       </div>
 
       <div class="bh-search-row">
@@ -2007,6 +2081,17 @@
         </div>
         <button type="submit" class="btn btn-danger" style="width:100%;">रिपोर्ट पठाउनुहोस्</button>
       </form>
+    </div>
+  </div>
+
+  <!-- Weather Details Modal -->
+  <div class="modal-backdrop" id="weatherModal" role="dialog" aria-modal="true" aria-labelledby="weatherModalTitle">
+    <div class="modal-box" style="max-width:460px;">
+      <div class="modal-head">
+        <h3 class="modal-title" id="weatherModalTitle">🌤 मौसम र जलवायु विवरण</h3>
+        <button type="button" class="modal-close" data-close-modal="weatherModal" aria-label="Close">×</button>
+      </div>
+      <div id="weatherModalBody"></div>
     </div>
   </div>
 
@@ -2422,7 +2507,7 @@
         user: saved?.user || null,
         accounts: Array.isArray(saved?.accounts) ? saved.accounts : [],
         draft: saved?.draft || null,
-        userCoords: saved?.userCoords || { lat: 28.209, lng: 83.985, label: "Pokhara", temp: 14, code: 0 }
+        userCoords: saved?.userCoords || { lat: 28.209, lng: 83.985, label: "Kaski (Pokhara)", temp: 14, feelsLike: 13, humidity: 58, wind: 8, rain: 0, pressure: 1014, maxTemp: 19, minTemp: 7, rainProb: 10, sunrise: "06:54", sunset: "17:18", code: 0 }
       };
 
       let pendingPhotos = [];
@@ -2592,21 +2677,107 @@
         }
         const w = document.getElementById("liveWeatherText");
         if (w) {
-          const cond = state.userCoords.code === 0 ? tr("सफा", "Clear") : (state.userCoords.code <= 3 ? tr("बादल", "Cloudy") : tr("वर्षा", "Rain"));
-          w.textContent = `🌤 ${state.userCoords.label} • ${toDigits(state.userCoords.temp)}°C ${cond}`;
+          const info = describeWeather(state.userCoords.code);
+          const cond = state.lang === "en" ? info.en : info.ne;
+          w.textContent = `${info.icon} ${state.userCoords.label} • ${toDigits(state.userCoords.temp)}°C ${cond} ▾`;
         }
+      }
+
+      function describeWeather(code) {
+        const c = Number(code || 0);
+        if (c === 0) return { icon: "☀️", ne: "सफा घाम", en: "Clear Sky" };
+        if (c <= 2) return { icon: "⛅", ne: "आंशिक बादल", en: "Partly Cloudy" };
+        if (c === 3) return { icon: "☁️", ne: "पूर्ण बादल", en: "Overcast" };
+        if (c === 45 || c === 48) return { icon: "🌫️", ne: "हुस्सु / कुहिरो", en: "Foggy" };
+        if (c >= 51 && c <= 57) return { icon: "🌦️", ne: "हल्का सिमसिमे वर्षा", en: "Drizzle" };
+        if (c >= 61 && c <= 65) return { icon: "🌧️", ne: "वर्षा", en: "Rain" };
+        if (c >= 66 && c <= 67) return { icon: "🌨️", ne: "चिसो वर्षा", en: "Freezing Rain" };
+        if (c >= 71 && c <= 77) return { icon: "❄️", ne: "हिउँ पर्ने", en: "Snowfall" };
+        if (c >= 80 && c <= 82) return { icon: "🌦️", ne: "झरी / वर्षा", en: "Rain Showers" };
+        if (c >= 85 && c <= 86) return { icon: "❄️", ne: "हिउँ झरी", en: "Snow Showers" };
+        if (c >= 95) return { icon: "⛈️", ne: "चट्याङ र वर्षा", en: "Thunderstorm" };
+        return { icon: "🌤", ne: "सामान्य", en: "Fair" };
+      }
+
+      function renderWeatherModal() {
+        const body = document.getElementById("weatherModalBody");
+        if (!body) return;
+        const wc = state.userCoords;
+        const info = describeWeather(wc.code);
+        const condText = state.lang === "en" ? info.en : info.ne;
+        const placeName = wc.label || state.district || "Kaski";
+        const tip = wc.temp <= 8
+          ? tr("चिसो मौसम छ, न्यानो कपडा लगाएर मात्र बाहिर निस्कनुहोस्।", "Cold weather — dress warmly when going out.")
+          : (wc.rainProb >= 50 || wc.code >= 51
+            ? tr("वर्षाको सम्भावना छ, छाता वा रेनकोट साथमा राख्नुहोस्।", "Rain likely — carry an umbrella or raincoat.")
+            : tr("यात्रा र बाहिरी किनबेचको लागि मौसम उपयुक्त छ।", "Good conditions for travel and local trading."));
+        const fmtClock = (iso) => {
+          if (!iso) return "--:--";
+          const parts = String(iso).split("T");
+          return parts[1] ? toDigits(parts[1].slice(0, 5)) : toDigits(iso);
+        };
+        document.getElementById("weatherModalTitle").textContent = `${info.icon} ${placeName} — ${tr("मौसम विवरण", "Climate Details")}`;
+        body.innerHTML = `
+          <div class="wx-hero">
+            <div>
+              <div style="font-size:0.75rem;opacity:0.9;font-weight:700;">📍 ${esc(placeName)} • ${tr("प्रत्यक्ष", "Live")}</div>
+              <div style="font-size:2rem;font-weight:800;line-height:1.1;margin:4px 0;">${toDigits(wc.temp ?? 14)}°C</div>
+              <div style="font-size:0.86rem;font-weight:600;">${condText}</div>
+            </div>
+            <div style="text-align:right;">
+              <div style="font-size:2.4rem;line-height:1;">${info.icon}</div>
+              <div style="font-size:0.72rem;opacity:0.92;margin-top:4px;">${tr("महसुस:", "Feels like:")} ${toDigits(wc.feelsLike ?? wc.temp ?? 14)}°C</div>
+            </div>
+          </div>
+          <div class="wx-grid">
+            <div class="wx-card"><div class="wx-lbl">${tr("न्यूनतम / अधिकतम", "Low / High")}</div><div class="wx-val">${toDigits(wc.minTemp ?? "-")}° / ${toDigits(wc.maxTemp ?? "-")}°C</div></div>
+            <div class="wx-card"><div class="wx-lbl">${tr("आर्द्रता (Humidity)", "Humidity")}</div><div class="wx-val">${toDigits(wc.humidity ?? "-")}%</div></div>
+            <div class="wx-card"><div class="wx-lbl">${tr("हावाको गति (Wind)", "Wind Speed")}</div><div class="wx-val">${toDigits(wc.wind ?? "-")} km/h</div></div>
+            <div class="wx-card"><div class="wx-lbl">${tr("वर्षा सम्भावना", "Rain Chance")}</div><div class="wx-val">${toDigits(wc.rainProb ?? 0)}% (${toDigits(wc.rain ?? 0)} mm)</div></div>
+            <div class="wx-card"><div class="wx-lbl">${tr("सूर्योदय (Sunrise)", "Sunrise")}</div><div class="wx-val">🌅 ${fmtClock(wc.sunrise)}</div></div>
+            <div class="wx-card"><div class="wx-lbl">${tr("सूर्यास्त (Sunset)", "Sunset")}</div><div class="wx-val">🌇 ${fmtClock(wc.sunset)}</div></div>
+            <div class="wx-card" style="grid-column:1 / -1;"><div class="wx-lbl">${tr("वायुमण्डलीय चाप (Pressure)", "Pressure")}</div><div class="wx-val">${toDigits(wc.pressure ?? "-")} hPa</div></div>
+          </div>
+          <div class="item-box" style="margin-top:10px;margin-bottom:10px;font-size:0.78rem;">
+            💡 <strong>${tr("मौसम सुझाव:", "Weather Tip:")}</strong> ${tip}
+          </div>
+          <div style="display:flex;gap:8px;justify-content:flex-end;">
+            <button type="button" class="btn btn-secondary btn-sm" id="wxRefreshBtn">↻ ${tr("ताजा अपडेट", "Refresh")}</button>
+            <button type="button" class="btn btn-primary btn-sm" data-close-modal="weatherModal">${tr("बन्द गर्नुहोस्", "Close")}</button>
+          </div>
+        `;
+        body.querySelector("[data-close-modal='weatherModal']")?.addEventListener("click", () => closeModal("weatherModal"));
+        document.getElementById("wxRefreshBtn")?.addEventListener("click", async () => {
+          toast(tr("मौसम अपडेट हुँदैछ...", "Refreshing weather..."));
+          await fetchWeather(state.userCoords.lat, state.userCoords.lng);
+          renderWeatherModal();
+        });
       }
 
       async function fetchWeather(lat, lng) {
         try {
-          const res = await fetch(`https://api.open-meteo.com/v1/forecast?latitude=${lat}&longitude=${lng}&current=temperature_2m,weather_code&timezone=Asia%2FKathmandu`);
+          const url = `https://api.open-meteo.com/v1/forecast?latitude=${lat}&longitude=${lng}&current=temperature_2m,relative_humidity_2m,apparent_temperature,precipitation,weather_code,pressure_msl,wind_speed_10m&daily=temperature_2m_max,temperature_2m_min,sunrise,sunset,precipitation_probability_max&timezone=Asia%2FKathmandu`;
+          const res = await fetch(url);
           if (!res.ok) return;
           const data = await res.json();
           if (data.current) {
             state.userCoords.temp = Math.round(data.current.temperature_2m);
+            state.userCoords.feelsLike = Math.round(data.current.apparent_temperature ?? data.current.temperature_2m);
+            state.userCoords.humidity = Math.round(data.current.relative_humidity_2m ?? 0);
+            state.userCoords.wind = Math.round(data.current.wind_speed_10m ?? 0);
+            state.userCoords.rain = Number(data.current.precipitation ?? 0);
+            state.userCoords.pressure = Math.round(data.current.pressure_msl ?? 1013);
             state.userCoords.code = Number(data.current.weather_code || 0);
-            updateClock();
           }
+          if (data.daily) {
+            if (Array.isArray(data.daily.temperature_2m_max)) state.userCoords.maxTemp = Math.round(data.daily.temperature_2m_max[0]);
+            if (Array.isArray(data.daily.temperature_2m_min)) state.userCoords.minTemp = Math.round(data.daily.temperature_2m_min[0]);
+            if (Array.isArray(data.daily.precipitation_probability_max)) state.userCoords.rainProb = Math.round(data.daily.precipitation_probability_max[0] ?? 0);
+            if (Array.isArray(data.daily.sunrise)) state.userCoords.sunrise = data.daily.sunrise[0];
+            if (Array.isArray(data.daily.sunset)) state.userCoords.sunset = data.daily.sunset[0];
+          }
+          updateClock();
+          persist();
         } catch (_) {}
       }
 
@@ -3267,7 +3438,8 @@
         const eligible = state.points >= MIN_REDEEM_POINTS;
         const savedMb = Number((state.dataMb * DATA_SAVE_RATIO).toFixed(2));
         const refCode = state.user ? `REF-${state.user.id}` : "REF-GUEST";
-        const refLink = `https://bazaarhubnepal.example/?ref=${refCode}`;
+        const refLink = `https://bijayadhikari010.github.io/BazaarHub/?ref=${refCode}`;
+        const refMsg = tr(`BazaarHub Nepal मा जोडिनुहोस् र सुरक्षित किनबेच गर्नुहोस्! मेरो कोड: ${refCode} `, `Join BazaarHub Nepal for trusted local buying, selling & jobs! My code: ${refCode} `) + refLink;
         const el = document.getElementById("economyView");
 
         el.innerHTML = `
@@ -3290,9 +3462,17 @@
                 <input class="bh-input-sm" style="width:120px;font-weight:700;" readonly value="${esc(refCode)}" />
                 <input class="bh-input-sm" style="flex:1;min-width:180px;" readonly value="${esc(refLink)}" />
               </div>
-              <div style="display:flex;gap:8px;flex-wrap:wrap;">
-                <button type="button" class="btn btn-primary btn-sm" id="copyRefBtn">📋 ${tr("कपी", "Copy Link")}</button>
-                <a class="btn btn-wa btn-sm" target="_blank" rel="noopener" href="https://wa.me/?text=${encodeURIComponent("Join BazaarHub Nepal: " + refLink)}">WhatsApp</a>
+              <div class="share-grid">
+                <button type="button" class="share-btn share-native" id="nativeRefShareBtn">📤 ${tr("सबै एपमा सेयर", "More Apps")}</button>
+                <button type="button" class="share-btn" id="copyRefBtn">📋 ${tr("लिङ्क कपी", "Copy Link")}</button>
+                <a class="share-btn share-wa" target="_blank" rel="noopener" href="https://wa.me/?text=${encodeURIComponent(refMsg)}">WhatsApp</a>
+                <a class="share-btn share-fb" target="_blank" rel="noopener" href="https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(refLink)}">Facebook</a>
+                <a class="share-btn share-msg" target="_blank" rel="noopener" href="fb-messenger://share/?link=${encodeURIComponent(refLink)}">Messenger</a>
+                <a class="share-btn share-tg" target="_blank" rel="noopener" href="https://t.me/share/url?url=${encodeURIComponent(refLink)}&text=${encodeURIComponent(refMsg)}">Telegram</a>
+                <a class="share-btn share-viber" target="_blank" rel="noopener" href="viber://forward?text=${encodeURIComponent(refMsg)}">Viber</a>
+                <a class="share-btn share-x" target="_blank" rel="noopener" href="https://twitter.com/intent/tweet?text=${encodeURIComponent(refMsg)}">X / Twitter</a>
+                <a class="share-btn" href="sms:?body=${encodeURIComponent(refMsg)}">💬 SMS</a>
+                <a class="share-btn" href="mailto:?subject=${encodeURIComponent("Join BazaarHub Nepal")}&body=${encodeURIComponent(refMsg)}">✉️ Email</a>
               </div>
             </div>
             <div class="item-box" style="margin:0;">
@@ -3314,6 +3494,16 @@
           </div>
         `;
         document.getElementById("copyRefBtn").addEventListener("click", () => copyText(refLink));
+        document.getElementById("nativeRefShareBtn")?.addEventListener("click", async () => {
+          if (navigator.share) {
+            try {
+              await navigator.share({ title: "BazaarHub Nepal", text: refMsg, url: refLink });
+            } catch (_) {}
+          } else {
+            copyText(refMsg);
+            toast(tr("लिङ्क कपी भयो — TikTok/Instagram/कुनै पनि एपमा पेस्ट गर्नुहोस्!", "Copied — paste in TikTok, Instagram, or any app!"));
+          }
+        });
         document.getElementById("wdSubmitBtn").addEventListener("click", () => {
           if (!requireUser()) return;
           const amt = Number(document.getElementById("wdAmt").value || 0);
@@ -3703,12 +3893,24 @@
         if (state.user) setView("account");
         else openModal("authModal");
       });
+      document.getElementById("liveWeatherText")?.addEventListener("click", () => {
+        renderWeatherModal();
+        openModal("weatherModal");
+      });
       document.getElementById("locationSelect").addEventListener("change", (e) => {
         state.district = e.target.value;
         if (DISTRICTS[state.district]) {
           state.userCoords.lat = DISTRICTS[state.district][0];
           state.userCoords.lng = DISTRICTS[state.district][1];
           state.userCoords.label = state.district;
+          fetchWeather(state.userCoords.lat, state.userCoords.lng).then(() => {
+            if (document.getElementById("weatherModal")?.classList.contains("open")) renderWeatherModal();
+          });
+          toast(`${state.district} — ${tr("मौसम अपडेट हुँदैछ", "updating climate...")}`);
+        } else {
+          state.userCoords.lat = 28.209;
+          state.userCoords.lng = 83.985;
+          state.userCoords.label = "Kaski (Pokhara)";
           fetchWeather(state.userCoords.lat, state.userCoords.lng);
         }
         persist();
