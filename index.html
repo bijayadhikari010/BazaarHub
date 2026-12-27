@@ -2728,44 +2728,7 @@
         { key: "monthly", ne: "मासिक (३० दिन)", en: "Monthly (30 Days)", price: 99, days: 30, boosts: 20 }
       ];
 
-      const DEFAULT_ADS = [
-        {
-          id: 1001, title: "Suzuki Swift Dzire Sedan — Clean Docs", price: 1850000, priceType: "Negotiable",
-          category: "Cars", subCategory: "Sedan", district: "Kaski", city: "Pokhara Metro", ward: "18", place: "Sedi / Lakeside",
-          lat: 28.209, lng: 83.985, featured: true, sold: false, ownerId: "BH-010",
-          seller: "Bijay Adhikari", phone: SUPPORT_PHONE,
-          desc: "Well-maintained white sedan with clean bluebook and regular servicing in Pokhara.",
-          specs: { Brand: "Suzuki", Year: "2022", Fuel: "Petrol", Condition: "Good" },
-          images: [STARTER_IMAGES.car]
-        },
-        {
-          id: 1002, title: "Honda Dio Scooter — Lakeside Pokhara", price: 145000, priceType: "Fixed",
-          category: "Bikes", subCategory: "Scooter", district: "Kaski", city: "Pokhara Metro", ward: "18", place: "Sarangkot Road",
-          lat: 28.235, lng: 83.952, featured: true, sold: false, ownerId: "BH-010",
-          seller: "Bijay Adhikari", phone: SUPPORT_PHONE,
-          desc: "Low-mileage commuter scooter in excellent condition, tax cleared.",
-          specs: { Brand: "Honda", Model: "Dio", Year: "2025", Condition: "Like New" },
-          images: [STARTER_IMAGES.scooter]
-        },
-        {
-          id: 1003, title: "Sunny Furnished Room — Mountain View", price: 8500, priceType: "Fixed",
-          category: "Properties", subCategory: "Room Rent", district: "Kaski", city: "Pokhara Metro", ward: "18", place: "Sedi Lakeside",
-          lat: 28.212, lng: 83.962, featured: true, sold: false, ownerId: "BH-010",
-          seller: "Bijay Adhikari", phone: SUPPORT_PHONE,
-          desc: "Quiet furnished room with parking, solar hot water, and clear valley views.",
-          specs: { Type: "Room Rent", Rooms: "1 Room", Parking: "Available", Water: "24/7" },
-          images: [STARTER_IMAGES.room]
-        },
-        {
-          id: 1004, title: "Cafe Barista & Driver Team Needed", price: 24000, priceType: "Fixed",
-          category: "Jobs", subCategory: "Hospitality", district: "Kaski", city: "Pokhara Metro", ward: "6", place: "Lakeside",
-          lat: 28.206, lng: 83.959, featured: false, sold: false, ownerId: "BH-010",
-          seller: "Bijay Adhikari", phone: SUPPORT_PHONE,
-          desc: "Friendly lakeside cafe hiring a barista and delivery driver. Full-time with meals.",
-          specs: { Role: "Barista / Driver", Schedule: "Full-Time", Period: "Monthly", Openings: "2" },
-          images: [STARTER_IMAGES.job]
-        }
-      ];
+      const DEFAULT_ADS = [];
 
       function readStore() {
         try {
@@ -4637,6 +4600,10 @@
           (async () => {
             try {
               await window.BH_CLOUD.saveAd(adObj);
+              adObj.isCloud = true;
+              const liveIdx = state.ads.findIndex((a) => String(a.id) === String(adObj.id));
+              if (liveIdx > -1) state.ads[liveIdx].isCloud = true;
+              persist();
               toast(tr("✓ विज्ञापन सबै प्रयोगकर्तालाई लाइभ देखियो!", "✓ Live for all users!"));
             } catch (err) {
               const code = String(err?.code || err?.message || "");
@@ -4940,9 +4907,23 @@
 
       window.BH_MERGE_CLOUD_ADS = (cloudAds) => {
         if (!Array.isArray(cloudAds)) return;
+        const cloudIdSet = new Set(cloudAds.map((c) => String(c?.id || "")));
+        const demoIds = new Set(["1001", "1002", "1003", "1004"]);
         let changed = 0;
-        cloudAds.forEach((cad) => {
-          if (!cad || !cad.id || !cad.title) return;
+
+        // Remove any legacy demo posts or previously-cloud-synced ads deleted remotely
+        const prevLen = state.ads.length;
+        state.ads = state.ads.filter((a) => {
+          const aid = String(a?.id || "");
+          if (demoIds.has(aid)) return false;
+          if (a?.isCloud && !cloudIdSet.has(aid)) return false;
+          return true;
+        });
+        if (state.ads.length !== prevLen) changed++;
+
+        cloudAds.forEach((raw) => {
+          if (!raw || !raw.id || !raw.title) return;
+          const cad = { ...raw, isCloud: true };
           const idx = state.ads.findIndex((a) => String(a.id) === String(cad.id));
           if (idx === -1) {
             state.ads.unshift(cad);
@@ -4951,10 +4932,11 @@
             const local = state.ads[idx];
             const cTime = Number(cad.updatedAt || 0);
             const lTime = Number(local.updatedAt || 0);
-            if (cTime > lTime || (!local.images?.length && cad.images?.length)) {
+            if (!local.isCloud || cTime > lTime || (!local.images?.length && cad.images?.length)) {
               state.ads[idx] = {
                 ...local,
                 ...cad,
+                isCloud: true,
                 images: (Array.isArray(cad.images) && cad.images.length) ? cad.images : (local.images || [])
               };
               changed++;
@@ -5163,7 +5145,25 @@
     // Falls back smoothly to localStorage when offline or run standalone.
     (async () => {
       if ("serviceWorker" in navigator && location.protocol.startsWith("http")) {
-        navigator.serviceWorker.register("./sw.js").catch(() => {});
+        let bhRefreshing = false;
+        navigator.serviceWorker.addEventListener("controllerchange", () => {
+          if (bhRefreshing) return;
+          bhRefreshing = true;
+          window.location.reload();
+        });
+        navigator.serviceWorker.register("./sw.js", { updateViaCache: "none" }).then((reg) => {
+          try { reg.update(); } catch (_) {}
+          document.addEventListener("visibilitychange", () => {
+            if (document.visibilityState === "visible") {
+              try { reg.update(); } catch (_) {}
+            }
+          });
+          setInterval(() => {
+            if (document.visibilityState === "visible") {
+              try { reg.update(); } catch (_) {}
+            }
+          }, 60000);
+        }).catch(() => {});
       }
       try {
         const fb = await import("./firebase-config.js");
