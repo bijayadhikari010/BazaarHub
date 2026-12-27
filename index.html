@@ -4796,25 +4796,17 @@
         const apkBtn = document.getElementById("installApkBtn");
         if (!titleEl || !stepsEl) return;
 
-        titleEl.textContent = tr("BazaarHub एप डाउनलोड / इन्स्टल", "Download / Install BazaarHub");
+        titleEl.textContent = tr("BazaarHub एप इन्स्टल गर्नुहोस्", "Install BazaarHub App");
         if (apkBtn) {
-          apkBtn.style.display = (isAndroid || !isIOS) ? "inline-flex" : "none";
-          apkBtn.textContent = tr("⬇ BazaarHub.apk डाउनलोड गर्नुहोस् (2.8 MB)", "⬇ Download BazaarHub.apk (2.8 MB)");
+          apkBtn.style.display = isAndroid ? "block" : "none";
+          apkBtn.textContent = tr("वा BazaarHub.apk डाउनलोड गर्नुहोस् (वैकल्पिक, 2.8 MB)", "Or download BazaarHub.apk (optional, 2.8 MB)");
         }
-        if (isAndroid && !isInApp) {
-          subEl.textContent = tr("तलको हरियो बटन थिचेर सिधै APK डाउनलोड गर्नुहोस् वा Chrome बाट १-ट्यापमा इन्स्टल गर्नुहोस्।", "Tap the green button to download the APK directly, or install in 1 tap via Chrome.");
-          stepsEl.innerHTML = tr("✓ सुरक्षित र छिटो (भाइरस-मुक्त)<br>✓ डाउनलोड पछि <b>BazaarHub.apk</b> ट्याप गरी Install गर्नुहोस्<br>✓ पुरानै Login ID सँगै खुल्छ", "✓ Safe & fast (virus-free)<br>✓ After download, tap <b>BazaarHub.apk</b> to install<br>✓ Keeps your same login ID");
-          if (deferredInstallPrompt) {
-            actionBtn.style.display = "inline-flex";
-            actionBtn.textContent = tr("↓ Chrome बाट सिधै Install", "↓ Quick Install via Chrome");
-          } else {
-            actionBtn.style.display = "none";
-          }
-        } else if (deferredInstallPrompt) {
-          subEl.textContent = tr("तलको बटन थिच्नुहोस् — सिधै होम स्क्रिनमा इन्स्टल हुन्छ।", "Tap the button below to install directly to your home screen.");
-          stepsEl.innerHTML = tr("✓ सुरक्षित र छिटो (भाइरस-मुक्त)<br>✓ फोनको मेमोरी थोरै मात्र लिन्छ<br>✓ पुरानै Login ID सँगै खुल्छ", "✓ Safe & fast (virus-free)<br>✓ Uses minimal phone storage<br>✓ Keeps your same login ID");
+        if (deferredInstallPrompt && !isInApp) {
+          subEl.textContent = tr("तलको हरियो बटन थिच्नुहोस् — कुनै वार्निङ बिना १-ट्यापमै होम स्क्रिनमा इन्स्टल हुन्छ।", "Tap the green button to install in 1 tap with zero warnings.");
+          stepsEl.innerHTML = tr("✓ १००% सुरक्षित (कुनै <b>harmful</b> वार्निङ नआउने)<br>✓ अटो-अपडेट र थोरै मेमोरी<br>✓ पुरानै Login ID सँगै खुल्छ", "✓ 100% safe (no <b>harmful</b> warning)<br>✓ Auto-updates & uses minimal storage<br>✓ Keeps your same login ID");
           actionBtn.style.display = "inline-flex";
-          actionBtn.textContent = tr("↓ अहिले इन्स्टल गर्नुहोस्", "↓ Install Now");
+          actionBtn.textContent = tr("↓ सुरक्षित Install गर्नुहोस् (No Warning)", "↓ Quick Install App (No Warning)");
+
         } else if (isInApp) {
           subEl.textContent = tr("सिधै इन्स्टल गर्न पहिला Chrome ब्राउजरमा खोल्नुहोस्।", "Open this page in Chrome first for 1-tap install.");
           stepsEl.innerHTML = tr("1️⃣ माथि दायाँको <b>⋮</b> वा <b>•••</b> थिच्नुहोस्<br>2️⃣ <b>Open in Chrome / External browser</b> छान्नुहोस्<br>3️⃣ अनि हरियो <b>↓ Install</b> बटन थिच्नुहोस्", "1️⃣ Tap <b>⋮</b> or <b>•••</b> at top right<br>2️⃣ Choose <b>Open in Chrome / Browser</b><br>3️⃣ Then tap the green <b>↓ Install</b> button");
@@ -4832,11 +4824,6 @@
       }
 
       async function triggerInstall(forcePrompt = false) {
-        const { isAndroid } = detectInstallEnv();
-        if (isAndroid && !forcePrompt) {
-          openInstallGuide();
-          return;
-        }
         const promptEv = deferredInstallPrompt || window.__bhInstallPrompt;
         if (promptEv) {
           try {
@@ -5332,8 +5319,8 @@
       <h3 id="installGuideTitle" style="margin:0 0 6px;font-size:1.15rem;">BazaarHub App Install</h3>
       <p id="installGuideSub" style="margin:0 0 14px;font-size:0.86rem;color:var(--muted);line-height:1.45;"></p>
       <div id="installGuideSteps" style="text-align:left;background:var(--surface-2, #f1f5f9);border-radius:12px;padding:12px 14px;font-size:0.88rem;line-height:1.65;margin-bottom:14px;"></div>
-      <a href="./BazaarHub.apk" download="BazaarHub.apk" class="btn btn-primary" id="installApkBtn" style="width:100%;justify-content:center;padding:12px;font-size:0.95rem;text-decoration:none;background:#16a34a;border-color:#15803d;color:#fff;margin-bottom:8px;display:none;">⬇ Download BazaarHub.apk (2.8 MB)</a>
-      <button type="button" class="btn btn-primary" id="installModalActionBtn" style="width:100%;justify-content:center;padding:11px;font-size:0.95rem;">↓ Install App</button>
+      <button type="button" class="btn btn-primary" id="installModalActionBtn" style="width:100%;justify-content:center;padding:12px;font-size:0.96rem;background:#16a34a;border-color:#15803d;color:#fff;margin-bottom:8px;">↓ Install App (No Warning)</button>
+      <a href="./BazaarHub.apk" download="BazaarHub.apk" id="installApkBtn" style="display:none;width:100%;text-align:center;font-size:0.8rem;color:var(--muted);text-decoration:underline;margin:4px 0 6px;">Or download BazaarHub.apk (2.8 MB)</a>
       <button type="button" class="btn btn-secondary" data-close-modal="installGuideModal" style="width:100%;justify-content:center;margin-top:8px;">OK</button>
     </div>
   </div>
