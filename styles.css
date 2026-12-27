@@ -1,1 +1,15 @@
-/* BazaarHub Nepal - Main styles are embedded inside index.html. */
+/* BazaarHub Nepal - styles.css (v19)
+ * Primary responsive styles, dark mode variables, Website/App mode layouts,
+ * and mobile header transitions are embedded directly inside index.html
+ * to prevent render-blocking requests and guarantee instant offline PWA loads.
+ */
+:root {
+  --bh-brand: #0b4f9c;
+  --bh-brand-hover: #083d7a;
+  --bh-accent: #f59e0b;
+  --bh-teal: #0d9488;
+  --bh-success: #16a34a;
+  --bh-danger: #dc2626;
+  --bh-bg: #f6f8fb;
+  --bh-icon-bg: #e0f2ff;
+}

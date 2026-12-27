@@ -20,7 +20,7 @@
   <meta name="twitter:description" content="Buy, sell, rent properties, find jobs &amp; connect across Nepal." />
   <meta name="twitter:image" content="https://bijayadhikari010.github.io/BazaarHub/icon-512.png" />
   <link rel="manifest" href="./manifest.json" />
-  <link rel="apple-touch-icon" href="https://bijayadhikari010.github.io/BazaarHub/logo.jpg" />
+  <link rel="apple-touch-icon" href="https://bijayadhikari010.github.io/BazaarHub/icon-192.png" />
   <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="default" />
@@ -2181,6 +2181,11 @@
         <h3 class="modal-title" id="authModalTitle">खाता प्रवेश</h3>
         <button type="button" class="modal-close" data-close-modal="authModal" aria-label="Close">×</button>
       </div>
+      <button type="button" id="googleSignInBtn" class="btn btn-secondary" style="width:100%;margin-bottom:10px;gap:8px;font-weight:700;border:1.5px solid var(--border-strong);background:#fff;color:#0f172a;">
+        <svg width="18" height="18" viewBox="0 0 48 48" aria-hidden="true"><path fill="#FFC107" d="M43.6 20.5H42V20H24v8h11.3C33.7 32.7 29.3 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.9 1.2 8 3.1l5.7-5.7C34.2 6.1 29.4 4 24 4 12.9 4 4 12.9 4 24s8.9 20 20 20 20-8.9 20-20c0-1.3-.1-2.4-.4-3.5z"/><path fill="#FF3D00" d="M6.3 14.7l6.6 4.8C14.7 15.1 19 12 24 12c3.1 0 5.9 1.2 8 3.1l5.7-5.7C34.2 6.1 29.4 4 24 4 16.3 4 9.7 8.3 6.3 14.7z"/><path fill="#4CAF50" d="M24 44c5.2 0 10-2 13.6-5.2l-6.3-5.3C29.3 35.1 26.8 36 24 36c-5.3 0-9.7-3.3-11.3-8l-6.5 5C9.5 39.6 16.2 44 24 44z"/><path fill="#1976D2" d="M43.6 20.5H42V20H24v8h11.3c-.8 2.2-2.2 4.1-4 5.5l6.3 5.3C41.2 35.6 44 30.2 44 24c0-1.3-.1-2.4-.4-3.5z"/></svg>
+        <span id="googleSignInLbl">Google बाट लगइन गर्नुहोस्</span>
+      </button>
+      <div style="text-align:center;font-size:0.72rem;color:var(--muted);margin-bottom:10px;">— वा / OR —</div>
       <div class="tabs-seg">
         <button type="button" id="authTabSignup" class="active">नयाँ खाता</button>
         <button type="button" id="authTabLogin">लगइन</button>
@@ -3173,6 +3178,7 @@
 
         // Auth Modal
         setTxt("authModalTitle", tr("खाता प्रवेश", "Account Access"));
+        setTxt("googleSignInLbl", tr("Google बाट लगइन गर्नुहोस्", "Continue with Google"));
         setTxt("authTabSignup", tr("नयाँ खाता", "Sign Up"));
         setTxt("authTabLogin", tr("लगइन", "Login"));
         setLbl("suName", tr("पूरा नाम *", "Full Name *"));
@@ -3451,11 +3457,11 @@
       }
 
       function openDetail(adId) {
-        const ad = state.ads.find((a) => a.id === adId);
+        const ad = state.ads.find((a) => String(a.id) === String(adId));
         if (!ad) return;
         state.activeAdId = ad.id;
         try {
-          const rec = JSON.parse(localStorage.getItem("bh_recent_ads") || "[]").filter((x) => x !== ad.id);
+          const rec = JSON.parse(localStorage.getItem("bh_recent_ads") || "[]").filter((x) => String(x) !== String(ad.id));
           rec.unshift(ad.id);
           localStorage.setItem("bh_recent_ads", JSON.stringify(rec.slice(0, 6)));
           if (typeof renderRecentAds === "function") renderRecentAds();
@@ -3659,7 +3665,7 @@
           </div>
           <div class="chat-stream" id="chatStream">
             ${active.messages.map((m) => `
-              <div class="bubble ${m.sender === "You" ? "me" : "them"}">
+              <div class="bubble ${(m.sender === "You" || (state.user && (m.senderId === state.user.id || m.sender === state.user.name))) ? "me" : "them"}">
                 <div class="bubble-sender">${esc(m.sender)}</div>
                 <div>${esc(m.text)}</div>
               </div>
@@ -3686,24 +3692,34 @@
         });
         document.getElementById("sendOfferBtn").addEventListener("click", () => {
           if (!requireUser()) return;
-          active.messages.push({ sender: "You", text: `${tr("प्रस्ताव", "Offer")}: NPR ${selectedOfferAmount.toLocaleString("en-IN")}` });
+          const offerTxt = `${tr("प्रस्ताव", "Offer")}: NPR ${selectedOfferAmount.toLocaleString("en-IN")}`;
+          const msgObj = { id: "m_" + Date.now(), sender: state.user?.name || "You", senderId: state.user?.id || "", text: offerTxt, time: Date.now() };
+          active.messages.push(msgObj);
           persist();
           renderChats();
+          if (window.BH_CLOUD?.sendChatMessage) {
+            window.BH_CLOUD.sendChatMessage(active, msgObj).catch(() => {});
+          }
         });
         document.getElementById("sendMsgForm").addEventListener("submit", (e) => {
           e.preventDefault();
           if (!requireUser()) return;
           const v = document.getElementById("msgInp").value.trim();
           if (!v) return;
-          active.messages.push({ sender: "You", text: v });
-          const autoReply = buildSmartAutoReply(v, active);
+          const msgObj = { id: "m_" + Date.now(), sender: state.user?.name || "You", senderId: state.user?.id || "", text: v, time: Date.now() };
+          active.messages.push(msgObj);
           persist();
           renderChats();
-          setTimeout(() => {
-            active.messages.push({ sender: tr("सहायक (Auto-Reply)", "Assistant (Auto-Reply)"), text: autoReply });
-            persist();
-            if (state.view === "chats") renderChats();
-          }, 550);
+          if (window.BH_CLOUD?.sendChatMessage) {
+            window.BH_CLOUD.sendChatMessage(active, msgObj).catch(() => {});
+          } else {
+            const autoReply = buildSmartAutoReply(v, active);
+            setTimeout(() => {
+              active.messages.push({ sender: tr("सहायक (Auto-Reply)", "Assistant (Auto-Reply)"), text: autoReply, time: Date.now() });
+              persist();
+              if (state.view === "chats") renderChats();
+            }, 550);
+          }
         });
       }
 
@@ -3926,6 +3942,7 @@
         document.getElementById("accAuthBtn").addEventListener("click", () => {
           if (state.user) {
             state.user = null;
+            window.BH_CLOUD?.signOutGoogle?.().catch(() => {});
             persist();
             applyStaticText();
             renderAccount();
@@ -4082,7 +4099,7 @@
       }
 
       function openEditAd(adId) {
-        const ad = state.ads.find((a) => a.id === adId);
+        const ad = state.ads.find((a) => String(a.id) === String(adId));
         if (!ad) return;
         state.editingAdId = ad.id;
         pendingPhotos = [...(ad.images || [])];
@@ -4320,6 +4337,46 @@
         document.getElementById("loginForm").classList.add("hidden");
         applyPendingRef();
       });
+      window.BH_ON_GOOGLE_USER = (gUser) => {
+        if (!gUser || !gUser.email) return;
+        const email = String(gUser.email).trim().toLowerCase();
+        const name = String(gUser.displayName || email.split("@")[0] || "Google User").trim();
+        const isOwner = isOwnerIdentity({ email, name });
+        const userObj = {
+          id: isOwner ? OWNER_ID : ("BH-" + String(gUser.uid || email).replace(/[^a-zA-Z0-9]/g, "").slice(-4).toUpperCase()),
+          uid: gUser.uid || "",
+          name,
+          phone: isOwner ? SUPPORT_PHONE : "",
+          email,
+          provider: "google",
+          isOwner,
+          referredBy: (() => { try { return (localStorage.getItem("bh_pending_ref") || "").trim().toUpperCase(); } catch (_) { return ""; } })(),
+          createdAt: Date.now()
+        };
+        state.user = userObj;
+        if (!state.accounts.some((a) => a.email === email)) state.accounts.push(userObj);
+        addLog(userObj.name, "Signed in with Google");
+        persist();
+        if (window.BH_CLOUD?.saveUser) {
+          window.BH_CLOUD.saveUser(userObj).catch(() => {});
+        }
+        applyStaticText();
+        closeModal("authModal");
+        toast(tr(`स्वागत छ ${name}! Google बाट लगइन सफल भयो।`, `Welcome ${name}! Signed in with Google.`));
+        if (state.view === "account") renderAccount();
+      };
+      document.getElementById("googleSignInBtn")?.addEventListener("click", async () => {
+        if (!window.BH_CLOUD?.signInWithGoogle) {
+          toast(tr("अहिले इन्टरनेट जडान छैन वा Firebase लोड हुँदैछ।", "Internet unavailable or Firebase still loading."));
+          return;
+        }
+        try {
+          await window.BH_CLOUD.signInWithGoogle();
+        } catch (err) {
+          toast(tr("Google लगइन रद्द भयो वा असफल भयो।", "Google sign-in cancelled or failed."));
+        }
+      });
+
       document.getElementById("authTabLogin").addEventListener("click", () => {
         document.getElementById("authTabLogin").classList.add("active");
         document.getElementById("authTabSignup").classList.remove("active");
@@ -4499,7 +4556,20 @@
           if (!isPlanActive()) state.quota.freeUsed = Math.min(FREE_POST_CAP, state.quota.freeUsed + 1);
         }
         if (window.BH_CLOUD?.saveAd) {
-          window.BH_CLOUD.saveAd(adObj).catch(() => {});
+          (async () => {
+            try {
+              if (window.BH_CLOUD.uploadAdPhotos && Array.isArray(adObj.images)) {
+                const cloudUrls = await window.BH_CLOUD.uploadAdPhotos(adObj.id, adObj.images);
+                if (Array.isArray(cloudUrls) && cloudUrls.length) {
+                  adObj.images = cloudUrls;
+                  const idx2 = state.ads.findIndex((a) => String(a.id) === String(adObj.id));
+                  if (idx2 > -1) state.ads[idx2].images = cloudUrls;
+                  persist();
+                }
+              }
+              await window.BH_CLOUD.saveAd(adObj);
+            } catch (_) {}
+          })();
         }
         addLog(state.user.name, state.editingAdId ? `Edited ad #${adObj.id}` : `Posted ad #${adObj.id}`);
         persist();
@@ -4696,6 +4766,45 @@
       }
 
       // Cloud merge helper (available on initial load)
+      window.BH_MERGE_CLOUD_CHATS = (cloudThreads) => {
+        if (!Array.isArray(cloudThreads) || !cloudThreads.length) return;
+        let hasNew = false;
+        cloudThreads.forEach((ct) => {
+          if (!ct || !ct.id) return;
+          let local = state.threads.find((t) => String(t.id) === String(ct.id));
+          if (!local) {
+            local = {
+              id: String(ct.id),
+              type: ct.type || "BUYING",
+              peer: ct.peer || "BazaarHub User",
+              phone: ct.phone || SUPPORT_PHONE,
+              adTitle: ct.adTitle || "Listing",
+              price: Number(ct.price || 0),
+              messages: []
+            };
+            state.threads.unshift(local);
+            hasNew = true;
+          }
+          const existingKeys = new Set((local.messages || []).map((m) => m.id || `${m.sender}:${m.text}`));
+          (ct.messages || []).forEach((m) => {
+            const key = m.id || `${m.sender}:${m.text}`;
+            if (!existingKeys.has(key)) {
+              local.messages.push(m);
+              existingKeys.add(key);
+              if (!state.user || (m.senderId !== state.user.id && m.sender !== "You" && m.sender !== state.user.name)) {
+                hasNew = true;
+              }
+            }
+          });
+          local.messages.sort((a, b) => Number(a.time || 0) - Number(b.time || 0));
+        });
+        if (hasNew) {
+          persist();
+          if (state.view === "chats") renderChats();
+          else document.getElementById("notifDot")?.classList.remove("hidden");
+        }
+      };
+
       window.BH_MERGE_CLOUD_ADS = (cloudAds) => {
         if (!Array.isArray(cloudAds) || !cloudAds.length) return;
         const existingIds = new Set(state.ads.map((a) => String(a.id)));
@@ -4751,7 +4860,7 @@
             applyPendingRef();
             if (!state.user) {
               setTimeout(() => {
-                showToast(tr(
+                toast(tr(
                   `स्वागत छ! तपाईंलाई ${ref} ले निमन्त्रणा पठाउनुभएको छ — नयाँ खाता बनाउँदा कोड आफैं भरिनेछ।`,
                   `Welcome! Invited by ${ref} — the code will auto-fill when you Sign Up.`
                 ));
@@ -4796,45 +4905,48 @@
             const s = getSavedSearches()[Number(chip.getAttribute("data-ss-idx"))];
             if (!s) return;
             state.category = s.category || "All";
-            state.subCategory = "";
-            state.district = s.district || "Kaski";
-            state.search = s.search || "";
-            state.minPrice = s.minPrice || "";
-            state.maxPrice = s.maxPrice || "";
-            const dSel = document.getElementById("districtSelect");
+            state.subCategory = "All";
+            state.district = s.district || "All Nepal";
+            const dSel = document.getElementById("locationSelect");
             if (dSel) dSel.value = state.district;
             const si = document.getElementById("searchInput");
-            if (si) si.value = state.search;
+            if (si) si.value = s.search || "";
+            const clr = document.getElementById("clearSearchBtn");
+            if (clr) clr.classList.toggle("hidden", !(s.search || ""));
             const minI = document.getElementById("minPriceInp");
-            if (minI) minI.value = state.minPrice;
+            if (minI) minI.value = s.minPrice || "";
             const maxI = document.getElementById("maxPriceInp");
-            if (maxI) maxI.value = state.maxPrice;
+            if (maxI) maxI.value = s.maxPrice || "";
             renderCategories();
             renderSubCategories();
             renderListings();
-            showToast(tr("सेभ गरिएको खोज लागू भयो!", "Saved search applied!"));
+            toast(tr("सेभ गरिएको खोज लागू भयो!", "Saved search applied!"));
           });
         });
       }
       document.getElementById("saveSearchBtn")?.addEventListener("click", () => {
+        const qVal = (document.getElementById("searchInput")?.value || "").trim();
+        const minVal = (document.getElementById("minPriceInp")?.value || "").trim();
+        const maxVal = (document.getElementById("maxPriceInp")?.value || "").trim();
         const parts = [];
-        if (state.district) parts.push(state.district);
+        if (state.district && state.district !== "All Nepal") parts.push(state.district);
         if (state.category && state.category !== "All") parts.push(state.category);
-        if (state.search) parts.push(`"${state.search.slice(0, 16)}"`);
-        if (state.maxPrice) parts.push(`≤ ${state.maxPrice}`);
+        if (qVal) parts.push(`"${qVal.slice(0, 16)}"`);
+        if (minVal) parts.push(`≥ ${minVal}`);
+        if (maxVal) parts.push(`≤ ${maxVal}`);
         const label = parts.join(" • ") || tr("सबै विज्ञापन", "All Ads");
         const list = getSavedSearches().filter((x) => x.label !== label);
         list.unshift({
           label,
           category: state.category || "All",
-          district: state.district || "Kaski",
-          search: state.search || "",
-          minPrice: state.minPrice || "",
-          maxPrice: state.maxPrice || ""
+          district: state.district || "All Nepal",
+          search: qVal,
+          minPrice: minVal,
+          maxPrice: maxVal
         });
         setSavedSearches(list);
         renderSavedSearches();
-        showToast(tr("खोज सेभ भयो! अब १-क्लिकमा फेरि हेर्न सक्नुहुन्छ।", "Search saved! Tap the chip anytime to re-apply."));
+        toast(tr("खोज सेभ भयो! अब १-क्लिकमा फेरि हेर्न सक्नुहुन्छ।", "Search saved! Tap the chip anytime to re-apply."));
       });
 
       function renderRecentAds() {
@@ -4847,7 +4959,7 @@
         if (!sec || !bar) return;
         let ids = [];
         try { ids = JSON.parse(localStorage.getItem("bh_recent_ads") || "[]"); } catch (_) {}
-        const ads = ids.map((id) => state.ads.find((a) => a.id === id)).filter(Boolean);
+        const ads = ids.map((id) => state.ads.find((a) => String(a.id) === String(id))).filter(Boolean);
         if (!ads.length) { sec.classList.add("hidden"); bar.innerHTML = ""; return; }
         sec.classList.remove("hidden");
         bar.innerHTML = ads.map((ad) => {
@@ -4924,15 +5036,106 @@
               priceType: ad.priceType || "Negotiable",
               district: ad.district || "",
               city: ad.city || "",
+              ward: ad.ward || "",
+              place: ad.place || "",
+              lat: Number(ad.lat || 28.209),
+              lng: Number(ad.lng || 83.985),
+              specs: ad.specs || {},
               desc: ad.desc || "",
               seller: ad.seller || "",
               phone: ad.phone || "",
               ownerId: ad.ownerId || "",
+              ownerUid: fb.auth?.currentUser?.uid || ad.ownerUid || "",
               featured: Boolean(ad.featured),
               sold: Boolean(ad.sold),
+              images: Array.isArray(ad.images) ? ad.images.filter((u) => typeof u === "string" && u.startsWith("https://")) : [],
               updatedAt: Date.now()
             };
             await fb.setDoc(fb.doc(db, "ads", String(ad.id)), payload, { merge: true });
+          },
+          async uploadAdPhotos(adId, images) {
+            if (!fb.storage || !fb.ref || !fb.uploadBytes || !fb.getDownloadURL) return images;
+            const out = [];
+            for (let i = 0; i < Math.min(images.length, 4); i++) {
+              const src = images[i];
+              if (typeof src !== "string") continue;
+              if (src.startsWith("https://")) { out.push(src); continue; }
+              if (src.startsWith("data:image/")) {
+                try {
+                  const res = await fetch(src);
+                  const blob = await res.blob();
+                  const stRef = fb.ref(fb.storage, `ads/${String(adId)}/img_${i}_${Date.now()}.jpg`);
+                  await fb.uploadBytes(stRef, blob);
+                  const url = await fb.getDownloadURL(stRef);
+                  out.push(url);
+                } catch (_) {
+                  out.push(src);
+                }
+              }
+            }
+            return out;
+          },
+          async sendChatMessage(thread, msg) {
+            if (!thread || !thread.id || !msg) return;
+            const tid = String(thread.id);
+            await fb.setDoc(fb.doc(db, "chats", tid), {
+              id: tid,
+              peer: String(thread.peer || ""),
+              phone: String(thread.phone || ""),
+              adTitle: String(thread.adTitle || ""),
+              price: Number(thread.price || 0),
+              type: String(thread.type || "BUYING"),
+              updatedAt: Date.now()
+            }, { merge: true });
+            const mid = String(msg.id || ("m_" + Date.now()));
+            await fb.setDoc(fb.doc(db, "chats", tid, "messages", mid), {
+              id: mid,
+              sender: String(msg.sender || "User"),
+              senderId: String(msg.senderId || ""),
+              text: String(msg.text || ""),
+              time: Number(msg.time || Date.now())
+            }, { merge: true });
+          },
+          async signInWithGoogle() {
+            const authMod = await import("https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js");
+            const provider = new authMod.GoogleAuthProvider();
+            provider.setCustomParameters({ prompt: "select_account" });
+            try {
+              const res = await authMod.signInWithPopup(fb.auth, provider);
+              if (res?.user && typeof window.BH_ON_GOOGLE_USER === "function") {
+                window.BH_ON_GOOGLE_USER(res.user);
+              }
+            } catch (err) {
+              if (err?.code === "auth/popup-blocked" || err?.code === "auth/operation-not-supported-in-this-environment") {
+                await authMod.signInWithRedirect(fb.auth, provider);
+              } else {
+                throw err;
+              }
+            }
+          },
+          async signOutGoogle() {
+            if (fb.signOut && fb.auth) await fb.signOut(fb.auth);
+          },
+          async syncChats() {
+            const snap = await fb.getDocs(fb.collection(db, "chats"));
+            const threads = [];
+            for (const docSnap of snap.docs) {
+              const d = docSnap.data();
+              if (!d || !d.id) continue;
+              const msgs = [];
+              try {
+                const mSnap = await fb.getDocs(fb.collection(db, "chats", String(d.id), "messages"));
+                mSnap.forEach((ms) => {
+                  const md = ms.data();
+                  if (md && md.text) msgs.push(md);
+                });
+              } catch (_) {}
+              msgs.sort((a, b) => Number(a.time || 0) - Number(b.time || 0));
+              threads.push({ ...d, messages: msgs });
+            }
+            if (typeof window.BH_MERGE_CLOUD_CHATS === "function") {
+              window.BH_MERGE_CLOUD_CHATS(threads);
+            }
           },
           async saveUser(u) {
             if (!u || !u.id) return;
@@ -4942,7 +5145,9 @@
               phone: String(u.phone || ""),
               email: String(u.email || "").toLowerCase(),
               passHash: String(u.passHash || ""),
+              uid: String(u.uid || fb.auth?.currentUser?.uid || ""),
               isOwner: Boolean(u.isOwner),
+              referredBy: String(u.referredBy || ""),
               createdAt: u.createdAt || Date.now(),
               updatedAt: Date.now()
             };
@@ -4968,6 +5173,15 @@
             return matched;
           }
         };
+        if (fb.auth) {
+          try {
+            const authMod = await import("https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js");
+            const redir = await authMod.getRedirectResult(fb.auth);
+            if (redir?.user && typeof window.BH_ON_GOOGLE_USER === "function") {
+              window.BH_ON_GOOGLE_USER(redir.user);
+            }
+          } catch (_) {}
+        }
         const snap = await fb.getDocs(fb.collection(db, "ads"));
         const cloudAds = [];
         snap.forEach((docSnap) => {
@@ -4977,6 +5191,12 @@
         if (typeof window.BH_MERGE_CLOUD_ADS === "function") {
           window.BH_MERGE_CLOUD_ADS(cloudAds);
         }
+        window.BH_CLOUD.syncChats().catch(() => {});
+        setInterval(() => {
+          if (document.visibilityState === "visible" && window.BH_CLOUD?.syncChats) {
+            window.BH_CLOUD.syncChats().catch(() => {});
+          }
+        }, 8000);
       } catch (err) {
         console.info("BazaarHub: Local mode active.", err?.message || "");
       }
