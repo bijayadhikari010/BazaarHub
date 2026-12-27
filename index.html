@@ -4782,20 +4782,35 @@
       function detectInstallEnv() {
         const ua = navigator.userAgent || "";
         const isIOS = /iPhone|iPad|iPod/i.test(ua);
+        const isAndroid = /Android/i.test(ua);
         const isInApp = /FBAN|FBAV|Instagram|Line|WhatsApp|Messenger|TikTok/i.test(ua);
-        return { isIOS, isInApp };
+        return { isIOS, isAndroid, isInApp };
       }
 
       function openInstallGuide() {
-        const { isIOS, isInApp } = detectInstallEnv();
+        const { isIOS, isAndroid, isInApp } = detectInstallEnv();
         const titleEl = document.getElementById("installGuideTitle");
         const subEl = document.getElementById("installGuideSub");
         const stepsEl = document.getElementById("installGuideSteps");
         const actionBtn = document.getElementById("installModalActionBtn");
+        const apkBtn = document.getElementById("installApkBtn");
         if (!titleEl || !stepsEl) return;
 
-        titleEl.textContent = tr("BazaarHub एप इन्स्टल गर्नुहोस्", "Install BazaarHub App");
-        if (deferredInstallPrompt) {
+        titleEl.textContent = tr("BazaarHub एप डाउनलोड / इन्स्टल", "Download / Install BazaarHub");
+        if (apkBtn) {
+          apkBtn.style.display = (isAndroid || !isIOS) ? "inline-flex" : "none";
+          apkBtn.textContent = tr("⬇ BazaarHub.apk डाउनलोड गर्नुहोस् (2.8 MB)", "⬇ Download BazaarHub.apk (2.8 MB)");
+        }
+        if (isAndroid && !isInApp) {
+          subEl.textContent = tr("तलको हरियो बटन थिचेर सिधै APK डाउनलोड गर्नुहोस् वा Chrome बाट १-ट्यापमा इन्स्टल गर्नुहोस्।", "Tap the green button to download the APK directly, or install in 1 tap via Chrome.");
+          stepsEl.innerHTML = tr("✓ सुरक्षित र छिटो (भाइरस-मुक्त)<br>✓ डाउनलोड पछि <b>BazaarHub.apk</b> ट्याप गरी Install गर्नुहोस्<br>✓ पुरानै Login ID सँगै खुल्छ", "✓ Safe & fast (virus-free)<br>✓ After download, tap <b>BazaarHub.apk</b> to install<br>✓ Keeps your same login ID");
+          if (deferredInstallPrompt) {
+            actionBtn.style.display = "inline-flex";
+            actionBtn.textContent = tr("↓ Chrome बाट सिधै Install", "↓ Quick Install via Chrome");
+          } else {
+            actionBtn.style.display = "none";
+          }
+        } else if (deferredInstallPrompt) {
           subEl.textContent = tr("तलको बटन थिच्नुहोस् — सिधै होम स्क्रिनमा इन्स्टल हुन्छ।", "Tap the button below to install directly to your home screen.");
           stepsEl.innerHTML = tr("✓ सुरक्षित र छिटो (भाइरस-मुक्त)<br>✓ फोनको मेमोरी थोरै मात्र लिन्छ<br>✓ पुरानै Login ID सँगै खुल्छ", "✓ Safe & fast (virus-free)<br>✓ Uses minimal phone storage<br>✓ Keeps your same login ID");
           actionBtn.style.display = "inline-flex";
@@ -4816,7 +4831,12 @@
         openModal("installGuideModal");
       }
 
-      async function triggerInstall() {
+      async function triggerInstall(forcePrompt = false) {
+        const { isAndroid } = detectInstallEnv();
+        if (isAndroid && !forcePrompt) {
+          openInstallGuide();
+          return;
+        }
         const promptEv = deferredInstallPrompt || window.__bhInstallPrompt;
         if (promptEv) {
           try {
@@ -4834,8 +4854,8 @@
         openInstallGuide();
       }
 
-      document.getElementById("bannerInstallBtn")?.addEventListener("click", triggerInstall);
-      document.getElementById("installModalActionBtn")?.addEventListener("click", triggerInstall);
+      document.getElementById("bannerInstallBtn")?.addEventListener("click", () => triggerInstall(false));
+      document.getElementById("installModalActionBtn")?.addEventListener("click", () => triggerInstall(true));
       if (!isStandalone && installBtn) {
         installBtn.classList.remove("hidden");
         window.addEventListener("beforeinstallprompt", (e) => {
@@ -4857,7 +4877,7 @@
           closeModal("installGuideModal");
           toast(tr("BazaarHub एप सुरक्षित रूपमा इन्स्टल भयो!", "BazaarHub app installed safely!"));
         });
-        installBtn.addEventListener("click", triggerInstall);
+        installBtn.addEventListener("click", () => triggerInstall(false));
       }
 
       // Cloud merge helper (available on initial load)
@@ -5312,7 +5332,8 @@
       <h3 id="installGuideTitle" style="margin:0 0 6px;font-size:1.15rem;">BazaarHub App Install</h3>
       <p id="installGuideSub" style="margin:0 0 14px;font-size:0.86rem;color:var(--muted);line-height:1.45;"></p>
       <div id="installGuideSteps" style="text-align:left;background:var(--surface-2, #f1f5f9);border-radius:12px;padding:12px 14px;font-size:0.88rem;line-height:1.65;margin-bottom:14px;"></div>
-      <button type="button" class="btn btn-primary" id="installModalActionBtn" style="width:100%;justify-content:center;padding:11px;font-size:0.95rem;">↓ Install Now</button>
+      <a href="./BazaarHub.apk" download="BazaarHub.apk" class="btn btn-primary" id="installApkBtn" style="width:100%;justify-content:center;padding:12px;font-size:0.95rem;text-decoration:none;background:#16a34a;border-color:#15803d;color:#fff;margin-bottom:8px;display:none;">⬇ Download BazaarHub.apk (2.8 MB)</a>
+      <button type="button" class="btn btn-primary" id="installModalActionBtn" style="width:100%;justify-content:center;padding:11px;font-size:0.95rem;">↓ Install App</button>
       <button type="button" class="btn btn-secondary" data-close-modal="installGuideModal" style="width:100%;justify-content:center;margin-top:8px;">OK</button>
     </div>
   </div>
