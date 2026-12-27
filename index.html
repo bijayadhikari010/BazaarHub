@@ -1932,6 +1932,13 @@
       filter: brightness(1.06);
     }
   </style>
+  <script>
+    window.__bhInstallPrompt = null;
+    window.addEventListener("beforeinstallprompt", function (e) {
+      e.preventDefault();
+      window.__bhInstallPrompt = e;
+    });
+  </script>
 </head>
 <body>
   <div class="bh-toast" id="bhToast" role="status" aria-live="polite"></div>
@@ -4766,42 +4773,91 @@
       }
 
       // Safe PWA Install App button (shows ONLY in website mode, hidden in installed app mode)
-      let deferredInstallPrompt = null;
+      let deferredInstallPrompt = window.__bhInstallPrompt || null;
       const installBtn = document.getElementById("installAppBtn");
       const isStandalone = window.matchMedia("(display-mode: standalone)").matches || window.navigator.standalone === true;
       document.body.classList.toggle("app-mode", isStandalone);
       document.body.classList.toggle("web-mode", !isStandalone);
-      document.getElementById("bannerInstallBtn")?.addEventListener("click", () => {
-        installBtn?.click();
-      });
+
+      function detectInstallEnv() {
+        const ua = navigator.userAgent || "";
+        const isIOS = /iPhone|iPad|iPod/i.test(ua);
+        const isInApp = /FBAN|FBAV|Instagram|Line|WhatsApp|Messenger|TikTok/i.test(ua);
+        return { isIOS, isInApp };
+      }
+
+      function openInstallGuide() {
+        const { isIOS, isInApp } = detectInstallEnv();
+        const titleEl = document.getElementById("installGuideTitle");
+        const subEl = document.getElementById("installGuideSub");
+        const stepsEl = document.getElementById("installGuideSteps");
+        const actionBtn = document.getElementById("installModalActionBtn");
+        if (!titleEl || !stepsEl) return;
+
+        titleEl.textContent = tr("BazaarHub एप इन्स्टल गर्नुहोस्", "Install BazaarHub App");
+        if (deferredInstallPrompt) {
+          subEl.textContent = tr("तलको बटन थिच्नुहोस् — सिधै होम स्क्रिनमा इन्स्टल हुन्छ।", "Tap the button below to install directly to your home screen.");
+          stepsEl.innerHTML = tr("✓ सुरक्षित र छिटो (भाइरस-मुक्त)<br>✓ फोनको मेमोरी थोरै मात्र लिन्छ<br>✓ पुरानै Login ID सँगै खुल्छ", "✓ Safe & fast (virus-free)<br>✓ Uses minimal phone storage<br>✓ Keeps your same login ID");
+          actionBtn.style.display = "inline-flex";
+          actionBtn.textContent = tr("↓ अहिले इन्स्टल गर्नुहोस्", "↓ Install Now");
+        } else if (isInApp) {
+          subEl.textContent = tr("सिधै इन्स्टल गर्न पहिला Chrome ब्राउजरमा खोल्नुहोस्।", "Open this page in Chrome first for 1-tap install.");
+          stepsEl.innerHTML = tr("1️⃣ माथि दायाँको <b>⋮</b> वा <b>•••</b> थिच्नुहोस्<br>2️⃣ <b>Open in Chrome / External browser</b> छान्नुहोस्<br>3️⃣ अनि हरियो <b>↓ Install</b> बटन थिच्नुहोस्", "1️⃣ Tap <b>⋮</b> or <b>•••</b> at top right<br>2️⃣ Choose <b>Open in Chrome / Browser</b><br>3️⃣ Then tap the green <b>↓ Install</b> button");
+          actionBtn.style.display = "none";
+        } else if (isIOS) {
+          subEl.textContent = tr("iPhone / Safari मा २ स्टेपमा होम स्क्रिनमा राख्नुहोस्:", "Add to your iPhone Home Screen in 2 easy steps:");
+          stepsEl.innerHTML = tr("1️⃣ तलको <b>Share (↑)</b> बटन थिच्नुहोस्<br>2️⃣ <b>Add to Home Screen</b> छान्नुहोस्", "1️⃣ Tap the <b>Share (↑)</b> button below<br>2️⃣ Tap <b>Add to Home Screen</b>");
+          actionBtn.style.display = "none";
+        } else {
+          subEl.textContent = tr("यो ब्राउजरमा एकचोटि मात्र यसरी इन्स्टल गर्नुहोस्:", "Just 2 quick taps in Chrome:");
+          stepsEl.innerHTML = tr("1️⃣ माथि दायाँको <b>⋮</b> (तीन थोप्ला) थिच्नुहोस्<br>2️⃣ <b>Install app</b> वा <b>Add to Home screen</b> थिच्नुहोस्", "1️⃣ Tap <b>⋮</b> at the top right corner<br>2️⃣ Tap <b>Install app</b> (or <b>Add to Home screen</b>)");
+          actionBtn.style.display = "none";
+        }
+        openModal("installGuideModal");
+      }
+
+      async function triggerInstall() {
+        const promptEv = deferredInstallPrompt || window.__bhInstallPrompt;
+        if (promptEv) {
+          try {
+            promptEv.prompt();
+            const choice = await promptEv.userChoice;
+            deferredInstallPrompt = null;
+            window.__bhInstallPrompt = null;
+            if (choice?.outcome === "accepted") {
+              closeModal("installGuideModal");
+              toast(tr("BazaarHub एप इन्स्टल हुँदैछ!", "Installing BazaarHub app..."));
+            }
+            return;
+          } catch (_) {}
+        }
+        openInstallGuide();
+      }
+
+      document.getElementById("bannerInstallBtn")?.addEventListener("click", triggerInstall);
+      document.getElementById("installModalActionBtn")?.addEventListener("click", triggerInstall);
       if (!isStandalone && installBtn) {
         installBtn.classList.remove("hidden");
         window.addEventListener("beforeinstallprompt", (e) => {
           e.preventDefault();
           deferredInstallPrompt = e;
+          window.__bhInstallPrompt = e;
           installBtn.classList.remove("hidden");
         });
         window.matchMedia("(display-mode: standalone)").addEventListener?.("change", (ev) => {
-        document.body.classList.toggle("app-mode", ev.matches);
-        document.body.classList.toggle("web-mode", !ev.matches);
-        applyStaticText();
-      });
-      window.addEventListener("appinstalled", () => {
-        document.body.classList.add("app-mode");
-        document.body.classList.remove("web-mode");
+          document.body.classList.toggle("app-mode", ev.matches);
+          document.body.classList.toggle("web-mode", !ev.matches);
+        });
+        window.addEventListener("appinstalled", () => {
+          document.body.classList.add("app-mode");
+          document.body.classList.remove("web-mode");
           deferredInstallPrompt = null;
+          window.__bhInstallPrompt = null;
           installBtn.classList.add("hidden");
+          closeModal("installGuideModal");
           toast(tr("BazaarHub एप सुरक्षित रूपमा इन्स्टल भयो!", "BazaarHub app installed safely!"));
         });
-        installBtn.addEventListener("click", async () => {
-          if (deferredInstallPrompt) {
-            deferredInstallPrompt.prompt();
-            await deferredInstallPrompt.userChoice;
-            deferredInstallPrompt = null;
-          } else {
-            toast(tr("ब्राउजरको मेनु (⋮) खोलेर 'Add to Home screen / Install app' थिच्नुहोस् — सुरक्षित र भाइरस-मुक्त!", "Open browser menu (⋮) and tap 'Install app / Add to Home screen' — safe & virus-free!"));
-          }
-        });
+        installBtn.addEventListener("click", triggerInstall);
       }
 
       // Cloud merge helper (available on initial load)
@@ -5245,6 +5301,21 @@
       }
     })();
   </script>
+
+  
+  <div class="modal-backdrop" id="installGuideModal" role="dialog" aria-modal="true" aria-labelledby="installGuideTitle">
+    <div class="modal-card" style="max-width:380px;text-align:center;padding:22px 18px;">
+      <div style="display:flex;justify-content:flex-end;margin:-6px -4px 0 0;">
+        <button type="button" class="icon-btn" data-close-modal="installGuideModal" aria-label="Close">✕</button>
+      </div>
+      <img src="icon-192.png" alt="BazaarHub Nepal" style="width:72px;height:72px;border-radius:18px;box-shadow:0 6px 18px rgba(11,79,156,0.18);margin:2px auto 12px;display:block;" />
+      <h3 id="installGuideTitle" style="margin:0 0 6px;font-size:1.15rem;">BazaarHub App Install</h3>
+      <p id="installGuideSub" style="margin:0 0 14px;font-size:0.86rem;color:var(--muted);line-height:1.45;"></p>
+      <div id="installGuideSteps" style="text-align:left;background:var(--surface-2, #f1f5f9);border-radius:12px;padding:12px 14px;font-size:0.88rem;line-height:1.65;margin-bottom:14px;"></div>
+      <button type="button" class="btn btn-primary" id="installModalActionBtn" style="width:100%;justify-content:center;padding:11px;font-size:0.95rem;">↓ Install Now</button>
+      <button type="button" class="btn btn-secondary" data-close-modal="installGuideModal" style="width:100%;justify-content:center;margin-top:8px;">OK</button>
+    </div>
+  </div>
 
   <button type="button" class="bh-scroll-top" id="scrollTopBtn" aria-label="Scroll to top">↑</button>
 </body>
