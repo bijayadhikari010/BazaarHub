@@ -3426,11 +3426,13 @@
         });
         container.querySelectorAll("[data-boost-ad]").forEach((btn) => {
           btn.addEventListener("click", () => {
-            const ad = state.ads.find((a) => a.id === Number(btn.getAttribute("data-boost-ad")));
+            const ad = state.ads.find((a) => String(a.id) === String(btn.getAttribute("data-boost-ad")));
             if (!ad) return;
             if (state.quota.boosts <= 0) { renderPlans(); openModal("promoModal"); toast(tr("बूस्ट बाँकी छैन; प्याकेज छान्नुहोस्।", "No boosts left; pick a plan.")); return; }
             state.quota.boosts -= 1;
             ad.featured = true;
+            ad.updatedAt = Date.now();
+            if (window.BH_CLOUD?.saveAd) window.BH_CLOUD.saveAd(ad).catch(() => {});
             persist();
             renderStatStrip();
             renderListings();
@@ -3440,9 +3442,11 @@
         });
         container.querySelectorAll("[data-sold-ad]").forEach((btn) => {
           btn.addEventListener("click", () => {
-            const ad = state.ads.find((a) => a.id === Number(btn.getAttribute("data-sold-ad")));
+            const ad = state.ads.find((a) => String(a.id) === String(btn.getAttribute("data-sold-ad")));
             if (!ad) return;
             ad.sold = !ad.sold;
+            ad.updatedAt = Date.now();
+            if (window.BH_CLOUD?.saveAd) window.BH_CLOUD.saveAd(ad).catch(() => {});
             persist();
             renderListings();
             renderMyAds();
@@ -4550,17 +4554,44 @@
         document.getElementById("postCatStep").classList.remove("hidden");
       });
       document.getElementById("adDistrictSel").addEventListener("change", (e) => populateCities(e.target.value));
-      document.getElementById("adFileInput").addEventListener("change", (e) => {
-        const files = Array.from(e.target.files || []).slice(0, 4 - pendingPhotos.length);
-        files.forEach((f) => {
+      function compressPhotoFile(file, maxDim = 640, quality = 0.62) {
+        return new Promise((resolve) => {
           const reader = new FileReader();
           reader.onload = () => {
-            if (typeof reader.result === "string" && pendingPhotos.length < 4) {
-              pendingPhotos.push(reader.result);
-              renderPhotoStrip();
-            }
+            const raw = typeof reader.result === "string" ? reader.result : "";
+            if (!raw.startsWith("data:image/")) { resolve(raw); return; }
+            const img = new Image();
+            img.onload = () => {
+              let w = img.width, h = img.height;
+              if (w > maxDim || h > maxDim) {
+                if (w >= h) { h = Math.round((h * maxDim) / w); w = maxDim; }
+                else { w = Math.round((w * maxDim) / h); h = maxDim; }
+              }
+              const canvas = document.createElement("canvas");
+              canvas.width = w; canvas.height = h;
+              const ctx = canvas.getContext("2d");
+              ctx.drawImage(img, 0, 0, w, h);
+              try {
+                resolve(canvas.toDataURL("image/jpeg", quality));
+              } catch (_) {
+                resolve(raw);
+              }
+            };
+            img.onerror = () => resolve(raw);
+            img.src = raw;
           };
-          reader.readAsDataURL(f);
+          reader.onerror = () => resolve("");
+          reader.readAsDataURL(file);
+        });
+      }
+      document.getElementById("adFileInput").addEventListener("change", (e) => {
+        const files = Array.from(e.target.files || []).slice(0, 4 - pendingPhotos.length);
+        files.forEach(async (f) => {
+          const compressed = await compressPhotoFile(f);
+          if (compressed && pendingPhotos.length < 4) {
+            pendingPhotos.push(compressed);
+            renderPhotoStrip();
+          }
         });
       });
       document.getElementById("clearDraftBtn").addEventListener("click", () => {
@@ -4576,7 +4607,7 @@
         const coords = DISTRICTS[dist] || [28.209, 83.985];
         const pt = document.getElementById("adPriceType").value;
         const adObj = {
-          id: state.editingAdId || Math.floor(2000 + Math.random() * 7999),
+          id: state.editingAdId || Math.floor(100000 + (Date.now() % 899999) + Math.random() * 999),
           title: document.getElementById("adTitleInp").value.trim(),
           subCategory: document.getElementById("adSubInp").value.trim(),
           priceType: pt,
@@ -4591,6 +4622,7 @@
           seller: state.user.name, ownerId: state.user.id,
           featured: false, sold: false,
           specs: collectCategorySpecs(),
+          updatedAt: Date.now(),
           images: pendingPhotos.length ? [...pendingPhotos] : [STARTER_IMAGES.car]
         };
 
@@ -4604,17 +4636,16 @@
         if (window.BH_CLOUD?.saveAd) {
           (async () => {
             try {
-              if (window.BH_CLOUD.uploadAdPhotos && Array.isArray(adObj.images)) {
-                const cloudUrls = await window.BH_CLOUD.uploadAdPhotos(adObj.id, adObj.images);
-                if (Array.isArray(cloudUrls) && cloudUrls.length) {
-                  adObj.images = cloudUrls;
-                  const idx2 = state.ads.findIndex((a) => String(a.id) === String(adObj.id));
-                  if (idx2 > -1) state.ads[idx2].images = cloudUrls;
-                  persist();
-                }
-              }
               await window.BH_CLOUD.saveAd(adObj);
-            } catch (_) {}
+              toast(tr("✓ विज्ञापन सबै प्रयोगकर्तालाई लाइभ देखियो!", "✓ Live for all users!"));
+            } catch (err) {
+              const code = String(err?.code || err?.message || "");
+              if (code.includes("permission") || code.includes("insufficient") || !window.BH_CLOUD.isAuthed?.()) {
+                toast(tr("अरूलाई देखाउन Account बाट Google Sign-In गर्नुहोस्।", "Sign in with Google in Account to sync ads to everyone."));
+              } else {
+                toast(tr("क्लाउड सेभमा समस्या आयो: पुन: प्रयास गर्नुहोस्।", "Cloud sync failed; please try again."));
+              }
+            }
           })();
         }
         addLog(state.user.name, state.editingAdId ? `Edited ad #${adObj.id}` : `Posted ad #${adObj.id}`);
@@ -4908,19 +4939,34 @@
       };
 
       window.BH_MERGE_CLOUD_ADS = (cloudAds) => {
-        if (!Array.isArray(cloudAds) || !cloudAds.length) return;
-        const existingIds = new Set(state.ads.map((a) => String(a.id)));
-        let added = 0;
-        cloudAds.forEach((ad) => {
-          if (ad && ad.id && !existingIds.has(String(ad.id))) {
-            state.ads.unshift(ad);
-            added++;
+        if (!Array.isArray(cloudAds)) return;
+        let changed = 0;
+        cloudAds.forEach((cad) => {
+          if (!cad || !cad.id || !cad.title) return;
+          const idx = state.ads.findIndex((a) => String(a.id) === String(cad.id));
+          if (idx === -1) {
+            state.ads.unshift(cad);
+            changed++;
+          } else {
+            const local = state.ads[idx];
+            const cTime = Number(cad.updatedAt || 0);
+            const lTime = Number(local.updatedAt || 0);
+            if (cTime > lTime || (!local.images?.length && cad.images?.length)) {
+              state.ads[idx] = {
+                ...local,
+                ...cad,
+                images: (Array.isArray(cad.images) && cad.images.length) ? cad.images : (local.images || [])
+              };
+              changed++;
+            }
           }
         });
-        if (added > 0) {
+        if (changed > 0) {
+          state.ads.sort((a, b) => Number(b.updatedAt || 0) - Number(a.updatedAt || 0));
           persist();
           renderStatStrip();
           renderListings();
+          if (state.view === "myAds") renderMyAds();
         }
       };
 
@@ -5128,6 +5174,18 @@
         }
         window.BH_CLOUD = {
           connected: true,
+          isAuthed() { return Boolean(fb.auth?.currentUser); },
+          async syncAds() {
+            const snap = await fb.getDocs(fb.collection(db, "ads"));
+            const cloudAds = [];
+            snap.forEach((docSnap) => {
+              const data = docSnap.data();
+              if (data && data.title) cloudAds.push(data);
+            });
+            if (typeof window.BH_MERGE_CLOUD_ADS === "function") {
+              window.BH_MERGE_CLOUD_ADS(cloudAds);
+            }
+          },
           async saveAd(ad) {
             const payload = {
               id: ad.id,
@@ -5150,7 +5208,19 @@
               ownerUid: fb.auth?.currentUser?.uid || ad.ownerUid || "",
               featured: Boolean(ad.featured),
               sold: Boolean(ad.sold),
-              images: Array.isArray(ad.images) ? ad.images.filter((u) => typeof u === "string" && u.startsWith("https://")) : [],
+              images: Array.isArray(ad.images) ? (() => {
+                const out = [];
+                let totalLen = 0;
+                for (const u of ad.images) {
+                  if (typeof u !== "string") continue;
+                  if (u.startsWith("https://")) { out.push(u); continue; }
+                  if (u.startsWith("data:image/") && totalLen + u.length < 720000 && out.length < 3) {
+                    out.push(u);
+                    totalLen += u.length;
+                  }
+                }
+                return out;
+              })() : [],
               updatedAt: Date.now()
             };
             await fb.setDoc(fb.doc(db, "ads", String(ad.id)), payload, { merge: true });
@@ -5288,19 +5358,12 @@
             }
           } catch (_) {}
         }
-        const snap = await fb.getDocs(fb.collection(db, "ads"));
-        const cloudAds = [];
-        snap.forEach((docSnap) => {
-          const data = docSnap.data();
-          if (data && data.title) cloudAds.push(data);
-        });
-        if (typeof window.BH_MERGE_CLOUD_ADS === "function") {
-          window.BH_MERGE_CLOUD_ADS(cloudAds);
-        }
+        window.BH_CLOUD.syncAds().catch(() => {});
         window.BH_CLOUD.syncChats().catch(() => {});
         setInterval(() => {
-          if (document.visibilityState === "visible" && window.BH_CLOUD?.syncChats) {
-            window.BH_CLOUD.syncChats().catch(() => {});
+          if (document.visibilityState === "visible") {
+            window.BH_CLOUD?.syncAds?.().catch(() => {});
+            window.BH_CLOUD?.syncChats?.().catch(() => {});
           }
         }, 8000);
       } catch (err) {
