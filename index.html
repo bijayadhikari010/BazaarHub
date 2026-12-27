@@ -813,7 +813,7 @@
 
     .ad-footer {
       border-top: 1px solid var(--border);
-      padding: 8px 12px;
+      padding: 8px 10px;
       display: flex;
       align-items: center;
       justify-content: space-between;
@@ -821,6 +821,21 @@
       font-size: 0.72rem;
       color: var(--muted);
       flex-wrap: wrap;
+    }
+    .ad-manage-actions {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 4px;
+      width: 100%;
+    }
+    .ad-manage-actions .btn {
+      padding: 6px 2px;
+      font-size: 0.72rem;
+      min-width: 0;
+      width: 100%;
+      justify-content: center;
+      border-radius: 8px;
+      white-space: nowrap;
     }
 
     /* Safety Note */
@@ -3373,11 +3388,11 @@
             <div class="ad-footer">
               <span>${esc(ad.category)}</span>
               ${showManage && canManage(ad) ? `
-                <div style="display:flex;gap:4px;">
-                  <button type="button" class="btn btn-secondary btn-sm" data-boost-ad="${ad.id}" title="Boost">⚡</button>
-                  <button type="button" class="btn btn-secondary btn-sm" data-sold-ad="${ad.id}">${ad.sold ? tr("खुला", "Open") : tr("बिक्री", "Sold")}</button>
-                  <button type="button" class="btn btn-secondary btn-sm" data-edit-ad="${ad.id}" title="Edit">✏️</button>
-                  <button type="button" class="btn btn-danger btn-sm" data-del-ad="${ad.id}" title="Delete">🗑</button>
+                <div class="ad-manage-actions">
+                  <button type="button" class="btn btn-secondary btn-sm" data-boost-ad="${ad.id}" title="${tr("बूस्ट", "Boost")}">⚡</button>
+                  <button type="button" class="btn btn-secondary btn-sm" data-sold-ad="${ad.id}" title="${ad.sold ? tr("उपलब्ध", "Available") : tr("बिक्री भयो", "Sold")}">${ad.sold ? "↺" : "✓"}</button>
+                  <button type="button" class="btn btn-secondary btn-sm" data-edit-ad="${ad.id}" title="${tr("सम्पादन", "Edit")}">✏️</button>
+                  <button type="button" class="btn btn-danger btn-sm" data-del-ad="${ad.id}" title="${tr("मेटाउनुहोस्", "Delete")}">🗑</button>
                 </div>
               ` : `<span>${esc(ad.seller)}</span>`}
             </div>
@@ -3431,11 +3446,15 @@
         });
         container.querySelectorAll("[data-del-ad]").forEach((btn) => {
           btn.addEventListener("click", () => {
-            const id = Number(btn.getAttribute("data-del-ad"));
+            const id = btn.getAttribute("data-del-ad");
             askConfirm(tr("विज्ञापन मेटाउने?", "Delete listing?"), tr("यो विज्ञापन स्थायी रूपमा मेटाइनेछ।", "This listing will be permanently removed."), () => {
-              state.ads = state.ads.filter((a) => a.id !== id);
-              state.savedIds = state.savedIds.filter((x) => x !== id);
+              state.ads = state.ads.filter((a) => String(a.id) !== String(id));
+              state.savedIds = state.savedIds.filter((x) => String(x) !== String(id));
+              if (window.BH_CLOUD?.deleteAd) {
+                window.BH_CLOUD.deleteAd(id).catch(() => {});
+              }
               persist();
+              renderStatStrip();
               renderListings();
               renderMyAds();
               toast(tr("विज्ञापन मेटाइयो।", "Listing deleted."));
@@ -3535,6 +3554,11 @@
                   <button type="button" class="btn btn-secondary btn-sm" style="flex:1;" id="detailShareBtn">🔗 ${tr("सेयर", "Share")}</button>
                   <button type="button" class="btn btn-danger btn-sm" id="detailReportBtn">⚑</button>
                 </div>
+                ${canManage(ad) ? `
+                <div style="display:flex;gap:8px;margin-top:8px;">
+                  <button type="button" class="btn btn-secondary btn-sm" style="flex:1;" id="detailEditBtn">✏️ ${tr("सम्पादन", "Edit Ad")}</button>
+                  <button type="button" class="btn btn-danger btn-sm" style="flex:1;" id="detailDelBtn">🗑 ${tr("मेटाउनुहोस्", "Delete Ad")}</button>
+                </div>` : ""}
               </div>
 
               <div class="panel">
@@ -3587,6 +3611,21 @@
         });
         document.getElementById("detailShareBtn").addEventListener("click", () => copyText(`${ad.title} — ${formatPrice(ad)} | BazaarHub Nepal`));
         document.getElementById("detailReportBtn").addEventListener("click", () => openModal("reportModal"));
+        document.getElementById("detailEditBtn")?.addEventListener("click", () => openEditAd(ad.id));
+        document.getElementById("detailDelBtn")?.addEventListener("click", () => {
+          askConfirm(tr("विज्ञापन मेटाउने?", "Delete listing?"), tr("यो विज्ञापन स्थायी रूपमा मेटाइनेछ।", "This listing will be permanently removed."), () => {
+            state.ads = state.ads.filter((a) => String(a.id) !== String(ad.id));
+            state.savedIds = state.savedIds.filter((x) => String(x) !== String(ad.id));
+            if (window.BH_CLOUD?.deleteAd) {
+              window.BH_CLOUD.deleteAd(ad.id).catch(() => {});
+            }
+            persist();
+            renderStatStrip();
+            renderListings();
+            setView("myAds", tr("मेरा विज्ञापन", "My Ads"));
+            toast(tr("विज्ञापन मेटाइयो।", "Listing deleted."));
+          });
+        });
         document.getElementById("detailChatBtn").addEventListener("click", () => {
           if (!requireUser()) return;
           const tid = `ad_${ad.id}`;
@@ -5052,6 +5091,10 @@
               updatedAt: Date.now()
             };
             await fb.setDoc(fb.doc(db, "ads", String(ad.id)), payload, { merge: true });
+          },
+          async deleteAd(adId) {
+            if (!fb.deleteDoc || !adId) return;
+            await fb.deleteDoc(fb.doc(db, "ads", String(adId)));
           },
           async uploadAdPhotos(adId, images) {
             if (!fb.storage || !fb.ref || !fb.uploadBytes || !fb.getDownloadURL) return images;

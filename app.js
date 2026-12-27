@@ -1,11 +1,11 @@
-// BazaarHub Nepal - app.js (v19)
+// BazaarHub Nepal - app.js (v20)
 // Standalone core logic lives inside index.html for fast single-file PWA loading.
 // This helper registers the service worker and exposes basic version metadata.
 (function () {
   "use strict";
   window.BH_APP_INFO = {
     name: "BazaarHub Nepal",
-    version: "v19",
+    version: "v20",
     cacheVersion: "bazaarhub-nepal-v20",
     liveUrl: "https://bijayadhikari010.github.io/BazaarHub/",
     features: [
