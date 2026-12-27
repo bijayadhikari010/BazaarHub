@@ -3445,7 +3445,22 @@
         document.getElementById("countPill").textContent = `${toDigits(list.length)} ${tr("विज्ञापन", "Ads")}`;
         const grid = document.getElementById("listingsGrid");
         if (!list.length) {
-          grid.innerHTML = `<div class="empty-state">${tr("कुनै विज्ञापन भेटिएन। फिल्टर रिसेट गरेर हेर्नुहोस्।", "No listings found. Try clearing your filters.")}</div>`;
+          grid.innerHTML = `<div class="empty-state" style="text-align:center;padding:28px 16px;">
+            <div style="font-size:1.8rem;margin-bottom:6px;">🛍️</div>
+            <div style="font-weight:700;margin-bottom:6px;">${tr("अहिले कुनै विज्ञापन छैन", "No listings found yet")}</div>
+            <div style="font-size:0.84rem;color:var(--muted);margin-bottom:14px;">${tr("पहिलो विज्ञापन पोस्ट गर्नुहोस् वा फिल्टर रिसेट गर्नुहोस्।", "Be the first to post an ad, or reset your filters.")}</div>
+            <div style="display:flex;gap:8px;justify-content:center;flex-wrap:wrap;">
+              <button type="button" class="btn btn-primary btn-sm" id="emptyPostBtn">+ ${tr("विज्ञापन राख्नुहोस्", "Post Ad")}</button>
+              <button type="button" class="btn btn-secondary btn-sm" id="emptyResetBtn">${tr("फिल्टर रिसेट", "Reset Filters")}</button>
+            </div>
+          </div>`;
+          document.getElementById("emptyPostBtn")?.addEventListener("click", () => {
+            if (!requireUser()) return;
+            openModal("postModal");
+          });
+          document.getElementById("emptyResetBtn")?.addEventListener("click", () => {
+            document.getElementById("resetFiltersBtn")?.click();
+          });
           return;
         }
         grid.innerHTML = list.map((ad) => buildAdCardHtml(ad, false)).join("");
@@ -3625,8 +3640,12 @@
           state.reviews[ad.id].unshift({
             author: state.user?.name || tr("सदस्य", "Member"),
             stars: Number(document.getElementById("revStars").value),
-            text
+            text,
+            time: Date.now()
           });
+          ad.reviews = state.reviews[ad.id].slice(0, 30);
+          ad.updatedAt = Date.now();
+          if (window.BH_CLOUD?.saveAd) window.BH_CLOUD.saveAd(ad).catch(() => {});
           persist();
           openDetail(ad.id);
           toast(tr("समीक्षा थपियो।", "Review added."));
@@ -4027,6 +4046,8 @@
             const o = state.orders[idx];
             if (!o) return;
             o.status = "Approved";
+            o.updatedAt = Date.now();
+            if (window.BH_CLOUD?.updateOrderStatus) window.BH_CLOUD.updateOrderStatus(o.id, "Approved").catch(() => {});
             state.quota.planName = o.plan;
             state.quota.planExpiresAt = Date.now() + (Number(o.days) || 7) * 86400000;
             state.quota.boosts += Number(o.boosts) || 1;
@@ -4044,6 +4065,8 @@
             const o = state.orders[idx];
             if (!o) return;
             o.status = "Rejected";
+            o.updatedAt = Date.now();
+            if (window.BH_CLOUD?.updateOrderStatus) window.BH_CLOUD.updateOrderStatus(o.id, "Rejected").catch(() => {});
             addLog("Admin", `Rejected ${o.plan} (${o.txn})`);
             persist();
             renderOwnerVault();
@@ -4735,7 +4758,11 @@
         if (proofPrev) proofPrev.style.display = "none";
         const proofInp = document.getElementById("promoProofInp");
         if (proofInp) proofInp.value = "";
+        orderObj.updatedAt = Date.now();
         state.orders.unshift(orderObj);
+        if (window.BH_CLOUD?.saveOrder) {
+          window.BH_CLOUD.saveOrder(orderObj).catch(() => {});
+        }
         if (isAdm) {
           state.quota.planName = orderObj.plan;
           state.quota.planExpiresAt = Date.now() + plan.days * 86400000;
@@ -4908,6 +4935,31 @@
         }
       };
 
+      window.BH_MERGE_CLOUD_ORDERS = (cloudOrders) => {
+        if (!Array.isArray(cloudOrders)) return;
+        let changed = 0;
+        cloudOrders.forEach((co) => {
+          if (!co || !co.id) return;
+          const idx = state.orders.findIndex((o) => String(o.id) === String(co.id));
+          if (idx === -1) {
+            state.orders.unshift(co);
+            changed++;
+          } else {
+            const loc = state.orders[idx];
+            if (co.status !== loc.status || Number(co.updatedAt || 0) > Number(loc.updatedAt || 0)) {
+              state.orders[idx] = { ...loc, ...co };
+              changed++;
+            }
+          }
+        });
+        if (changed > 0) {
+          state.orders.sort((a, b) => Number(b.updatedAt || 0) - Number(a.updatedAt || 0));
+          persist();
+          if (state.view === "ownerVault") renderOwnerVault();
+          if (state.view === "orders") renderOrders();
+        }
+      };
+
       window.BH_MERGE_CLOUD_ADS = (cloudAds) => {
         if (!Array.isArray(cloudAds)) return;
         const cloudIdSet = new Set(cloudAds.map((c) => String(c?.id || "")));
@@ -4942,6 +4994,16 @@
                 isCloud: true,
                 images: (Array.isArray(cad.images) && cad.images.length) ? cad.images : (local.images || [])
               };
+              changed++;
+            }
+          }
+        });
+        // Sync reviews attached to cloud ads
+        cloudAds.forEach((raw) => {
+          if (raw && raw.id && Array.isArray(raw.reviews) && raw.reviews.length) {
+            const cur = state.reviews[raw.id] || [];
+            if (raw.reviews.length > cur.length) {
+              state.reviews[raw.id] = raw.reviews;
               changed++;
             }
           }
@@ -5180,6 +5242,45 @@
         window.BH_CLOUD = {
           connected: true,
           isAuthed() { return Boolean(fb.auth?.currentUser); },
+          async saveOrder(o) {
+            if (!o || !o.id || !fb.auth?.currentUser) return;
+            const payload = {
+              id: String(o.id),
+              userId: String(fb.auth.currentUser.uid),
+              bhUserId: String(o.userId || ""),
+              userName: String(o.userName || ""),
+              planKey: String(o.planKey || ""),
+              plan: String(o.plan || ""),
+              price: Number(o.price || 0),
+              days: Number(o.days || 7),
+              boosts: Number(o.boosts || 1),
+              txn: String(o.txn || ""),
+              proof: (typeof o.proof === "string" && o.proof.length < 650000) ? o.proof : "",
+              proofHash: String(o.proofHash || ""),
+              risk: String(o.risk || ""),
+              inTimeWindow: Boolean(o.inTimeWindow),
+              status: "Pending",
+              time: String(o.time || new Date().toLocaleString()),
+              updatedAt: Date.now()
+            };
+            await fb.setDoc(fb.doc(db, "orders", String(o.id)), payload, { merge: true });
+          },
+          async updateOrderStatus(orderId, status) {
+            if (!orderId || !fb.auth?.currentUser) return;
+            await fb.setDoc(fb.doc(db, "orders", String(orderId)), { status: String(status), updatedAt: Date.now() }, { merge: true });
+          },
+          async syncOrders() {
+            if (!fb.auth?.currentUser) return;
+            const snap = await fb.getDocs(fb.collection(db, "orders"));
+            const list = [];
+            snap.forEach((docSnap) => {
+              const d = docSnap.data();
+              if (d && d.id) list.push(d);
+            });
+            if (typeof window.BH_MERGE_CLOUD_ORDERS === "function") {
+              window.BH_MERGE_CLOUD_ORDERS(list);
+            }
+          },
           async syncAds() {
             const snap = await fb.getDocs(fb.collection(db, "ads"));
             const cloudAds = [];
@@ -5213,6 +5314,7 @@
               ownerUid: fb.auth?.currentUser?.uid || ad.ownerUid || "",
               featured: Boolean(ad.featured),
               sold: Boolean(ad.sold),
+              reviews: Array.isArray(ad.reviews) ? ad.reviews.slice(0, 30) : [],
               images: Array.isArray(ad.images) ? (() => {
                 const out = [];
                 let totalLen = 0;
@@ -5365,10 +5467,12 @@
         }
         window.BH_CLOUD.syncAds().catch(() => {});
         window.BH_CLOUD.syncChats().catch(() => {});
+        window.BH_CLOUD.syncOrders().catch(() => {});
         setInterval(() => {
           if (document.visibilityState === "visible") {
             window.BH_CLOUD?.syncAds?.().catch(() => {});
             window.BH_CLOUD?.syncChats?.().catch(() => {});
+            window.BH_CLOUD?.syncOrders?.().catch(() => {});
           }
         }, 20000);
       } catch (err) {
@@ -5394,5 +5498,28 @@
   </div>
 
   <button type="button" class="bh-scroll-top" id="scrollTopBtn" aria-label="Scroll to top">↑</button>
+
+  <script>
+    (function initPullToRefresh() {
+      let startY = 0;
+      let pulling = false;
+      window.addEventListener("touchstart", (e) => {
+        if ((window.scrollY || document.documentElement.scrollTop || 0) <= 0 && e.touches?.length === 1) {
+          startY = e.touches[0].clientY;
+          pulling = true;
+        }
+      }, { passive: true });
+      window.addEventListener("touchend", (e) => {
+        if (!pulling) return;
+        pulling = false;
+        const endY = e.changedTouches?.[0]?.clientY || 0;
+        if (endY - startY > 85 && (window.scrollY || 0) <= 0) {
+          window.BH_CLOUD?.syncAds?.().catch(() => {});
+          window.BH_CLOUD?.syncChats?.().catch(() => {});
+          window.BH_CLOUD?.syncOrders?.().catch(() => {});
+        }
+      }, { passive: true });
+    })();
+  </script>
 </body>
 </html>
