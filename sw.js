@@ -1,4 +1,4 @@
-const CACHE_NAME = "bazaarhub-nepal-v26";
+const CACHE_NAME = "bazaarhub-nepal-v27";
 
 self.addEventListener("install", () => {
   self.skipWaiting();
@@ -14,17 +14,37 @@ self.addEventListener("activate", (event) => {
 
 self.addEventListener("fetch", (event) => {
   if (event.request.method !== "GET") return;
-  const url = event.request.url;
+  const req = event.request;
+  const url = req.url;
   if (!url.startsWith(self.location.origin)) return;
+
+  const isNav = req.mode === "navigate" || url.endsWith("/") || url.endsWith(".html") || url.endsWith("/sw.js") || url.endsWith("/manifest.json");
+  if (isNav) {
+    event.respondWith(
+      fetch(req)
+        .then((res) => {
+          if (res && res.ok) {
+            const copy = res.clone();
+            caches.open(CACHE_NAME).then((cache) => cache.put(req, copy)).catch(() => {});
+          }
+          return res;
+        })
+        .catch(() => caches.match(req))
+    );
+    return;
+  }
+
+  // Static assets (images, icons, CSS, JS): instant cache + silent background refresh
   event.respondWith(
-    fetch(event.request, { cache: "no-store" })
-      .then((res) => {
+    caches.match(req).then((cached) => {
+      const fetchPromise = fetch(req).then((res) => {
         if (res && res.ok) {
           const copy = res.clone();
-          caches.open(CACHE_NAME).then((cache) => cache.put(event.request, copy)).catch(() => {});
+          caches.open(CACHE_NAME).then((cache) => cache.put(req, copy)).catch(() => {});
         }
         return res;
-      })
-      .catch(() => caches.match(event.request))
+      }).catch(() => cached);
+      return cached || fetchPromise;
+    })
   );
 });
