@@ -2980,8 +2980,8 @@
         let dateStr;
         if (bs) {
           dateStr = state.lang === "en"
-            ? `${daysEn[dIdx]}, ${bs.d} ${BS_MONTHS_EN[bs.m]} ${bs.y} (${monthsEn[mIdx]} ${dayNum})`
-            : `${daysNe[dIdx]}, ${toDigits(bs.d)} ${BS_MONTHS_NE[bs.m]} ${toDigits(bs.y)}`;
+            ? `${daysEn[dIdx]}, ${bs.d} ${BS_MONTHS_EN[bs.m]} ${bs.y} (${monthsEn[mIdx]} ${dayNum}, ${yr})`
+            : `${daysNe[dIdx]}, ${toDigits(bs.d)} ${BS_MONTHS_NE[bs.m]} ${toDigits(bs.y)} (${monthsEn[mIdx]} ${dayNum}, ${yr})`;
         } else {
           dateStr = state.lang === "en"
             ? `${daysEn[dIdx]}, ${monthsEn[mIdx]} ${dayNum}, ${yr}`
@@ -2997,7 +2997,9 @@
           const isDayChip = state.userCoords.isDay !== undefined ? Boolean(state.userCoords.isDay) : (hrChip >= 6 && hrChip < 18);
           const info = describeWeather(state.userCoords.code, isDayChip);
           const cond = state.lang === "en" ? info.en : info.ne;
-          w.textContent = `${info.icon} ${state.userCoords.label} • ${toDigits(state.userCoords.temp)}°C ${cond} ▾`;
+          w.textContent = state.userCoords.loading
+            ? `⏳ ${state.userCoords.label} • ${tr("अपडेट हुँदै...", "Loading...")} ▾`
+            : `${info.icon} ${state.userCoords.label} • ${toDigits(state.userCoords.temp)}°C ${cond} ▾`;
         }
       }
 
@@ -3108,7 +3110,9 @@
         });
       }
 
+      let _weatherReqSeq = 0;
       async function fetchWeather(lat, lng) {
+        const reqId = ++_weatherReqSeq;
         try {
           const url = `https://api.open-meteo.com/v1/forecast?latitude=${lat}&longitude=${lng}&current=temperature_2m,relative_humidity_2m,apparent_temperature,precipitation,weather_code,pressure_msl,wind_speed_10m,is_day,visibility&hourly=temperature_2m,precipitation_probability,weather_code,is_day&daily=weather_code,temperature_2m_max,temperature_2m_min,sunrise,sunset,precipitation_probability_max,uv_index_max&forecast_days=7&timezone=Asia%2FKathmandu`;
           const ctrl = typeof AbortController !== "undefined" ? new AbortController() : null;
@@ -3116,8 +3120,11 @@
           let res;
           try { res = await fetch(url, ctrl ? { signal: ctrl.signal } : undefined); }
           finally { if (tid) clearTimeout(tid); }
-          if (!res || !res.ok) return;
+          if (reqId !== _weatherReqSeq) return;
+          if (!res || !res.ok) { state.userCoords.loading = false; updateClock(); return; }
           const data = await res.json();
+          if (reqId !== _weatherReqSeq) return;
+          state.userCoords.loading = false;
           if (data.current) {
             state.userCoords.temp = Math.round(data.current.temperature_2m);
             state.userCoords.feelsLike = Math.round(data.current.apparent_temperature ?? data.current.temperature_2m);
@@ -3159,8 +3166,11 @@
             }
           }
           updateClock();
+          if (document.getElementById("weatherModal")?.classList.contains("open")) renderWeatherModal();
           persist();
-        } catch (_) {}
+        } catch (_) {
+          if (reqId === _weatherReqSeq) { state.userCoords.loading = false; updateClock(); }
+        }
       }
 
       function populateDistricts() {
@@ -4347,23 +4357,39 @@
         else openModal("authModal");
       });
       document.getElementById("liveWeatherText")?.addEventListener("click", () => {
+        if (DISTRICTS[state.district]) {
+          const [dLat, dLng] = DISTRICTS[state.district];
+          if (state.userCoords.label !== state.district) {
+            state.userCoords.lat = dLat;
+            state.userCoords.lng = dLng;
+            state.userCoords.label = state.district;
+            state.userCoords.hourly = [];
+            state.userCoords.daily = [];
+            state.userCoords.loading = true;
+            updateClock();
+          }
+        }
         renderWeatherModal();
         openModal("weatherModal");
+        fetchWeather(state.userCoords.lat, state.userCoords.lng);
       });
       document.getElementById("locationSelect").addEventListener("change", (e) => {
         state.district = e.target.value;
+        state.userCoords.hourly = [];
+        state.userCoords.daily = [];
+        state.userCoords.loading = true;
         if (DISTRICTS[state.district]) {
           state.userCoords.lat = DISTRICTS[state.district][0];
           state.userCoords.lng = DISTRICTS[state.district][1];
           state.userCoords.label = state.district;
-          fetchWeather(state.userCoords.lat, state.userCoords.lng).then(() => {
-            if (document.getElementById("weatherModal")?.classList.contains("open")) renderWeatherModal();
-          });
+          updateClock();
+          fetchWeather(state.userCoords.lat, state.userCoords.lng);
           toast(`${state.district} — ${tr("मौसम अपडेट हुँदैछ", "updating climate...")}`);
         } else {
           state.userCoords.lat = 28.209;
           state.userCoords.lng = 83.985;
           state.userCoords.label = "Kaski (Pokhara)";
+          updateClock();
           fetchWeather(state.userCoords.lat, state.userCoords.lng);
         }
         persist();
