@@ -3117,6 +3117,12 @@
           : "";
         document.getElementById("weatherModalTitle").textContent = `${info.icon} ${placeName} — ${tr("मौसम विवरण", "Climate Details")}`;
         body.innerHTML = `
+          <div style="display:flex;align-items:center;gap:8px;margin-bottom:10px;">
+            <label for="wxDistrictSelect" style="font-size:0.74rem;font-weight:700;color:var(--muted);white-space:nowrap;">📍 ${tr("जिल्ला छान्नुहोस्:", "District:")}</label>
+            <select id="wxDistrictSelect" style="flex:1;min-width:0;padding:6px 10px;border-radius:10px;border:1px solid var(--border);background:var(--surface-soft, #f1f5f9);color:var(--ink);font-size:0.8rem;font-weight:600;">
+              ${Object.keys(DISTRICTS).sort().map((d) => `<option value="${esc(d)}" ${placeName === d || (placeName === "Kaski (Pokhara)" && d === "Kaski") ? "selected" : ""}>${esc(d)}</option>`).join("")}
+            </select>
+          </div>
           <div class="wx-hero ${heroClass}">
             <div>
               <div style="font-size:0.75rem;opacity:0.9;font-weight:700;">📍 ${esc(placeName)} • ${tr("प्रत्यक्ष", "Live")}</div>
@@ -3180,6 +3186,19 @@
           </div>
         `;
         body.querySelector("[data-close-modal='weatherModal']")?.addEventListener("click", () => closeModal("weatherModal"));
+        document.getElementById("wxDistrictSelect")?.addEventListener("change", (e) => {
+          const picked = e.target.value;
+          if (!DISTRICTS[picked]) return;
+          state.userCoords.lat = DISTRICTS[picked][0];
+          state.userCoords.lng = DISTRICTS[picked][1];
+          state.userCoords.label = picked;
+          state.userCoords.hourly = [];
+          state.userCoords.daily = [];
+          state.userCoords.loading = true;
+          updateClock();
+          renderWeatherModal();
+          fetchWeather(state.userCoords.lat, state.userCoords.lng);
+        });
         document.getElementById("wxRefreshBtn")?.addEventListener("click", async () => {
           toast(tr("मौसम अपडेट हुँदैछ...", "Refreshing weather..."));
           await fetchWeather(state.userCoords.lat, state.userCoords.lng);
@@ -4436,18 +4455,6 @@
         else openModal("authModal");
       });
       document.getElementById("liveWeatherText")?.addEventListener("click", () => {
-        if (DISTRICTS[state.district]) {
-          const [dLat, dLng] = DISTRICTS[state.district];
-          if (state.userCoords.label !== state.district) {
-            state.userCoords.lat = dLat;
-            state.userCoords.lng = dLng;
-            state.userCoords.label = state.district;
-            state.userCoords.hourly = [];
-            state.userCoords.daily = [];
-            state.userCoords.loading = true;
-            updateClock();
-          }
-        }
         renderWeatherModal();
         openModal("weatherModal");
         fetchWeather(state.userCoords.lat, state.userCoords.lng);
