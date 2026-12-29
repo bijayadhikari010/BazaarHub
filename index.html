@@ -4458,6 +4458,7 @@
               <div class="item-box" style="margin:0;"><div class="bh-stat-lbl">${tr("कुल विज्ञापन", "Total Ads")}</div><div class="bh-stat-val">${toDigits(state.ads.length)}</div></div>
               <div class="item-box" style="margin:0;"><div class="bh-stat-lbl">${tr("रिपोर्ट", "Reports")}</div><div class="bh-stat-val">${toDigits(state.reports.length)}</div></div>
               <div class="item-box" style="margin:0;"><div class="bh-stat-lbl">${tr("अर्डर", "Orders")}</div><div class="bh-stat-val">${toDigits(state.orders.length)}</div></div>
+              <div class="item-box" style="margin:0;"><div class="bh-stat-lbl">${tr("कुल प्रयोगकर्ता", "Total Users")}</div><div class="bh-stat-val">${toDigits(state.accounts.length)}</div></div>
             </div>
             <div style="margin-bottom:12px;">
               <h4 style="font-size:0.9rem;font-weight:800;margin-bottom:8px;">💳 ${tr("भुक्तानी अनुरोधहरू (स्वीकार / अस्वीकार)", "Payment Requests (Accept / Reject)")}</h4>
@@ -4479,12 +4480,28 @@
               `).join("") : `<div class="item-box">${tr("अहिले कुनै भुक्तानी अनुरोध छैन।", "No payment requests yet.")}</div>`}
             </div>
             <div style="margin-bottom:12px;">
-              <h4 style="font-size:0.9rem;font-weight:800;margin-bottom:8px;">🛡️ ${tr("प्रयोगकर्ता सुरक्षा र प्रतिबन्ध (Ban / Unban)", "User Moderation (Ban / Unban)")}</h4>
+              <div class="item-box" style="margin-bottom:12px;">
+              <div style="font-size:0.84rem;font-weight:800;margin-bottom:6px;">📍 ${tr("जिल्ला अनुसार प्रयोगकर्ता (गोप्य GPS बिना सुरक्षित)", "Users by Selected District (Privacy-Safe)")}</div>
+              <div style="display:flex;flex-wrap:wrap;gap:6px;font-size:0.74rem;">
+                ${(() => {
+                  const counts = {};
+                  state.accounts.forEach((a) => {
+                    const k = String(a.district || "Nepal").trim() || "Nepal";
+                    counts[k] = (counts[k] || 0) + 1;
+                  });
+                  const entries = Object.entries(counts).sort((a, b) => b[1] - a[1]);
+                  return entries.length
+                    ? entries.map(([k, v]) => `<span class="badge badge-approved">${esc(k)}: ${toDigits(v)}</span>`).join("")
+                    : `<span style="color:var(--muted);">${tr("अहिले डेटा छैन।", "No data yet.")}</span>`;
+                })()}
+              </div>
+            </div>
+            <h4 style="font-size:0.9rem;font-weight:800;margin-bottom:8px;">🛡️ ${tr("प्रयोगकर्ता सुरक्षा र प्रतिबन्ध (Ban / Unban)", "User Moderation (Ban / Unban)")}</h4>
               ${state.accounts.filter((a) => !a.isOwner).length ? state.accounts.filter((a) => !a.isOwner).map((a) => `
                 <div class="item-box" style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:6px;">
                   <div>
                     <div style="font-weight:700;font-size:0.84rem;">${esc(a.name || "User")} <span style="font-size:0.72rem;color:var(--muted);">(${esc(a.id)})</span> ${a.banned ? `<span class="badge badge-rejected">Banned</span>` : `<span class="badge badge-approved">Active</span>`}</div>
-                    <div style="font-size:0.72rem;color:var(--muted);">${esc(a.email || a.phone || "")} • ${tr("चेतावनी", "Warnings")}: ${toDigits(a.warnings || 0)}/3</div>
+                    <div style="font-size:0.72rem;color:var(--muted);">${esc(a.email || a.phone || "")} • 📍 ${esc(a.district || "Nepal")} • ${tr("चेतावनी", "Warnings")}: ${toDigits(a.warnings || 0)}/3</div>
                   </div>
                   <button type="button" class="btn ${a.banned ? "btn-success" : "btn-danger"} btn-sm" data-toggle-ban="${esc(a.id)}">${a.banned ? tr("फुकुवा (Unban)", "Unban") : tr("प्रतिबन्ध (Ban)", "Ban")}</button>
                 </div>
@@ -5013,6 +5030,12 @@
           state.userCoords.label = "Kaski (Pokhara)";
           updateClock();
           fetchWeather(state.userCoords.lat, state.userCoords.lng);
+        }
+        if (state.user) {
+          state.user.district = state.district;
+          const _ai = state.accounts.findIndex((a) => String(a.id) === String(state.user.id));
+          if (_ai > -1) state.accounts[_ai].district = state.district;
+          if (window.BH_CLOUD?.saveUser) window.BH_CLOUD.saveUser(state.user).catch(() => {});
         }
         persist();
         renderListings();
@@ -6246,6 +6269,8 @@
               avatar: (typeof u.avatar === "string" && u.avatar.length < 40000 && /^(data:image\/|https:\/\/)/.test(u.avatar)) ? u.avatar : "",
               warnings: Number(u.warnings || 0),
               banned: Boolean(u.banned),
+              district: String(u.district || state.district || "Nepal"),
+              lastLoginAt: Number(u.lastLoginAt || Date.now()),
               referredBy: String(u.referredBy || ""),
               createdAt: u.createdAt || Date.now(),
               updatedAt: Date.now()
