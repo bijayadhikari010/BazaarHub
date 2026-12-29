@@ -2012,6 +2012,42 @@
     .bh-install-pill:hover {
       filter: brightness(1.06);
     }
+  
+    /* Switchable Accent Themes (zero-lag CSS variable swap) */
+    body[data-accent="emerald"] { --brand: #059669; --brand-hover: #047857; --brand-soft: #d1fae5; }
+    body.dark-mode[data-accent="emerald"] { --brand: #34d399; --brand-hover: #6ee7b7; --brand-soft: rgba(52, 211, 153, 0.16); }
+    body[data-accent="sunset"] { --brand: #d97706; --brand-hover: #b45309; --brand-soft: #fef3c7; }
+    body.dark-mode[data-accent="sunset"] { --brand: #fbbf24; --brand-hover: #fcd34d; --brand-soft: rgba(251, 191, 36, 0.16); }
+    body[data-accent="purple"] { --brand: #7c3aed; --brand-hover: #6d28d9; --brand-soft: #ede9fe; }
+    body.dark-mode[data-accent="purple"] { --brand: #a78bfa; --brand-hover: #c4b5fd; --brand-soft: rgba(167, 139, 250, 0.16); }
+
+    /* Layout Switcher Toolbar */
+    .bh-view-switch { display: inline-flex; align-items: center; gap: 3px; background: var(--surface-soft, #f1f5f9); border: 1px solid var(--border); border-radius: 10px; padding: 2px; }
+    .bh-view-btn { border: none; background: transparent; color: var(--muted); border-radius: 8px; padding: 4px 8px; font-size: 0.78rem; font-weight: 700; cursor: pointer; line-height: 1; }
+    .bh-view-btn.active { background: var(--brand); color: #fff; }
+
+    /* Theme Color Picker Dots */
+    .bh-theme-dots { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin-top: 6px; }
+    .bh-theme-dot { display: inline-flex; align-items: center; gap: 5px; border: 1px solid var(--border); background: var(--surface); color: var(--ink); border-radius: 999px; padding: 5px 10px; font-size: 0.74rem; font-weight: 700; cursor: pointer; }
+    .bh-theme-dot.active { border-color: var(--brand); background: var(--brand-soft); color: var(--brand); }
+    .bh-dot-swatch { width: 12px; height: 12px; border-radius: 999px; display: inline-block; }
+
+    /* Richer Boosted Card Accent (GPU-safe border) */
+    .ad-card.featured { border-color: rgba(245, 158, 11, 0.75); }
+
+    /* List Layout Mode */
+    .bh-grid.layout-list { grid-template-columns: 1fr !important; gap: 10px; }
+    .bh-grid.layout-list .ad-card { flex-direction: row; align-items: stretch; min-height: 112px; }
+    .bh-grid.layout-list .ad-media, .bh-grid.layout-list .ad-img-wrap { width: 124px; min-width: 124px; height: auto; aspect-ratio: 1 / 1; }
+    .bh-grid.layout-list .ad-body { padding: 10px 12px; justify-content: center; }
+
+    /* Compact Layout Mode */
+    .bh-grid.layout-compact { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+    @media (min-width: 700px) { .bh-grid.layout-compact { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; } }
+    .bh-grid.layout-compact .ad-body { padding: 8px; gap: 2px; }
+    .bh-grid.layout-compact .ad-title { font-size: 0.8rem; }
+    .bh-grid.layout-compact .ad-price { font-size: 0.88rem; }
+    .bh-grid.layout-compact .ad-desc, .bh-grid.layout-compact .ad-meta-row { font-size: 0.68rem; }
   </style>
   <script>
     window.__bhInstallPrompt = null;
@@ -2142,6 +2178,11 @@
               <option value="low">कम मूल्य</option>
               <option value="high">बढी मूल्य</option>
             </select>
+            <div class="bh-view-switch" role="group" aria-label="Layout switcher">
+              <button type="button" class="bh-view-btn active" data-layout="grid" title="Grid">▦</button>
+              <button type="button" class="bh-view-btn" data-layout="list" title="List">☰</button>
+              <button type="button" class="bh-view-btn" data-layout="compact" title="Compact">▤</button>
+            </div>
           </div>
         </div>
 
@@ -3371,8 +3412,7 @@
       function applyStaticText() {
         document.documentElement.lang = state.lang;
         document.body.classList.toggle("dark-mode", state.dark);
-        const tcMeta = document.querySelector('meta[name="theme-color"]');
-        if (tcMeta) tcMeta.setAttribute("content", state.dark ? "#0b1120" : "#0b4f9c");
+        if (typeof applyUiPrefs === "function") applyUiPrefs();
         document.getElementById("langToggleBtn").textContent = state.lang === "en" ? "ने" : "EN";
         document.getElementById("themeToggleBtn").textContent = state.dark ? "☀️" : "🌙";
         const hab = document.getElementById("headerAuthBtn");
@@ -4298,6 +4338,15 @@
               <button type="button" class="btn ${u ? "btn-secondary" : "btn-primary"} btn-sm" id="accAuthBtn">${u ? tr("लगआउट", "Logout") : tr("लगइन / दर्ता", "Sign In / Up")}</button>
             </div>
 
+            <div class="item-box" style="margin-bottom:12px;">
+              <div style="font-size:0.82rem;font-weight:800;margin-bottom:4px;">🎨 ${tr("एप रङ र लेआउट छान्नुहोस्", "Customize Theme & Layout")}</div>
+              <div class="bh-theme-dots">
+                <button type="button" class="bh-theme-dot" data-accent-pick="ocean"><span class="bh-dot-swatch" style="background:#0b4f9c;"></span>${tr("निलो", "Ocean")}</button>
+                <button type="button" class="bh-theme-dot" data-accent-pick="emerald"><span class="bh-dot-swatch" style="background:#059669;"></span>${tr("हरियो", "Emerald")}</button>
+                <button type="button" class="bh-theme-dot" data-accent-pick="sunset"><span class="bh-dot-swatch" style="background:#d97706;"></span>${tr("सुनौलो", "Sunset")}</button>
+                <button type="button" class="bh-theme-dot" data-accent-pick="purple"><span class="bh-dot-swatch" style="background:#7c3aed;"></span>${tr("बैजनी", "Purple")}</button>
+              </div>
+            </div>
             <div class="acc-list">
               <button type="button" class="acc-row" data-go="economy">
                 <div class="acc-row-left"><span class="acc-row-ico">🎁</span><div><div style="font-weight:700;font-size:0.88rem;">${tr("निमन्त्रणा र पोइन्ट्स", "Referrals & Points")}</div><div style="font-size:0.74rem;color:var(--muted);">${Math.floor(state.points)} Pts • +${toDigits(state.bonusCredits)} ${tr("क्रेडिट", "credits")}</div></div></div><span>›</span>
@@ -4346,6 +4395,13 @@
         document.getElementById("accCalRow")?.addEventListener("click", () => { openCalendarModal(); });
         document.getElementById("accRashiRow")?.addEventListener("click", () => { openRashiModal(); });
         document.getElementById("accPrivacyRow")?.addEventListener("click", () => openPrivacyModal());
+        document.querySelectorAll("[data-accent-pick]").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            try { localStorage.setItem("bh_accent", btn.getAttribute("data-accent-pick") || "ocean"); } catch (_) {}
+            applyUiPrefs();
+          });
+        });
+        applyUiPrefs();
         document.getElementById("accDeleteRow")?.addEventListener("click", () => openDeleteAccModal());
         document.getElementById("accAvatarBtn")?.addEventListener("click", () => {
           if (!state.user) { openModal("authModal"); return; }
@@ -4422,9 +4478,35 @@
                 </div>
               `).join("") : `<div class="item-box">${tr("अहिले कुनै भुक्तानी अनुरोध छैन।", "No payment requests yet.")}</div>`}
             </div>
+            <div style="margin-bottom:12px;">
+              <h4 style="font-size:0.9rem;font-weight:800;margin-bottom:8px;">🛡️ ${tr("प्रयोगकर्ता सुरक्षा र प्रतिबन्ध (Ban / Unban)", "User Moderation (Ban / Unban)")}</h4>
+              ${state.accounts.filter((a) => !a.isOwner).length ? state.accounts.filter((a) => !a.isOwner).map((a) => `
+                <div class="item-box" style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:6px;">
+                  <div>
+                    <div style="font-weight:700;font-size:0.84rem;">${esc(a.name || "User")} <span style="font-size:0.72rem;color:var(--muted);">(${esc(a.id)})</span> ${a.banned ? `<span class="badge badge-rejected">Banned</span>` : `<span class="badge badge-approved">Active</span>`}</div>
+                    <div style="font-size:0.72rem;color:var(--muted);">${esc(a.email || a.phone || "")} • ${tr("चेतावनी", "Warnings")}: ${toDigits(a.warnings || 0)}/3</div>
+                  </div>
+                  <button type="button" class="btn ${a.banned ? "btn-success" : "btn-danger"} btn-sm" data-toggle-ban="${esc(a.id)}">${a.banned ? tr("फुकुवा (Unban)", "Unban") : tr("प्रतिबन्ध (Ban)", "Ban")}</button>
+                </div>
+              `).join("") : `<div class="item-box">${tr("अहिले कुनै सामान्य प्रयोगकर्ता सूचीमा छैनन्।", "No regular users listed yet.")}</div>`}
+            </div>
             <div class="item-box">${tr("नोट: वास्तविक मल्टी-युजर सिङ्कको लागि Firebase Console मा Firestore Security Rules सेट गर्नुहोला।", "Note: Configure Firestore Security Rules in Firebase Console for full multi-user sync.")}</div>
           </div>
         `;
+        el.querySelectorAll("[data-toggle-ban]").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            const uid = btn.getAttribute("data-toggle-ban");
+            const target = state.accounts.find((a) => String(a.id) === String(uid));
+            if (!target || target.isOwner) return;
+            target.banned = !target.banned;
+            if (!target.banned) target.warnings = 0;
+            if (window.BH_CLOUD?.saveUser) window.BH_CLOUD.saveUser(target).catch(() => {});
+            addLog("Admin", `${target.banned ? "Banned" : "Unbanned"} ${target.id}`);
+            persist();
+            renderOwnerVault();
+            toast(target.banned ? tr("प्रयोगकर्ता प्रतिबन्धित गरियो।", "User banned.") : tr("प्रयोगकर्ताको प्रतिबन्ध हटाइयो।", "User unbanned."));
+          });
+        });
         document.getElementById("exportJsonBtn").addEventListener("click", () => {
           const blob = new Blob([JSON.stringify({ ads: state.ads, orders: state.orders, reports: state.reports, logs: state.logs }, null, 2)], { type: "application/json" });
           const url = URL.createObjectURL(blob);
@@ -4664,6 +4746,39 @@
         const npt = new Date(Date.now() + 345 * 60000);
         return { y: npt.getUTCFullYear(), m: npt.getUTCMonth(), d: npt.getUTCDate() };
       }
+
+      const ACCENT_COLORS = { ocean: "#0b4f9c", emerald: "#059669", sunset: "#d97706", purple: "#7c3aed" };
+      function applyUiPrefs() {
+        let accent = "ocean";
+        let layout = "grid";
+        try {
+          accent = localStorage.getItem("bh_accent") || "ocean";
+          layout = localStorage.getItem("bh_layout") || "grid";
+        } catch (_) {}
+        if (!ACCENT_COLORS[accent]) accent = "ocean";
+        document.body.setAttribute("data-accent", accent);
+        const grid = document.getElementById("listingsGrid");
+        if (grid) {
+          grid.classList.toggle("layout-list", layout === "list");
+          grid.classList.toggle("layout-compact", layout === "compact");
+        }
+        document.querySelectorAll("[data-layout]").forEach((b) => {
+          b.classList.toggle("active", b.getAttribute("data-layout") === layout);
+        });
+        document.querySelectorAll("[data-accent-pick]").forEach((b) => {
+          b.classList.toggle("active", b.getAttribute("data-accent-pick") === accent);
+        });
+        const tcMeta = document.querySelector('meta[name="theme-color"]');
+        if (tcMeta) tcMeta.setAttribute("content", state.dark ? "#0b1120" : ACCENT_COLORS[accent]);
+      }
+      document.querySelectorAll("[data-layout]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const lay = btn.getAttribute("data-layout") || "grid";
+          try { localStorage.setItem("bh_layout", lay); } catch (_) {}
+          applyUiPrefs();
+        });
+      });
+
       function openCalendarModal(resetToday = true) {
         const t = getTodayNpt();
         if (resetToday) {
@@ -4994,12 +5109,26 @@
         e.preventDefault();
         const reason = document.getElementById("reportReasonInp").value.trim();
         if (!reason) return;
-        state.reports.unshift({ adId: state.activeAdId, reason, time: new Date().toLocaleString() });
+        const reporterId = state.user?.id || "guest";
+        state.reports.unshift({ adId: state.activeAdId, reason, reporterId, time: new Date().toLocaleString() });
         addLog("Report", `Ad #${state.activeAdId}`);
+        const repAd = state.ads.find((a) => String(a.id) === String(state.activeAdId));
+        if (repAd && repAd.ownerId) {
+          const repMatches = state.reports.filter((r) => String(r.adId) === String(repAd.id));
+          const uniqCount = new Set(repMatches.map((r) => String(r.reporterId || r.time))).size;
+          if (uniqCount >= 3) {
+            const wc = addUserWarning(repAd.ownerId, "repeated reports on ad");
+            if (wc >= 3) {
+              state.ads = state.ads.filter((a) => String(a.id) !== String(repAd.id));
+              if (window.BH_CLOUD?.deleteAd) window.BH_CLOUD.deleteAd(repAd.id).catch(() => {});
+            }
+          }
+        }
         document.getElementById("reportReasonInp").value = "";
         persist();
+        renderListings();
         closeModal("reportModal");
-        toast(tr("रिपोर्ट दर्ता भयो।", "Report submitted."));
+        toast(tr("रिपोर्ट दर्ता भयो। ३+ रिपोर्ट भएमा स्वतः चेतावनी/प्रतिबन्ध लाग्छ।", "Report submitted. Repeat reports trigger automatic warning/ban."));
       });
 
       // Auth modal logic
@@ -5229,9 +5358,47 @@
         pendingPhotos = [];
         renderPhotoStrip();
       });
+      const SCAM_KEYWORDS = ["free iphone", "lottery", "double money", "fake note", "hacked", "send advance", "guaranteed profit", "अग्रिम पैसा", "नक्कली नोट", "पैसा डबल", "लटरी", "ह्याक"];
+      function isUserBanned(u) {
+        if (!u || u.isOwner) return false;
+        if (u.banned) return true;
+        const rec = state.accounts.find((a) => String(a.id) === String(u.id));
+        return Boolean(rec?.banned);
+      }
+      function addUserWarning(userId, reasonText) {
+        if (!userId) return 0;
+        if (state.user?.isOwner && String(state.user.id) === String(userId)) return 0;
+        let target = state.accounts.find((a) => String(a.id) === String(userId));
+        if (!target && state.user && String(state.user.id) === String(userId)) target = state.user;
+        if (!target || target.isOwner) return 0;
+        target.warnings = Number(target.warnings || 0) + 1;
+        if (target.warnings >= 3) target.banned = true;
+        if (state.user && String(state.user.id) === String(userId)) {
+          state.user.warnings = target.warnings;
+          state.user.banned = Boolean(target.banned);
+        }
+        addLog("Moderation", `${userId}: warning #${target.warnings} (${reasonText})${target.banned ? " -> BANNED" : ""}`);
+        if (window.BH_CLOUD?.saveUser) window.BH_CLOUD.saveUser(target).catch(() => {});
+        return target.warnings;
+      }
       document.getElementById("postForm").addEventListener("submit", (e) => {
         e.preventDefault();
         if (!requireUser()) return;
+        if (isUserBanned(state.user)) {
+          toast(tr("🚫 तपाईंको खाता बारम्बार नियम उल्लङ्घनका कारण प्रतिबन्धित (Banned) छ। सम्पर्क: bijayadhikari010@gmail.com", "🚫 Your account is banned due to repeated violations. Contact bijayadhikari010@gmail.com."));          return;
+        }
+        const _chkTxt = `${document.getElementById("adTitleInp").value} ${document.getElementById("adDescInp").value}`.toLowerCase();
+        const _scamHit = !state.user?.isOwner && SCAM_KEYWORDS.find((k) => _chkTxt.includes(k));
+        if (_scamHit) {
+          const wc = addUserWarning(state.user.id, "fake/scam keyword");
+          persist();
+          if (wc >= 3) {
+            toast(tr("🚫 ३ चेतावनीपछि तपाईंको खाता प्रतिबन्धित (Banned) गरियो।", "🚫 Account banned after 3 warnings."));
+          } else {
+            toast(tr(`⚠️ चेतावनी (${toDigits(wc)}/३): शंकास्पद/नक्कली सामग्री पोस्ट गर्न पाइँदैन।`, `⚠️ Warning (${wc}/3): Suspected fake or scam content is not allowed.`));
+          }
+          return;
+        }
         const cat = document.getElementById("pickedCatVal").textContent;
         const dist = document.getElementById("adDistrictSel").value;
         const coords = DISTRICTS[dist] || [28.209, 83.985];
@@ -6077,6 +6244,8 @@
               uid: String(u.uid || fb.auth?.currentUser?.uid || ""),
               isOwner: Boolean(u.isOwner),
               avatar: (typeof u.avatar === "string" && u.avatar.length < 40000 && /^(data:image\/|https:\/\/)/.test(u.avatar)) ? u.avatar : "",
+              warnings: Number(u.warnings || 0),
+              banned: Boolean(u.banned),
               referredBy: String(u.referredBy || ""),
               createdAt: u.createdAt || Date.now(),
               updatedAt: Date.now()
