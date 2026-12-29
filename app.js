@@ -1,11 +1,11 @@
-// BazaarHub Nepal - app.js (v34)
+// BazaarHub Nepal - app.js (v35)
 // Standalone core logic & update-aware Service Worker registration live inside index.html.
 (function () {
   "use strict";
   window.BH_APP_INFO = {
     name: "BazaarHub Nepal",
-    version: "v34",
-    cacheVersion: "bazaarhub-nepal-v35",
+    version: "v35",
+    cacheVersion: "bazaarhub-nepal-v36",
     liveUrl: "https://bijayadhikari010.github.io/BazaarHub/",
     features: [
       "website-and-app-mode",

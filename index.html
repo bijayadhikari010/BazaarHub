@@ -1238,8 +1238,7 @@
     .modal-backdrop {
       position: fixed;
       inset: 0;
-      background: rgba(15, 23, 42, 0.56);
-      backdrop-filter: blur(4px);
+      background: rgba(15, 23, 42, 0.62);
       display: none;
       align-items: center;
       justify-content: center;
@@ -1737,19 +1736,16 @@
     .share-msg { background: #0ea5e9; color: #fff; border-color: #0ea5e9; }
     .share-native { background: linear-gradient(135deg, var(--brand), #0d9488); color: #fff; border-color: transparent; }
 
-    /* Smooth Auto-Compact Sticky Header on Scroll */
+    /* Zero-lag GPU-composited Sticky Header */
     .bh-header {
-      transition: box-shadow 0.22s ease, background-color 0.22s ease;
-    }
-    .bh-header-inner {
-      transition: padding 0.24s cubic-bezier(0.22, 1, 0.36, 1), gap 0.24s cubic-bezier(0.22, 1, 0.36, 1);
+      transform: translateZ(0);
+      backface-visibility: hidden;
+      contain: layout style;
+      overflow-anchor: none;
     }
     .bh-top-row,
     .bh-status-strip {
-      max-height: 160px;
-      opacity: 1;
       overflow: hidden;
-      transition: max-height 0.26s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.18s ease, margin 0.24s ease;
     }
     .bh-status-strip {
       flex-wrap: nowrap !important;
@@ -1859,24 +1855,15 @@
     .bh-header.scrolled .bh-top-row,
     .bh-header.scrolled .bh-status-strip,
     .bh-header.scrolled .bh-web-nav {
-      max-height: 0 !important;
-      opacity: 0 !important;
-      padding-top: 0 !important;
-      padding-bottom: 0 !important;
-      margin: 0 !important;
-      border: none !important;
-      pointer-events: none;
+      display: none !important;
     }
     .bh-web-nav {
-      max-height: 80px;
-      opacity: 1;
       overflow: hidden;
-      transition: max-height 0.24s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.18s ease, padding 0.24s ease;
     }
 
     /* Smooth scrolling & Floating Scroll-to-Top button */
     html, body {
-      scroll-behavior: smooth;
+      scroll-behavior: auto;
       -webkit-overflow-scrolling: touch;
       overscroll-behavior-y: auto;
     }
@@ -5244,20 +5231,25 @@
         const topBtn = document.getElementById("scrollTopBtn");
         let ticking = false;
         let isCompact = false;
+        let showTop = false;
         function onScroll() {
           if (ticking) return;
           ticking = true;
           requestAnimationFrame(() => {
             const y = window.scrollY || document.documentElement.scrollTop || 0;
-            // Hysteresis prevents jitter around threshold
-            if (!isCompact && y > 68) {
+            // Wide hysteresis prevents rubber-band bounce & jitter near the top
+            if (!isCompact && y > 140) {
               isCompact = true;
               hdr?.classList.add("scrolled");
-            } else if (isCompact && y < 22) {
+            } else if (isCompact && y < 16) {
               isCompact = false;
               hdr?.classList.remove("scrolled");
             }
-            if (topBtn) topBtn.classList.toggle("show", y > 360);
+            const wantTop = y > 360;
+            if (topBtn && wantTop !== showTop) {
+              showTop = wantTop;
+              topBtn.classList.toggle("show", showTop);
+            }
             ticking = false;
           });
         }
