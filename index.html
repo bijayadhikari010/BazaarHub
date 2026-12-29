@@ -10,6 +10,7 @@
   <meta property="og:site_name" content="BazaarHub Nepal" />
   <meta property="og:title" content="BazaarHub Nepal — Buy, Sell &amp; Connect" />
   <meta property="og:description" content="Trusted local marketplace across all 77 districts of Nepal — cars, bikes, rooms, jobs &amp; live local climate." />
+  <link rel="canonical" href="https://bijayadhikari010.github.io/BazaarHub/" />
   <meta property="og:url" content="https://bijayadhikari010.github.io/BazaarHub/" />
   <meta property="og:image" content="https://bijayadhikari010.github.io/BazaarHub/icon-512.png" />
   <meta property="og:image:type" content="image/png" />
@@ -2377,7 +2378,7 @@
           <span style="font-size:0.8rem;font-weight:800;">📲 QR स्क्यान गरी भुक्तानी गर्नुहोस्</span>
           <span id="promoTimerBadge" class="badge badge-pending" style="font-size:0.76rem;font-weight:800;">⏱ 10:00</span>
         </div>
-        <img id="promoQrImg" src="https://bijayadhikari010.github.io/BazaarHub/qr.jpg" alt="BazaarHub Payment QR" style="width:190px;max-width:100%;border-radius:12px;border:1px solid var(--border);background:#fff;padding:6px;" onerror="this.style.display='none';" />
+        <img id="promoQrImg" loading="lazy" decoding="async" src="https://bijayadhikari010.github.io/BazaarHub/qr.jpg" alt="BazaarHub Payment QR" style="width:190px;max-width:100%;border-radius:12px;border:1px solid var(--border);background:#fff;padding:6px;" onerror="this.style.display='none';" />
         <div style="margin-top:6px;display:flex;justify-content:center;gap:8px;flex-wrap:wrap;">
           <a class="btn btn-secondary btn-sm" href="https://bijayadhikari010.github.io/BazaarHub/qr.jpg" download="bazaarhub-qr.jpg" target="_blank" rel="noopener">⬇ QR सेभ गर्नुहोस्</a>
           <button type="button" class="btn btn-secondary btn-sm" id="resetPromoTimerBtn">↻ समय रिसेट</button>
@@ -3110,8 +3111,12 @@
       async function fetchWeather(lat, lng) {
         try {
           const url = `https://api.open-meteo.com/v1/forecast?latitude=${lat}&longitude=${lng}&current=temperature_2m,relative_humidity_2m,apparent_temperature,precipitation,weather_code,pressure_msl,wind_speed_10m,is_day,visibility&hourly=temperature_2m,precipitation_probability,weather_code,is_day&daily=weather_code,temperature_2m_max,temperature_2m_min,sunrise,sunset,precipitation_probability_max,uv_index_max&forecast_days=7&timezone=Asia%2FKathmandu`;
-          const res = await fetch(url);
-          if (!res.ok) return;
+          const ctrl = typeof AbortController !== "undefined" ? new AbortController() : null;
+          const tid = ctrl ? setTimeout(() => ctrl.abort(), 8000) : null;
+          let res;
+          try { res = await fetch(url, ctrl ? { signal: ctrl.signal } : undefined); }
+          finally { if (tid) clearTimeout(tid); }
+          if (!res || !res.ok) return;
           const data = await res.json();
           if (data.current) {
             state.userCoords.temp = Math.round(data.current.temperature_2m);
@@ -3177,6 +3182,8 @@
       function applyStaticText() {
         document.documentElement.lang = state.lang;
         document.body.classList.toggle("dark-mode", state.dark);
+        const tcMeta = document.querySelector('meta[name="theme-color"]');
+        if (tcMeta) tcMeta.setAttribute("content", state.dark ? "#0b1120" : "#0b4f9c");
         document.getElementById("langToggleBtn").textContent = state.lang === "en" ? "ने" : "EN";
         document.getElementById("themeToggleBtn").textContent = state.dark ? "☀️" : "🌙";
         document.getElementById("headerAuthBtn").textContent = state.user ? (state.user.isOwner ? "👑 Admin" : state.user.name.split(" ")[0]) : tr("लगइन", "Login");
@@ -3598,7 +3605,7 @@
           <div class="detail-layout">
             <div class="panel">
               <img id="detailMainImg" class="detail-gallery-main" src="${esc(imgs[0])}" alt="${esc(ad.title)}" />
-              ${imgs.length > 1 ? `<div class="detail-thumbs">${imgs.map((src, i) => `<img class="detail-thumb ${i === 0 ? "active" : ""}" src="${esc(src)}" data-ti="${i}" alt="Photo ${i + 1}" />`).join("")}</div>` : ""}
+              ${imgs.length > 1 ? `<div class="detail-thumbs">${imgs.map((src, i) => `<img class="detail-thumb ${i === 0 ? "active" : ""}" loading="lazy" decoding="async" src="${esc(src)}" data-ti="${i}" alt="Photo ${i + 1}" />`).join("")}</div>` : ""}
               <div style="margin-top:16px;">
                 <h3 style="font-size:1rem;font-weight:800;margin-bottom:6px;">${tr("विस्तृत विवरण", "Description")}</h3>
                 <p style="font-size:0.88rem;color:var(--ink-secondary);line-height:1.6;">${esc(ad.desc)}</p>
@@ -4117,7 +4124,7 @@
                     <div style="font-weight:800;font-size:0.86rem;">${esc(o.plan)} — NPR ${esc(o.price)} <span class="badge ${o.status === "Pending" ? "badge-pending" : o.status === "Rejected" ? "badge-rejected" : "badge-approved"}">${esc(o.status)}</span></div>
                     <div style="font-size:0.74rem;color:var(--muted);">${esc(o.userName || "User")} (${esc(o.userId || "")}) • TXN: ${esc(o.txn || "-")} • ${esc(o.time || "")}</div>
                     ${o.risk ? `<div style="font-size:0.7rem;margin-top:3px;font-weight:700;color:${o.risk.includes("Unique") ? "#15803d" : "#b45309"};">🛡 ${esc(o.risk)}${o.inTimeWindow ? " • ⏱ समयभित्र" : ""}</div>` : ""}
-                    ${o.proof ? `<img src="${o.proof}" alt="Proof" style="margin-top:6px;max-height:90px;border-radius:8px;border:1px solid var(--border);display:block;" />` : ""}
+                    ${o.proof ? `<img src="${esc(o.proof)}" loading="lazy" decoding="async" alt="Proof" style="margin-top:6px;max-height:90px;border-radius:8px;border:1px solid var(--border);display:block;" />` : ""}
                   </div>
                   ${o.status === "Pending" ? `
                     <div style="display:flex;gap:6px;">
@@ -5356,7 +5363,7 @@
               days: Number(o.days || 7),
               boosts: Number(o.boosts || 1),
               txn: String(o.txn || ""),
-              proof: (typeof o.proof === "string" && o.proof.length < 650000) ? o.proof : "",
+              proof: (typeof o.proof === "string" && o.proof.length < 650000 && /^(data:image\/|https:\/\/)/.test(o.proof)) ? o.proof : "",
               proofHash: String(o.proofHash || ""),
               risk: String(o.risk || ""),
               inTimeWindow: Boolean(o.inTimeWindow),

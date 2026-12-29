@@ -1,4 +1,4 @@
-const CACHE_NAME = "bazaarhub-nepal-v30";
+const CACHE_NAME = "bazaarhub-nepal-v31";
 
 self.addEventListener("install", () => {
   self.skipWaiting();
@@ -29,7 +29,7 @@ self.addEventListener("fetch", (event) => {
           }
           return res;
         })
-        .catch(() => caches.match(req))
+        .catch(() => caches.match(req).then((r) => r || caches.match("./") || caches.match("./index.html")))
     );
     return;
   }
