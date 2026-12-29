@@ -1753,6 +1753,9 @@
     }
     .bh-status-strip::-webkit-scrollbar { display: none; }
     .bh-status-strip > * { flex-shrink: 0; }
+    .bh-clock-stack { display: inline-flex; flex-direction: column; line-height: 1.25; min-width: 0; }
+    .bh-clock-main { display: inline-flex; align-items: center; gap: 4px; font-weight: 600; color: var(--ink); }
+    .bh-clock-sub { font-size: 0.62rem; color: var(--muted); padding-left: 11px; font-weight: 500; }
     .bh-weather-chip {
       max-width: 190px;
       overflow: hidden;
@@ -2011,7 +2014,7 @@
       </div>
 
       <div class="bh-status-strip">
-        <span id="liveClockText"><span class="bh-status-dot"></span>शनिबार, ११ पुस २०८३ • --:--:--</span>
+        <span id="liveClockText" class="bh-clock-stack"><span class="bh-clock-main"><span class="bh-status-dot"></span>शनिबार, ११ पुस २०८३ • --:--:--</span><span class="bh-clock-sub">Sat, Dec 26, 2026</span></span>
         <button type="button" class="bh-weather-chip" id="liveWeatherText" title="पूरा मौसम विवरण हेर्नुहोस्">🌤 पोखरा • १४°C सफा</button>
       </div>
 
@@ -2977,19 +2980,22 @@
         const dayNum = npt.getUTCDate();
         const yr = npt.getUTCFullYear();
         const bs = adToBs(yr, mIdx, dayNum);
-        let dateStr;
+        const adDateStr = `${daysEn[dIdx]}, ${monthsEn[mIdx]} ${dayNum}, ${yr}`;
+        let bsDateStr = "";
         if (bs) {
-          dateStr = state.lang === "en"
-            ? `${daysEn[dIdx]}, ${bs.d} ${BS_MONTHS_EN[bs.m]} ${bs.y} (${monthsEn[mIdx]} ${dayNum}, ${yr})`
-            : `${daysNe[dIdx]}, ${toDigits(bs.d)} ${BS_MONTHS_NE[bs.m]} ${toDigits(bs.y)} (${monthsEn[mIdx]} ${dayNum}, ${yr})`;
+          bsDateStr = state.lang === "en"
+            ? `${daysEn[dIdx]}, ${bs.d} ${BS_MONTHS_EN[bs.m]} ${bs.y}`
+            : `${daysNe[dIdx]}, ${toDigits(bs.d)} ${BS_MONTHS_NE[bs.m]} ${toDigits(bs.y)}`;
         } else {
-          dateStr = state.lang === "en"
-            ? `${daysEn[dIdx]}, ${monthsEn[mIdx]} ${dayNum}, ${yr}`
+          bsDateStr = state.lang === "en"
+            ? adDateStr
             : `${daysNe[dIdx]}, ${monthsNe[mIdx]} ${toDigits(dayNum)}, ${toDigits(yr)}`;
         }
         const el = document.getElementById("liveClockText");
         if (el) {
-          el.innerHTML = `<span class="bh-status-dot"></span>${dateStr} • ${toDigits(`${hh}:${mm}:${ss}`)}`;
+          el.classList.add("bh-clock-stack");
+          el.innerHTML = `<span class="bh-clock-main"><span class="bh-status-dot"></span>${bsDateStr} • ${toDigits(`${hh}:${mm}:${ss}`)}</span>`
+            + (bs ? `<span class="bh-clock-sub">${adDateStr}</span>` : "");
         }
         const w = document.getElementById("liveWeatherText");
         if (w) {
