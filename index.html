@@ -1649,6 +1649,15 @@
       background: linear-gradient(135deg, #0f172a 0%, #1e3a5f 60%, #312e81 100%) !important;
       color: #f8fafc !important;
     }
+    .wx-hero.wx-rain { background: linear-gradient(135deg, #334155 0%, #1d4ed8 100%); }
+    .wx-hero.wx-fog { background: linear-gradient(135deg, #475569 0%, #64748b 100%); }
+    .wx-hero.wx-storm { background: linear-gradient(135deg, #1e1b4b 0%, #4c1d95 100%); }
+    .wx-status-bar { margin: 8px 0 10px; padding: 9px 11px; border-radius: 12px; font-size: 0.78rem; font-weight: 600; display: flex; align-items: center; gap: 7px; border: 1px solid var(--border); background: var(--surface-soft, #f1f5f9); color: var(--ink); }
+    .wx-status-bar.rain { background: rgba(59, 130, 246, 0.14); border-color: rgba(59, 130, 246, 0.35); }
+    .wx-status-bar.storm { background: rgba(220, 38, 38, 0.14); border-color: rgba(220, 38, 38, 0.4); }
+    .wx-status-bar.fog { background: rgba(100, 116, 139, 0.16); border-color: rgba(100, 116, 139, 0.4); }
+    .wx-status-bar.clear { background: rgba(22, 163, 74, 0.12); border-color: rgba(22, 163, 74, 0.32); }
+
     .wx-sec-title {
       font-size: 0.72rem;
       font-weight: 800;
@@ -3036,19 +3045,79 @@
         const info = describeWeather(wc.code, isDayNow);
         const condText = state.lang === "en" ? info.en : info.ne;
         const placeName = wc.label || state.district || "Kaski";
-        const tip = wc.temp <= 8
-          ? tr("चिसो मौसम छ, न्यानो कपडा लगाएर मात्र बाहिर निस्कनुहोस्।", "Cold weather — dress warmly when going out.")
-          : (wc.rainProb >= 50 || wc.code >= 51
-            ? tr("वर्षाको सम्भावना छ, छाता वा रेनकोट साथमा राख्नुहोस्।", "Rain likely — carry an umbrella or raincoat.")
-            : tr("यात्रा र बाहिरी किनबेचको लागि मौसम उपयुक्त छ।", "Good conditions for travel and local trading."));
+        const c = Number(wc.code || 0);
+        const next4 = Array.isArray(wc.hourly) ? wc.hourly.slice(0, 4) : [];
+        const maxSoonProb = next4.reduce((m, h) => Math.max(m, Number(h.prob || 0)), 0);
+        const rainNow = (c >= 51 && c <= 67) || (c >= 80 && c <= 82) || Number(wc.rain || 0) > 0;
+        const stormNow = c >= 95 || next4.some((h) => Number(h.code || 0) >= 95);
+        const snowNow = (c >= 71 && c <= 77) || (c >= 85 && c <= 86);
+        const fogNow = c === 45 || c === 48;
+        const fogSoon = !fogNow && next4.some((h) => Number(h.code || 0) === 45 || Number(h.code || 0) === 48);
+        const rainSoon = !rainNow && (next4.some((h) => Number(h.code || 0) >= 51) || maxSoonProb >= 40);
+
+        let heroClass = isDayNow ? "" : "wx-night";
+        let alertClass = "clear";
+        let alertMsg = "";
+        if (stormNow) {
+          heroClass = "wx-storm";
+          alertClass = "storm";
+          alertMsg = tr("⛈️ चट्याङ र भारी वर्षाको चेतावनी — सुरक्षित स्थानमा बस्नुहोस्।", "⛈️ Thunderstorm warning — stay indoors and safe.");
+        } else if (snowNow) {
+          heroClass = "wx-rain";
+          alertClass = "rain";
+          alertMsg = tr("❄️ हिमपात भइरहेको छ वा हुने सम्भावना छ — सावधान रहनुहोस्।", "❄️ Snowfall active or likely — stay warm and careful.");
+        } else if (rainNow) {
+          heroClass = "wx-rain";
+          alertClass = "rain";
+          alertMsg = tr(`🌧️ अहिले पानी परिरहेको छ (${toDigits(wc.rain ?? 0)} mm) — छाता वा रेनकोट बोक्नुहोस्।`, `🌧️ Currently raining (${wc.rain ?? 0} mm) — carry an umbrella.`);
+        } else if (rainSoon) {
+          heroClass = "wx-rain";
+          alertClass = "rain";
+          alertMsg = tr(`🌦️ छिट्टै पानी पर्न लागेको छ (सम्भावना ${toDigits(maxSoonProb)}%) — छाता साथमा राख्नुहोस्।`, `🌦️ Rain expected soon (${maxSoonProb}% chance) — keep an umbrella handy.`);
+        } else if (fogNow) {
+          heroClass = "wx-fog";
+          alertClass = "fog";
+          alertMsg = tr("🌫️ अहिले हुस्सु / कुहिरो लागेको छ — सवारी चलाउँदा सावधानी अपनाउनुहोस्।", "🌫️ Foggy right now — drive carefully due to lower visibility.");
+        } else if (fogSoon) {
+          heroClass = "wx-fog";
+          alertClass = "fog";
+          alertMsg = tr("🌫️ केही घण्टामा हुस्सु / कुहिरो लाग्न सक्ने सम्भावना छ।", "🌫️ Fog or mist expected in the next few hours.");
+        } else if (c === 0) {
+          alertClass = "clear";
+          alertMsg = isDayNow
+            ? tr("☀️ मौसम बिल्कुल सफा छ — बाहिरी काम र यात्राको लागि उत्कृष्ट।", "☀️ Clear sky — great conditions for travel and outdoor work.")
+            : tr("🌙 रात बिल्कुल सफा छ — मौसम शान्त र अनुकुल छ।", "🌙 Clear night — calm and comfortable conditions.");
+        } else {
+          alertClass = "";
+          alertMsg = tr("⛅ हल्का बादल छ, अहिले पानी पर्ने सम्भावना कम छ।", "⛅ Cloudy skies with low chance of immediate rain.");
+        }
+
+        const uvVal = Number(wc.uvMax ?? 0);
+        const uvLbl = uvVal >= 8 ? tr("अति उच्च", "Very High") : uvVal >= 6 ? tr("उच्च", "High") : uvVal >= 3 ? tr("मध्यम", "Moderate") : tr("कम", "Low");
+        const visVal = wc.visibilityKm;
+        const visLbl = visVal == null ? "-" : (visVal < 2 ? tr("कम (हुस्सु)", "Low") : visVal < 6 ? tr("सामान्य", "Fair") : tr("स्पष्ट", "Clear"));
+        const tip = stormNow
+          ? tr("चट्याङ परिरहेको बेला खुला ठाउँ र रुखमुनि नबस्नुहोस्।", "Avoid open areas and trees during thunderstorms.")
+          : (wc.temp <= 8
+            ? tr("चिसो मौसम छ, न्यानो कपडा लगाएर मात्र बाहिर निस्कनुहोस्।", "Cold weather — dress warmly when going out.")
+            : (fogNow
+              ? tr("कुहिरोमा सवारी चलाउँदा फग लाइट बाल्नुहोस् र बिस्तारै चलाउनुहोस्।", "Use fog lights and drive slowly in foggy conditions.")
+              : (Number(wc.wind || 0) >= 25
+                ? tr("हावाहुरी चलिरहेको छ, हल्का सामान सुरक्षित राख्नुहोस्।", "Gusty winds — secure loose outdoor items.")
+                : (rainNow || rainSoon || wc.rainProb >= 50
+                  ? tr("वर्षाको सम्भावना छ, छाता वा रेनकोट साथमा राख्नुहोस्।", "Rain likely — carry an umbrella or raincoat.")
+                  : tr("यात्रा र बाहिरी किनबेचको लागि मौसम उपयुक्त छ।", "Good conditions for travel and local trading.")))));
         const fmtClock = (iso) => {
           if (!iso) return "--:--";
           const parts = String(iso).split("T");
           return parts[1] ? toDigits(parts[1].slice(0, 5)) : toDigits(iso);
         };
+        const updatedText = wc.updatedAt
+          ? `${tr("अन्तिम अपडेट:", "Updated:")} ${toDigits(wc.updatedAt)}`
+          : "";
         document.getElementById("weatherModalTitle").textContent = `${info.icon} ${placeName} — ${tr("मौसम विवरण", "Climate Details")}`;
         body.innerHTML = `
-          <div class="wx-hero ${isDayNow ? "" : "wx-night"}">
+          <div class="wx-hero ${heroClass}">
             <div>
               <div style="font-size:0.75rem;opacity:0.9;font-weight:700;">📍 ${esc(placeName)} • ${tr("प्रत्यक्ष", "Live")}</div>
               <div style="font-size:2rem;font-weight:800;line-height:1.1;margin:4px 0;">${toDigits(wc.temp ?? 14)}°C</div>
@@ -3057,8 +3126,10 @@
             <div style="text-align:right;">
               <div style="font-size:2.4rem;line-height:1;">${info.icon}</div>
               <div style="font-size:0.72rem;opacity:0.92;margin-top:4px;">${tr("महसुस:", "Feels like:")} ${toDigits(wc.feelsLike ?? wc.temp ?? 14)}°C</div>
+              ${updatedText ? `<div style="font-size:0.62rem;opacity:0.8;margin-top:2px;">${updatedText}</div>` : ""}
             </div>
           </div>
+          <div class="wx-status-bar ${alertClass}">${alertMsg}</div>
           <div class="wx-grid">
             <div class="wx-card"><div class="wx-lbl">${tr("न्यूनतम / अधिकतम", "Low / High")}</div><div class="wx-val">${toDigits(wc.minTemp ?? "-")}° / ${toDigits(wc.maxTemp ?? "-")}°C</div></div>
             <div class="wx-card"><div class="wx-lbl">${tr("आर्द्रता (Humidity)", "Humidity")}</div><div class="wx-val">${toDigits(wc.humidity ?? "-")}%</div></div>
@@ -3067,7 +3138,7 @@
             <div class="wx-card"><div class="wx-lbl">${tr("सूर्योदय (Sunrise)", "Sunrise")}</div><div class="wx-val">🌅 ${fmtClock(wc.sunrise)}</div></div>
             <div class="wx-card"><div class="wx-lbl">${tr("सूर्यास्त (Sunset)", "Sunset")}</div><div class="wx-val">🌇 ${fmtClock(wc.sunset)}</div></div>
             <div class="wx-card"><div class="wx-lbl">${tr("वायुमण्डलीय चाप (Pressure)", "Pressure")}</div><div class="wx-val">${toDigits(wc.pressure ?? "-")} hPa</div></div>
-            <div class="wx-card"><div class="wx-lbl">${tr("UV / दृश्यता (Visibility)", "UV / Visibility")}</div><div class="wx-val">UV ${toDigits(wc.uvMax ?? "-")} • ${wc.visibilityKm != null ? toDigits(wc.visibilityKm) + " km" : "-"}</div></div>
+            <div class="wx-card"><div class="wx-lbl">${tr("UV / दृश्यता (Visibility)", "UV / Visibility")}</div><div class="wx-val">UV ${toDigits(wc.uvMax ?? "-")} (${uvLbl}) • ${visVal != null ? toDigits(visVal) + " km (" + visLbl + ")" : "-"}</div></div>
           </div>
           ${Array.isArray(wc.hourly) && wc.hourly.length ? `
           <div class="wx-sec-title">🕒 ${tr("आगामी घण्टाको मौसम (Hourly)", "Hourly Forecast")}</div>
@@ -3141,6 +3212,8 @@
             state.userCoords.code = Number(data.current.weather_code || 0);
             state.userCoords.isDay = Number(data.current.is_day ?? 1) === 1;
             state.userCoords.visibilityKm = data.current.visibility != null ? Number((data.current.visibility / 1000).toFixed(1)) : null;
+            const nptNow = new Date(Date.now() + 345 * 60000);
+            state.userCoords.updatedAt = String(nptNow.getUTCHours()).padStart(2, "0") + ":" + String(nptNow.getUTCMinutes()).padStart(2, "0");
           }
           if (data.hourly && Array.isArray(data.hourly.time)) {
             const nowStr = (data.current?.time || "").slice(0, 13);
