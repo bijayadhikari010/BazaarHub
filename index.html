@@ -700,7 +700,7 @@
       content-visibility: auto;
       contain-intrinsic-size: 280px;
       contain: layout style paint;
-      transition: transform 0.15s ease, box-shadow 0.15s ease, border-color 0.15s ease;
+      transition: border-color 0.15s ease;
     }
 
     .ad-card:hover {
@@ -1760,6 +1760,42 @@
     .bh-status-strip > * { flex-shrink: 0; }
     .bh-clock-stack { display: inline-flex; flex-direction: column; line-height: 1.25; min-width: 0; }
     .bh-clock-main { display: inline-flex; align-items: center; gap: 4px; font-weight: 600; color: var(--ink); }
+
+    /* Profile Avatar Upload */
+    .acc-avatar { position: relative; overflow: hidden; cursor: pointer; flex-shrink: 0; }
+    .acc-avatar img { width: 100%; height: 100%; object-fit: cover; display: block; border-radius: inherit; }
+    .acc-avatar-cam { position: absolute; right: -2px; bottom: -2px; width: 20px; height: 20px; border-radius: 999px; background: var(--brand); color: #fff; font-size: 0.62rem; display: flex; align-items: center; justify-content: center; border: 2px solid var(--surface); }
+    .bh-hdr-avatar { width: 18px; height: 18px; border-radius: 999px; object-fit: cover; vertical-align: middle; margin-right: 4px; border: 1px solid rgba(255,255,255,0.6); }
+
+    /* Compact Live Tool Chips (Calendar & Rashifal) */
+    .bh-mini-tools { display: inline-flex; align-items: center; gap: 5px; flex-shrink: 0; }
+    .bh-mini-chip { border: 1px solid var(--border); background: var(--surface); color: var(--ink); border-radius: 999px; padding: 2px 8px; font-size: 0.66rem; font-weight: 700; cursor: pointer; display: inline-flex; align-items: center; gap: 3px; white-space: nowrap; }
+    .bh-mini-chip:hover { border-color: var(--brand); color: var(--brand); }
+
+    /* BS/AD Monthly Calendar */
+    .cal-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 10px; }
+    .cal-month-title { font-weight: 800; font-size: 0.96rem; text-align: center; }
+    .cal-grid { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 4px; }
+    .cal-dow { text-align: center; font-size: 0.66rem; font-weight: 700; color: var(--muted); padding: 4px 0; }
+    .cal-dow.sat { color: #dc2626; }
+    .cal-cell { min-height: 44px; border: 1px solid var(--border); border-radius: 10px; background: var(--surface-soft, #f1f5f9); display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 2px; line-height: 1.1; }
+    .cal-cell.empty { background: transparent; border-color: transparent; }
+    .cal-cell.sat .cal-bs { color: #dc2626; }
+    .cal-cell.today { background: var(--brand); border-color: var(--brand); color: #fff; }
+    .cal-cell.today .cal-bs, .cal-cell.today .cal-ad { color: #fff !important; }
+    .cal-bs { font-size: 0.88rem; font-weight: 800; }
+    .cal-ad { font-size: 0.58rem; color: var(--muted); font-weight: 600; margin-top: 2px; }
+
+    /* Daily Rashifal */
+    .rashi-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; margin-bottom: 10px; }
+    @media (max-width: 420px) { .rashi-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+    .rashi-chip { border: 1px solid var(--border); background: var(--surface-soft, #f1f5f9); color: var(--ink); border-radius: 10px; padding: 7px 6px; text-align: left; cursor: pointer; display: flex; align-items: center; gap: 6px; font-size: 0.76rem; font-weight: 700; }
+    .rashi-chip.active { background: var(--brand); color: #fff; border-color: var(--brand); }
+    .rashi-card { border: 1px solid var(--border); background: var(--surface-soft, #f1f5f9); border-radius: 14px; padding: 12px; }
+    .rashi-meta { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 8px; font-size: 0.74rem; }
+    .rashi-pill { background: var(--surface); border: 1px solid var(--border); border-radius: 999px; padding: 3px 9px; font-weight: 700; }
+    .bh-clock-stack { cursor: pointer; }
+
     .bh-clock-sub { font-size: 0.62rem; color: var(--muted); padding-left: 11px; font-weight: 500; }
     .bh-weather-chip {
       max-width: 190px;
@@ -1898,7 +1934,7 @@
       pointer-events: auto;
     }
     .ad-card {
-      transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.2s ease, border-color 0.2s ease;
+      transition: transform 0.16s ease, border-color 0.16s ease;
     }
 
     /* v9: ultra-compact single-row web nav & clean mobile header */
@@ -2011,7 +2047,11 @@
 
       <div class="bh-status-strip">
         <span id="liveClockText" class="bh-clock-stack"><span class="bh-clock-main"><span class="bh-status-dot"></span>शनिबार, ११ पुस २०८३ • --:--:--</span><span class="bh-clock-sub">Sat, Dec 26, 2026</span></span>
-        <button type="button" class="bh-weather-chip" id="liveWeatherText" title="पूरा मौसम विवरण हेर्नुहोस्">🌤 पोखरा • १४°C सफा</button>
+        <div class="bh-mini-tools">
+          <button type="button" class="bh-mini-chip" id="openCalBtn" title="नेपाली पात्रो">📅 पात्रो</button>
+          <button type="button" class="bh-mini-chip" id="openRashiBtn" title="आजको राशिफल">🔮 राशिफल</button>
+          <button type="button" class="bh-weather-chip" id="liveWeatherText" title="पूरा मौसम विवरण हेर्नुहोस्">🌤 पोखरा • १४°C सफा</button>
+        </div>
       </div>
 
       <div class="bh-search-row">
@@ -2446,6 +2486,26 @@
       <div id="weatherModalBody"></div>
     </div>
   </div>
+  <div class="modal-backdrop" id="calendarModal" role="dialog" aria-modal="true" aria-labelledby="calendarModalTitle">
+    <div class="modal-box" style="max-width:440px;">
+      <div class="modal-head">
+        <h3 class="modal-title" id="calendarModalTitle">📅 नेपाली पात्रो (BS / AD)</h3>
+        <button type="button" class="modal-close" data-close-modal="calendarModal" aria-label="Close">×</button>
+      </div>
+      <div id="calendarModalBody"></div>
+    </div>
+  </div>
+
+  <div class="modal-backdrop" id="rashiModal" role="dialog" aria-modal="true" aria-labelledby="rashiModalTitle">
+    <div class="modal-box" style="max-width:460px;">
+      <div class="modal-head">
+        <h3 class="modal-title" id="rashiModalTitle">🔮 आजको राशिफल</h3>
+        <button type="button" class="modal-close" data-close-modal="rashiModal" aria-label="Close">×</button>
+      </div>
+      <div id="rashiModalBody"></div>
+    </div>
+  </div>
+
 
   <script>
     (function () {
@@ -2989,9 +3049,18 @@
         }
         const el = document.getElementById("liveClockText");
         if (el) {
-          el.classList.add("bh-clock-stack");
-          el.innerHTML = `<span class="bh-clock-main"><span class="bh-status-dot"></span>${bsDateStr} • ${toDigits(`${hh}:${mm}:${ss}`)}</span>`
-            + (bs ? `<span class="bh-clock-sub">${adDateStr}</span>` : "");
+          let mainTxt = el.querySelector(".bh-clock-txt");
+          let subEl = el.querySelector(".bh-clock-sub");
+          if (!mainTxt) {
+            el.classList.add("bh-clock-stack");
+            el.innerHTML = `<span class="bh-clock-main"><span class="bh-status-dot"></span><span class="bh-clock-txt"></span></span><span class="bh-clock-sub"></span>`;
+            mainTxt = el.querySelector(".bh-clock-txt");
+            subEl = el.querySelector(".bh-clock-sub");
+          }
+          const nextMain = `${bsDateStr} • ${toDigits(`${hh}:${mm}:${ss}`)}`;
+          if (mainTxt && mainTxt.textContent !== nextMain) mainTxt.textContent = nextMain;
+          const nextSub = bs ? adDateStr : "";
+          if (subEl && subEl.textContent !== nextSub) subEl.textContent = nextSub;
         }
         const w = document.getElementById("liveWeatherText");
         if (w) {
@@ -2999,9 +3068,10 @@
           const isDayChip = state.userCoords.isDay !== undefined ? Boolean(state.userCoords.isDay) : (hrChip >= 6 && hrChip < 18);
           const info = describeWeather(state.userCoords.code, isDayChip);
           const cond = state.lang === "en" ? info.en : info.ne;
-          w.textContent = state.userCoords.loading
+          const nextW = state.userCoords.loading
             ? `⏳ ${state.userCoords.label} • ${tr("अपडेट हुँदै...", "Loading...")} ▾`
             : `${info.icon} ${state.userCoords.label} • ${toDigits(state.userCoords.temp)}°C ${cond} ▾`;
+          if (w.textContent !== nextW) w.textContent = nextW;
         }
       }
 
@@ -3281,7 +3351,16 @@
         if (tcMeta) tcMeta.setAttribute("content", state.dark ? "#0b1120" : "#0b4f9c");
         document.getElementById("langToggleBtn").textContent = state.lang === "en" ? "ने" : "EN";
         document.getElementById("themeToggleBtn").textContent = state.dark ? "☀️" : "🌙";
-        document.getElementById("headerAuthBtn").textContent = state.user ? (state.user.isOwner ? "👑 Admin" : state.user.name.split(" ")[0]) : tr("लगइन", "Login");
+        const hab = document.getElementById("headerAuthBtn");
+        if (hab) {
+          if (state.user) {
+            const lbl = state.user.isOwner ? "👑 Admin" : esc(state.user.name.split(" ")[0]);
+            const av = (state.user.avatar && /^(data:image\/|https:\/\/)/.test(state.user.avatar)) ? `<img class="bh-hdr-avatar" src="${esc(state.user.avatar)}" alt="" />` : "";
+            hab.innerHTML = `${av}${lbl}`;
+          } else {
+            hab.textContent = tr("लगइन", "Login");
+          }
+        }
         document.getElementById("brandTagline").textContent = tr("किन्नुहोस्, बेच्नुहोस् र जोडिनुहोस्", "Buy, Sell & Connect");
         document.getElementById("searchInput").placeholder = tr("गाडी, कोठा भाडा, रोजगारी वा मोबाइल खोज्नुहोस्...", "Search cars, rooms, jobs, mobiles...");
         document.getElementById("heroTitle").textContent = tr("सुरक्षित कारोबार, छिटो बिक्री र स्थानीय अवसर", "Trusted Trading, Fast Sales & Local Jobs");
@@ -3597,8 +3676,9 @@
           btn.addEventListener("click", () => {
             const ad = state.ads.find((a) => String(a.id) === String(btn.getAttribute("data-boost-ad")));
             if (!ad) return;
-            if (state.quota.boosts <= 0) { renderPlans(); openModal("promoModal"); toast(tr("बूस्ट बाँकी छैन; प्याकेज छान्नुहोस्।", "No boosts left; pick a plan.")); return; }
-            state.quota.boosts -= 1;
+            const isOwnerFree = Boolean(state.user?.isOwner);
+            if (!isOwnerFree && state.quota.boosts <= 0) { renderPlans(); openModal("promoModal"); toast(tr("बूस्ट बाँकी छैन; प्याकेज छान्नुहोस्।", "No boosts left; pick a plan.")); return; }
+            if (!isOwnerFree) state.quota.boosts -= 1;
             ad.featured = true;
             ad.updatedAt = Date.now();
             if (window.BH_CLOUD?.saveAd) window.BH_CLOUD.saveAd(ad).catch(() => {});
@@ -3606,7 +3686,7 @@
             renderStatStrip();
             renderListings();
             renderMyAds();
-            toast(tr("विज्ञापन बूस्ट गरियो।", "Ad boosted!"));
+            toast(isOwnerFree ? tr("👑 Owner निःशुल्क बूस्ट गरियो!", "👑 Boosted free (Owner)!") : tr("विज्ञापन बूस्ट गरियो।", "Ad boosted!"));
           });
         });
         container.querySelectorAll("[data-sold-ad]").forEach((btn) => {
@@ -4145,7 +4225,7 @@
         document.getElementById("accountView").innerHTML = `
           <div class="panel">
             <div class="acc-profile-card">
-              <div class="acc-avatar">${esc(initials)}</div>
+              <div class="acc-avatar" id="accAvatarBtn" title="${tr("प्रोफाइल फोटो परिवर्तन गर्नुहोस्", "Change profile photo")}">${(u?.avatar && /^(data:image\/|https:\/\/)/.test(u.avatar)) ? `<img src="${esc(u.avatar)}" alt="${esc(initials)}" />` : esc(initials)}${u ? `<span class="acc-avatar-cam">📷</span>` : ""}</div>${u ? `<input type="file" id="avatarFileInput" accept="image/*" style="display:none;" />` : ""}
               <div style="flex:1;min-width:160px;">
                 <div style="font-size:1.1rem;font-weight:800;display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
                   <span>${esc(u ? u.name : tr("अतिथि प्रयोगकर्ता", "Guest User"))}</span>
@@ -4165,6 +4245,12 @@
               </button>
               <button type="button" class="acc-row" data-go="logs">
                 <div class="acc-row-left"><span class="acc-row-ico">🛡️</span><div><div style="font-weight:700;font-size:0.88rem;">${tr("सुरक्षा लग र रिपोर्ट", "Activity Logs & Reports")}</div><div style="font-size:0.74rem;color:var(--muted);">${toDigits(state.logs.length)} ${tr("गतिविधि", "events")}</div></div></div><span>›</span>
+              </button>
+              <button type="button" class="acc-row" id="accCalRow">
+                <div class="acc-row-left"><span class="acc-row-ico">📅</span><div><div style="font-weight:700;font-size:0.88rem;">${tr("नेपाली पात्रो (BS / AD)", "Nepali Calendar (BS / AD)")}</div><div style="font-size:0.74rem;color:var(--muted);">${tr("मासिक मिति र बिदा हेर्नुहोस्", "Monthly BS & AD dates")}</div></div></div><span>›</span>
+              </button>
+              <button type="button" class="acc-row" id="accRashiRow">
+                <div class="acc-row-left"><span class="acc-row-ico">🔮</span><div><div style="font-weight:700;font-size:0.88rem;">${tr("आजको राशिफल", "Daily Rashifal")}</div><div style="font-size:0.74rem;color:var(--muted);">${tr("१२ राशिको दैनिक फल", "12 zodiac predictions")}</div></div></div><span>›</span>
               </button>
               <button type="button" class="acc-row" data-go="help">
                 <div class="acc-row-left"><span class="acc-row-ico">🎧</span><div><div style="font-weight:700;font-size:0.88rem;">${tr("सहायता केन्द्र", "Help & Support")}</div><div style="font-size:0.74rem;color:var(--muted);">${SUPPORT_PHONE}</div></div></div><span>›</span>
@@ -4188,6 +4274,42 @@
           } else {
             openModal("authModal");
           }
+        });
+        document.getElementById("accCalRow")?.addEventListener("click", () => { openCalendarModal(); });
+        document.getElementById("accRashiRow")?.addEventListener("click", () => { openRashiModal(); });
+        document.getElementById("accAvatarBtn")?.addEventListener("click", () => {
+          if (!state.user) { openModal("authModal"); return; }
+          document.getElementById("avatarFileInput")?.click();
+        });
+        document.getElementById("avatarFileInput")?.addEventListener("change", (e) => {
+          const file = e.target.files?.[0];
+          if (!file || !state.user) return;
+          const reader = new FileReader();
+          reader.onload = () => {
+            const img = new Image();
+            img.onload = () => {
+              const canvas = document.createElement("canvas");
+              const size = 160;
+              canvas.width = size;
+              canvas.height = size;
+              const ctx = canvas.getContext("2d");
+              const side = Math.min(img.width, img.height);
+              const sx = (img.width - side) / 2;
+              const sy = (img.height - side) / 2;
+              ctx.drawImage(img, sx, sy, side, side, 0, 0, size, size);
+              const dataUrl = canvas.toDataURL("image/jpeg", 0.72);
+              state.user.avatar = dataUrl;
+              const accIdx = state.accounts.findIndex((a) => String(a.id) === String(state.user.id));
+              if (accIdx > -1) state.accounts[accIdx].avatar = dataUrl;
+              persist();
+              applyStaticText();
+              renderAccount();
+              if (window.BH_CLOUD?.saveUser) window.BH_CLOUD.saveUser(state.user).catch(() => {});
+              toast(tr("प्रोफाइल फोटो अपडेट भयो!", "Profile photo updated!"));
+            };
+            img.src = reader.result;
+          };
+          reader.readAsDataURL(file);
         });
         document.querySelectorAll("#accountView [data-go]").forEach((b) => {
           b.addEventListener("click", () => setView(b.getAttribute("data-go")));
@@ -4441,6 +4563,200 @@
         if (state.user) setView("account");
         else openModal("authModal");
       });
+
+      // ---- Live BS/AD Calendar & Daily Rashifal ----
+      function bsToAd(by, bm, bd) {
+        let diff = bd - 1;
+        let cy = 2083, cm = 0;
+        if (by > cy || (by === cy && bm >= cm)) {
+          while (cy < by || (cy === by && cm < bm)) {
+            if (!BS_MONTH_DAYS[cy]) return null;
+            diff += BS_MONTH_DAYS[cy][cm];
+            cm += 1;
+            if (cm === 12) { cm = 0; cy += 1; }
+          }
+        } else {
+          let neg = 0;
+          while (cy > by || (cy === by && cm > bm)) {
+            cm -= 1;
+            if (cm < 0) { cm = 11; cy -= 1; }
+            if (!BS_MONTH_DAYS[cy]) return null;
+            neg += BS_MONTH_DAYS[cy][cm];
+          }
+          diff -= neg;
+        }
+        const anchorMs = Date.UTC(2026, 3, 14);
+        return new Date(anchorMs + diff * 86400000);
+      }
+
+      let _calView = { y: 2083, m: 8 };
+      function getTodayNpt() {
+        const npt = new Date(Date.now() + 345 * 60000);
+        return { y: npt.getUTCFullYear(), m: npt.getUTCMonth(), d: npt.getUTCDate() };
+      }
+      function openCalendarModal(resetToday = true) {
+        const t = getTodayNpt();
+        if (resetToday) {
+          const bs = adToBs(t.y, t.m, t.d);
+          if (bs) _calView = { y: bs.y, m: bs.m };
+        }
+        renderCalendarModal();
+        openModal("calendarModal");
+      }
+      function renderCalendarModal() {
+        const body = document.getElementById("calendarModalBody");
+        if (!body) return;
+        const { y, m } = _calView;
+        const daysInMonth = BS_MONTH_DAYS[y]?.[m] || 30;
+        const firstAd = bsToAd(y, m, 1);
+        const startDow = firstAd ? firstAd.getUTCDay() : 0;
+        const t = getTodayNpt();
+        const todayBs = adToBs(t.y, t.m, t.d);
+        const dows = state.lang === "en" ? ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"] : ["आइत", "सोम", "मंगल", "बुध", "बिहि", "शुक्र", "शनि"];
+        const titleTxt = state.lang === "en" ? `${BS_MONTHS_EN[m]} ${y}` : `${BS_MONTHS_NE[m]} ${toDigits(y)}`;
+        const lastAd = bsToAd(y, m, daysInMonth);
+        const monthsEn = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+        const adSpan = (firstAd && lastAd)
+          ? `${monthsEn[firstAd.getUTCMonth()]} ${firstAd.getUTCFullYear()} – ${monthsEn[lastAd.getUTCMonth()]} ${lastAd.getUTCFullYear()}`
+          : "";
+        let cells = dows.map((d, i) => `<div class="cal-dow ${i === 6 ? "sat" : ""}">${d}</div>`).join("");
+        for (let i = 0; i < startDow; i++) cells += `<div class="cal-cell empty"></div>`;
+        for (let d = 1; d <= daysInMonth; d++) {
+          const ad = bsToAd(y, m, d);
+          const dow = ad ? ad.getUTCDay() : ((startDow + d - 1) % 7);
+          const isToday = todayBs && todayBs.y === y && todayBs.m === m && todayBs.d === d;
+          cells += `<div class="cal-cell ${dow === 6 ? "sat" : ""} ${isToday ? "today" : ""}">
+            <span class="cal-bs">${toDigits(d)}</span>
+            <span class="cal-ad">${ad ? ad.getUTCDate() : ""}</span>
+          </div>`;
+        }
+        document.getElementById("calendarModalTitle").textContent = `📅 ${tr("नेपाली पात्रो", "Nepali Calendar")}`;
+        body.innerHTML = `
+          <div class="cal-head">
+            <button type="button" class="btn btn-secondary btn-sm" id="calPrevBtn">‹</button>
+            <div>
+              <div class="cal-month-title">${titleTxt}</div>
+              <div style="font-size:0.68rem;color:var(--muted);text-align:center;">${adSpan}</div>
+            </div>
+            <button type="button" class="btn btn-secondary btn-sm" id="calNextBtn">›</button>
+          </div>
+          <div class="cal-grid">${cells}</div>
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-top:10px;gap:8px;">
+            <button type="button" class="btn btn-secondary btn-sm" id="calTodayBtn">${tr("आज", "Today")}</button>
+            <button type="button" class="btn btn-primary btn-sm" data-close-modal="calendarModal">${tr("बन्द गर्नुहोस्", "Close")}</button>
+          </div>
+        `;
+        body.querySelector("[data-close-modal='calendarModal']")?.addEventListener("click", () => closeModal("calendarModal"));
+        document.getElementById("calTodayBtn")?.addEventListener("click", () => openCalendarModal(true));
+        document.getElementById("calPrevBtn")?.addEventListener("click", () => {
+          let ny = _calView.y, nm = _calView.m - 1;
+          if (nm < 0) { nm = 11; ny -= 1; }
+          if (BS_MONTH_DAYS[ny]) { _calView = { y: ny, m: nm }; renderCalendarModal(); }
+        });
+        document.getElementById("calNextBtn")?.addEventListener("click", () => {
+          let ny = _calView.y, nm = _calView.m + 1;
+          if (nm > 11) { nm = 0; ny += 1; }
+          if (BS_MONTH_DAYS[ny]) { _calView = { y: ny, m: nm }; renderCalendarModal(); }
+        });
+      }
+
+      const RASHI_LIST = [
+        { id: "mesh", icon: "♈", ne: "मेष", en: "Aries" },
+        { id: "brish", icon: "♉", ne: "वृष", en: "Taurus" },
+        { id: "mithun", icon: "♊", ne: "मिथुन", en: "Gemini" },
+        { id: "karkat", icon: "♋", ne: "कर्कट", en: "Cancer" },
+        { id: "simha", icon: "♌", ne: "सिंह", en: "Leo" },
+        { id: "kanya", icon: "♍", ne: "कन्या", en: "Virgo" },
+        { id: "tula", icon: "♎", ne: "तुला", en: "Libra" },
+        { id: "brischik", icon: "♏", ne: "वृश्चिक", en: "Scorpio" },
+        { id: "dhanu", icon: "♐", ne: "धनु", en: "Sagittarius" },
+        { id: "makar", icon: "♑", ne: "मकर", en: "Capricorn" },
+        { id: "kumbha", icon: "♒", ne: "कुम्भ", en: "Aquarius" },
+        { id: "meen", icon: "♓", ne: "मीन", en: "Pisces" }
+      ];
+      const RASHI_MSGS_NE = [
+        "आज नयाँ अवसर र सकारात्मक ऊर्जा मिल्ने दिन छ। काममा साथीको सहयोग पाइनेछ।",
+        "आर्थिक लेनदेनमा अलि सावधानी अपनाउनुहोस्। परिवारसँग रमाइलो समय बित्नेछ।",
+        "रोकिएका कामहरू अगाडि बढ्नेछन्। व्यापार र किनबेचमा फाइदा हुने योग छ।",
+        "स्वास्थ्यमा सामान्य ध्यान दिनुहोस्। यात्राको लागि दिन अनुकूल रहनेछ।",
+        "नयाँ योजना सुरु गर्न शुभ समय छ। आत्मविश्वास बढ्नाले सफलता मिल्नेछ।",
+        "बोलीमा संयम राख्दा सम्बन्ध अझ बलियो बन्नेछ। अचानक शुभ समाचार आउन सक्छ।",
+        "मेहनतको राम्रो प्रतिफल पाइनेछ। मन प्रसन्न रहने र रचनात्मक कार्यमा रुचि बढ्नेछ।",
+        "खर्चमा सन्तुलन राख्नुहोला। पुराना मित्रसँग भेटघाट हुने सम्भावना छ।",
+        "पढाइ र काममा विशेष ध्यान जानेछ। धैर्यताले ठुलो काम बन्ने दिन छ।",
+        "व्यावसायिक निर्णय लिँदा सल्लाह लिनु राम्रो हुन्छ। साँझपख मन हल्का हुनेछ।",
+        "सानो प्रयासबाट पनि राम्रो लाभ मिल्नेछ। प्रेम र मित्रतामा मधुरता रहनेछ।",
+        "सामाजिक काममा सम्मान पाइनेछ। नयाँ सिप सिक्ने राम्रो मौका मिल्नेछ।"
+      ];
+      const RASHI_MSGS_EN = [
+        "A positive day with fresh opportunities. Expect helpful support from friends or coworkers.",
+        "Take a bit of extra care with financial dealings. Warm moments with family ahead.",
+        "Stalled tasks gain momentum today. Favorable energy for trading and business.",
+        "Pay gentle attention to rest and health. Smooth conditions for short travel.",
+        "A great day to launch new plans. Growing confidence leads to clear progress.",
+        "Calm communication strengthens relationships. Pleasant news may arrive unexpectedly.",
+        "Hard work pays off noticeably today. Creative focus and bright mood stay strong.",
+        "Keep spending balanced today. A warm reunion with an old friend is likely.",
+        "Sharp focus for studies and career tasks. Patience unlocks steady success.",
+        "Seek a trusted second opinion before big decisions. Evening brings calm relief.",
+        "Small efforts bring rewarding outcomes. Harmony grows in friendships and partnerships.",
+        "Respect and appreciation follow helpful actions. Good timing to learn a new skill."
+      ];
+      const RASHI_COLORS = [
+        { ne: "रातो", en: "Red" }, { ne: "सेतो", en: "White" }, { ne: "हरियो", en: "Green" },
+        { ne: "पहेँलो", en: "Yellow" }, { ne: "निलो", en: "Blue" }, { ne: "सुन्तला", en: "Orange" }
+      ];
+      function openRashiModal() {
+        renderRashiModal();
+        openModal("rashiModal");
+      }
+      function renderRashiModal() {
+        const body = document.getElementById("rashiModalBody");
+        if (!body) return;
+        let savedId = "mesh";
+        try { savedId = localStorage.getItem("bh_fav_rashi") || "mesh"; } catch (_) {}
+        const t = getTodayNpt();
+        const seed = t.y * 1000 + (t.m + 1) * 40 + t.d;
+        const rIdx = Math.max(0, RASHI_LIST.findIndex((r) => r.id === savedId));
+        const r = RASHI_LIST[rIdx];
+        const msgIdx = (seed + rIdx * 5) % RASHI_MSGS_NE.length;
+        const col = RASHI_COLORS[(seed + rIdx) % RASHI_COLORS.length];
+        const luckyNum = ((seed + rIdx * 3) % 9) + 1;
+        const stars = 3 + ((seed + rIdx) % 3);
+        const bs = adToBs(t.y, t.m, t.d);
+        const dateTag = bs ? `${toDigits(bs.d)} ${state.lang === "en" ? BS_MONTHS_EN[bs.m] : BS_MONTHS_NE[bs.m]} ${toDigits(bs.y)}` : `${t.y}-${t.m + 1}-${t.d}`;
+        document.getElementById("rashiModalTitle").textContent = `🔮 ${tr("आजको राशिफल", "Daily Rashifal")} • ${dateTag}`;
+        body.innerHTML = `
+          <div class="rashi-grid">
+            ${RASHI_LIST.map((x) => `<button type="button" class="rashi-chip ${x.id === r.id ? "active" : ""}" data-rashi="${x.id}"><span>${x.icon}</span><span>${state.lang === "en" ? x.en : x.ne}</span></button>`).join("")}
+          </div>
+          <div class="rashi-card">
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;">
+              <div style="font-size:1.05rem;font-weight:800;">${r.icon} ${state.lang === "en" ? r.en : r.ne}</div>
+              <div style="color:#f59e0b;font-size:0.86rem;">${"★".repeat(stars)}${"☆".repeat(5 - stars)}</div>
+            </div>
+            <div style="font-size:0.84rem;line-height:1.55;">${state.lang === "en" ? RASHI_MSGS_EN[msgIdx] : RASHI_MSGS_NE[msgIdx]}</div>
+            <div class="rashi-meta">
+              <span class="rashi-pill">🎨 ${tr("शुभ रङ:", "Color:")} ${state.lang === "en" ? col.en : col.ne}</span>
+              <span class="rashi-pill">🔢 ${tr("शुभ अंक:", "Number:")} ${toDigits(luckyNum)}</span>
+            </div>
+          </div>
+          <div style="display:flex;justify-content:flex-end;margin-top:10px;">
+            <button type="button" class="btn btn-primary btn-sm" data-close-modal="rashiModal">${tr("बन्द गर्नुहोस्", "Close")}</button>
+          </div>
+        `;
+        body.querySelectorAll("[data-rashi]").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            try { localStorage.setItem("bh_fav_rashi", btn.getAttribute("data-rashi")); } catch (_) {}
+            renderRashiModal();
+          });
+        });
+        body.querySelector("[data-close-modal='rashiModal']")?.addEventListener("click", () => closeModal("rashiModal"));
+      }
+      document.getElementById("openCalBtn")?.addEventListener("click", () => openCalendarModal(true));
+      document.getElementById("openRashiBtn")?.addEventListener("click", () => openRashiModal());
+      document.getElementById("liveClockText")?.addEventListener("click", () => openCalendarModal(true));
+
       document.getElementById("liveWeatherText")?.addEventListener("click", () => {
         renderWeatherModal();
         openModal("weatherModal");
@@ -4827,7 +5143,7 @@
           if (idx > -1) state.ads[idx] = { ...state.ads[idx], ...adObj, featured: state.ads[idx].featured, sold: state.ads[idx].sold };
         } else {
           state.ads.unshift(adObj);
-          if (!isPlanActive()) state.quota.freeUsed = Math.min(FREE_POST_CAP, state.quota.freeUsed + 1);
+          if (!isPlanActive() && !state.user?.isOwner) state.quota.freeUsed = Math.min(FREE_POST_CAP, state.quota.freeUsed + 1);
         }
         if (window.BH_CLOUD?.saveAd) {
           (async () => {
@@ -5642,6 +5958,7 @@
               passHash: String(u.passHash || ""),
               uid: String(u.uid || fb.auth?.currentUser?.uid || ""),
               isOwner: Boolean(u.isOwner),
+              avatar: (typeof u.avatar === "string" && u.avatar.length < 40000 && /^(data:image\/|https:\/\/)/.test(u.avatar)) ? u.avatar : "",
               referredBy: String(u.referredBy || ""),
               createdAt: u.createdAt || Date.now(),
               updatedAt: Date.now()
