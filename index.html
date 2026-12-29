@@ -4268,6 +4268,10 @@
       }
 
       function renderLogs() {
+        if (!state.user?.isOwner) {
+          document.getElementById("logsView").innerHTML = `<div class="panel"><div class="item-box">${tr("यो पृष्ठ केवल प्रशासक (Admin) को लागि मात्र हो।", "This page is restricted to the Admin account.")}</div></div>`;
+          return;
+        }
         document.getElementById("logsView").innerHTML = `
           <div class="panel">
             <h3 style="font-size:1rem;font-weight:800;margin-bottom:10px;">${tr("गतिविधि लग", "Activity Logs")}</h3>
@@ -4354,9 +4358,9 @@
               <button type="button" class="acc-row" data-go="orders">
                 <div class="acc-row-left"><span class="acc-row-ico">💳</span><div><div style="font-weight:700;font-size:0.88rem;">${tr("अर्डर र बूस्ट प्याकेज", "Orders & Boost Plans")}</div><div style="font-size:0.74rem;color:var(--muted);">${toDigits(state.quota.boosts)} ${tr("बूस्ट बाँकी", "boosts left")}</div></div></div><span>›</span>
               </button>
-              <button type="button" class="acc-row" data-go="logs">
+              ${u?.isOwner ? `<button type="button" class="acc-row" data-go="logs">
                 <div class="acc-row-left"><span class="acc-row-ico">🛡️</span><div><div style="font-weight:700;font-size:0.88rem;">${tr("सुरक्षा लग र रिपोर्ट", "Activity Logs & Reports")}</div><div style="font-size:0.74rem;color:var(--muted);">${toDigits(state.logs.length)} ${tr("गतिविधि", "events")}</div></div></div><span>›</span>
-              </button>
+              </button>` : ""}
               <button type="button" class="acc-row" id="accCalRow">
                 <div class="acc-row-left"><span class="acc-row-ico">📅</span><div><div style="font-weight:700;font-size:0.88rem;">${tr("नेपाली पात्रो (BS / AD)", "Nepali Calendar (BS / AD)")}</div><div style="font-size:0.74rem;color:var(--muted);">${tr("मासिक मिति र बिदा हेर्नुहोस्", "Monthly BS & AD dates")}</div></div></div><span>›</span>
               </button>
@@ -4374,7 +4378,7 @@
               </button>
               ${u?.isOwner ? `
                 <button type="button" class="acc-row" data-go="ownerVault">
-                  <div class="acc-row-left"><span class="acc-row-ico">👑</span><div><div style="font-weight:700;font-size:0.88rem;">${tr("प्रशासक ड्यासबोर्ड", "Owner Dashboard")}</div><div style="font-size:0.74rem;color:var(--muted);">${tr("डेटा, रिपोर्ट र ब्याकअप", "Listings, reports & JSON export")}</div></div></div><span>›</span>
+                  <div class="acc-row-left"><span class="acc-row-ico">👑</span><div><div style="font-weight:700;font-size:0.88rem;">${tr("भुक्तानी स्लिप र प्रयोगकर्ता", "Payment Requests & Users")}</div><div style="font-size:0.74rem;color:var(--muted);">${tr("डेटा, रिपोर्ट र ब्याकअप", "Listings, reports & JSON export")}</div></div></div><span>›</span>
                 </button>
               ` : ""}
             </div>
@@ -4451,7 +4455,7 @@
         el.innerHTML = `
           <div class="panel">
             <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:12px;">
-              <h3 style="font-size:1rem;font-weight:800;">👑 ${tr("प्रशासक ड्यासबोर्ड", "Owner Dashboard")}</h3>
+              <h3 style="font-size:1rem;font-weight:800;">👑 ${tr("भुक्तानी स्लिप र प्रयोगकर्ता", "Payment Requests & Users")}</h3>
               <button type="button" class="btn btn-primary btn-sm" id="exportJsonBtn">⬇ JSON Backup</button>
             </div>
             <div class="bh-stat-strip" style="grid-template-columns:repeat(auto-fit,minmax(140px,1fr));margin-bottom:12px;">
@@ -4461,7 +4465,10 @@
               <div class="item-box" style="margin:0;"><div class="bh-stat-lbl">${tr("कुल प्रयोगकर्ता", "Total Users")}</div><div class="bh-stat-val">${toDigits(state.accounts.length)}</div></div>
             </div>
             <div style="margin-bottom:12px;">
-              <h4 style="font-size:0.9rem;font-weight:800;margin-bottom:8px;">💳 ${tr("भुक्तानी अनुरोधहरू (स्वीकार / अस्वीकार)", "Payment Requests (Accept / Reject)")}</h4>
+              <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:8px;">
+                <h4 style="font-size:0.9rem;font-weight:800;margin:0;">💳 ${tr("भुक्तानी स्लिप अनुरोधहरू (स्क्रिनसट जाँच)", "Payment Slip Requests (Screenshot Review)")}</h4>
+                <button type="button" class="btn btn-success btn-sm" id="approveCleanAllBtn">✓ ${tr("सबै सही स्लिप सक्रिय गर्नुहोस्", "Approve All Verified Slips")}</button>
+              </div>
               ${state.orders.length ? state.orders.map((o, idx) => `
                 <div class="item-box" style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:8px;">
                   <div>
@@ -4533,6 +4540,38 @@
           a.click();
           URL.revokeObjectURL(url);
           toast(tr("ब्याकअप डाउनलोड भयो।", "Backup exported."));
+        });
+        document.getElementById("approveCleanAllBtn")?.addEventListener("click", () => {
+          const seenHashes = new Map();
+          state.orders.forEach((o) => {
+            if (o.proofHash) seenHashes.set(o.proofHash, (seenHashes.get(o.proofHash) || 0) + 1);
+          });
+          let approvedCount = 0;
+          let skippedCount = 0;
+          state.orders.forEach((o) => {
+            if (o.status !== "Pending") return;
+            const hasProof = Boolean(o.proof && /^(data:image\/|https:\/\/)/.test(o.proof));
+            const isDup = Boolean(o.proofHash && (seenHashes.get(o.proofHash) || 0) > 1);
+            const looksClean = hasProof && !isDup && (!o.risk || String(o.risk).includes("Unique"));
+            if (looksClean) {
+              o.status = "Approved";
+              o.updatedAt = Date.now();
+              if (window.BH_CLOUD?.updateOrderStatus) window.BH_CLOUD.updateOrderStatus(o.id, "Approved").catch(() => {});
+              addLog("Admin", `Auto-approved clean slip ${o.plan} (${o.txn || "-"})`);
+              approvedCount++;
+            } else {
+              skippedCount++;
+            }
+          });
+          if (approvedCount > 0) {
+            persist();
+            applyStaticText();
+            renderStatStrip();
+            renderOwnerVault();
+            toast(tr(`✓ ${toDigits(approvedCount)} सही अर्डर सक्रिय गरियो (${toDigits(skippedCount)} शंकास्पद स्किप)।`, `✓ Approved ${approvedCount} verified order(s) (${skippedCount} skipped for review).`));
+          } else {
+            toast(tr("सक्रिय गर्न मिल्ने सही पेन्डिङ स्लिप भेटिएन।", "No clean pending slips found to approve."));
+          }
         });
         el.querySelectorAll("[data-acc-ord]").forEach((btn) => {
           btn.addEventListener("click", () => {
