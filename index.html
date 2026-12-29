@@ -6,6 +6,9 @@
   <title>BazaarHub Nepal — Buy, Sell &amp; Connect</title>
   <meta name="description" content="BazaarHub Nepal — Buy, sell, rent properties, find jobs, and connect across Nepal." />
   <meta name="theme-color" content="#0b4f9c" />
+  <meta name="referrer" content="strict-origin-when-cross-origin" />
+  <meta http-equiv="X-Content-Type-Options" content="nosniff" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self' https: data: blob:; script-src 'self' 'unsafe-inline' https://www.gstatic.com https://apis.google.com https://*.firebaseapp.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com data:; img-src 'self' https: data: blob:; connect-src 'self' https://api.open-meteo.com https://*.googleapis.com https://*.gstatic.com https://*.firebaseio.com https://*.firebaseapp.com https://bijayadhikari010.github.io wss://*.firebaseio.com; frame-src 'self' https://*.firebaseapp.com https://accounts.google.com; object-src 'none'; base-uri 'self'; form-action 'self';" />
   <meta property="og:type" content="website" />
   <meta property="og:site_name" content="BazaarHub Nepal" />
   <meta property="og:title" content="BazaarHub Nepal — Buy, Sell &amp; Connect" />
@@ -2236,6 +2239,7 @@
           <button type="button" class="bh-footer-link" data-nav="myAds" id="fLinkAds">मेरा पोस्ट</button>
           <button type="button" class="bh-footer-link" data-nav="economy" id="fLinkEco">रिवार्ड र निमन्त्रणा</button>
           <button type="button" class="bh-footer-link" data-nav="help" id="fLinkHelp">सहायता केन्द्र</button>
+          <button type="button" class="bh-footer-link" id="fLinkPrivacy">गोपनीयता नीति</button>
         </div>
       </div>
       <div>
@@ -2505,6 +2509,26 @@
       <div id="rashiModalBody"></div>
     </div>
   </div>
+  <div class="modal-backdrop" id="privacyModal" role="dialog" aria-modal="true" aria-labelledby="privacyModalTitle">
+    <div class="modal-box" style="max-width:460px;">
+      <div class="modal-head">
+        <h3 class="modal-title" id="privacyModalTitle">🔒 गोपनीयता नीति (Privacy Policy)</h3>
+        <button type="button" class="modal-close" data-close-modal="privacyModal" aria-label="Close">×</button>
+      </div>
+      <div id="privacyModalBody"></div>
+    </div>
+  </div>
+
+  <div class="modal-backdrop" id="deleteAccModal" role="dialog" aria-modal="true" aria-labelledby="deleteAccModalTitle">
+    <div class="modal-box" style="max-width:420px;">
+      <div class="modal-head">
+        <h3 class="modal-title" id="deleteAccModalTitle">⚠️ खाता हटाउनुहोस्</h3>
+        <button type="button" class="modal-close" data-close-modal="deleteAccModal" aria-label="Close">×</button>
+      </div>
+      <div id="deleteAccModalBody"></div>
+    </div>
+  </div>
+
 
 
   <script>
@@ -3385,6 +3409,44 @@
         document.getElementById("subpageBackBtn").textContent = tr("← गृहपृष्ठ", "← Home");
         const instBtn = document.getElementById("installAppBtn");
         if (instBtn) instBtn.textContent = tr("⬇ एप", "⬇ Install");
+        const calBtn = document.getElementById("openCalBtn");
+        if (calBtn) {
+          calBtn.textContent = tr("📅 पात्रो", "📅 Calendar");
+          calBtn.title = tr("नेपाली पात्रो", "Nepali Calendar");
+        }
+        const rashiBtn = document.getElementById("openRashiBtn");
+        if (rashiBtn) {
+          rashiBtn.textContent = tr("🔮 राशिफल", "🔮 Rashifal");
+          rashiBtn.title = tr("आजको राशिफल", "Daily Rashifal");
+        }
+        const wxChipEl = document.getElementById("liveWeatherText");
+        if (wxChipEl) wxChipEl.title = tr("पूरा मौसम विवरण हेर्नुहोस्", "View full climate details");
+        const saveS = document.getElementById("saveSearchBtn");
+        if (saveS) saveS.textContent = tr("🔖 सेभ खोज", "🔖 Save Search");
+        const recH = document.getElementById("recentAdsHeading");
+        if (recH) recH.textContent = tr("भर्खरै हेर्नुभएका", "Recently Viewed");
+        const clrR = document.getElementById("clearRecentBtn");
+        if (clrR) clrR.textContent = tr("हटाउनुहोस्", "Clear");
+        const locFirst = document.querySelector('#locationSelect option[value="All Nepal"]');
+        if (locFirst) locFirst.textContent = tr("पूरा नेपाल", "All Nepal");
+        const fPriv = document.getElementById("fLinkPrivacy");
+        if (fPriv) fPriv.textContent = tr("गोपनीयता नीति", "Privacy Policy");
+        const wiT = document.getElementById("webInstallTitle");
+        if (wiT) wiT.textContent = tr("📲 BazaarHub सुरक्षित एप इन्स्टल गर्नुहोस्", "📲 Install BazaarHub App");
+        const wiS = document.getElementById("webInstallSub");
+        if (wiS) wiS.textContent = tr("अहिले वेबसाइट मोडमा हुनुहुन्छ। एप इन्स्टल गरेपछि फोनमा सिधै App Mode मा खुल्छ।", "You are in Website Mode. Install the app to launch directly in App Mode.");
+        const biB = document.getElementById("bannerInstallBtn");
+        if (biB) biB.textContent = tr("⬇ एप इन्स्टल", "⬇ Install App");
+        const cfMap = { ALL: tr("सबै", "All"), BUYING: tr("पठाइएका", "Sent"), SELLING: tr("प्राप्त", "Received") };
+        document.querySelectorAll("[data-cfilter]").forEach((b) => {
+          const k = b.getAttribute("data-cfilter");
+          if (cfMap[k]) b.textContent = cfMap[k];
+        });
+        const mtMap = { MINE: tr("मेरा पोस्ट", "My Posts"), BOOSTED: tr("बूस्ट गरिएका", "Boosted"), SAVED: tr("मनपर्ने", "Saved") };
+        document.querySelectorAll("[data-mtab]").forEach((b) => {
+          const k = b.getAttribute("data-mtab");
+          if (mtMap[k]) b.textContent = mtMap[k];
+        });
         const heroBadge = document.querySelector(".bh-hero-badge");
         if (heroBadge) heroBadge.textContent = tr("✦ नेपालको स्थानीय बजार", "✦ Nepal's Local Marketplace");
         const sortSel = document.getElementById("sortSelect");
@@ -3821,8 +3883,8 @@
                   <a class="btn btn-secondary" href="tel:${esc(ad.phone || SUPPORT_PHONE)}">📞 ${tr("कल", "Call")}</a>
                 </div>
                 <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:10px;">
-                  <a class="btn btn-wa" href="${waUrl}" target="_blank" rel="noopener">WhatsApp</a>
-                  <a class="btn btn-secondary" href="${mapUrl}" target="_blank" rel="noopener">🗺️ ${tr("नक्सा", "Map")}</a>
+                  <a class="btn btn-wa" href="${esc(waUrl)}" target="_blank" rel="noopener noreferrer">WhatsApp</a>
+                  <a class="btn btn-secondary" href="${esc(mapUrl)}" target="_blank" rel="noopener noreferrer">🗺️ ${tr("नक्सा", "Map")}</a>
                 </div>
                 <div style="display:flex;gap:8px;">
                   <button type="button" class="btn btn-secondary btn-sm" style="flex:1;" id="detailSaveBtn">${isSaved ? "♥ " + tr("बचत गरियो", "Saved") : "♡ " + tr("मनपर्ने", "Save")}</button>
@@ -4252,6 +4314,12 @@
               <button type="button" class="acc-row" id="accRashiRow">
                 <div class="acc-row-left"><span class="acc-row-ico">🔮</span><div><div style="font-weight:700;font-size:0.88rem;">${tr("आजको राशिफल", "Daily Rashifal")}</div><div style="font-size:0.74rem;color:var(--muted);">${tr("१२ राशिको दैनिक फल", "12 zodiac predictions")}</div></div></div><span>›</span>
               </button>
+              <button type="button" class="acc-row" id="accPrivacyRow">
+                <div class="acc-row-left"><span class="acc-row-ico">🔒</span><div><div style="font-weight:700;font-size:0.88rem;">${tr("गोपनीयता नीति र सुरक्षा", "Privacy Policy & Safety")}</div><div style="font-size:0.74rem;color:var(--muted);">${tr("तपाईंको डेटा र सुरक्षा नियम", "How your data is protected")}</div></div></div><span>›</span>
+              </button>
+              ${u ? `<button type="button" class="acc-row" id="accDeleteRow">
+                <div class="acc-row-left"><span class="acc-row-ico">🗑️</span><div><div style="font-weight:700;font-size:0.88rem;color:#dc2626;">${tr("खाता हटाउनुहोस्", "Delete Account")}</div><div style="font-size:0.74rem;color:var(--muted);">${tr("आफ्नो खाता र स्थानीय डेटा मेटाउनुहोस्", "Remove account & local data")}</div></div></div><span>›</span>
+              </button>` : ""}
               <button type="button" class="acc-row" data-go="help">
                 <div class="acc-row-left"><span class="acc-row-ico">🎧</span><div><div style="font-weight:700;font-size:0.88rem;">${tr("सहायता केन्द्र", "Help & Support")}</div><div style="font-size:0.74rem;color:var(--muted);">${SUPPORT_PHONE}</div></div></div><span>›</span>
               </button>
@@ -4277,6 +4345,8 @@
         });
         document.getElementById("accCalRow")?.addEventListener("click", () => { openCalendarModal(); });
         document.getElementById("accRashiRow")?.addEventListener("click", () => { openRashiModal(); });
+        document.getElementById("accPrivacyRow")?.addEventListener("click", () => openPrivacyModal());
+        document.getElementById("accDeleteRow")?.addEventListener("click", () => openDeleteAccModal());
         document.getElementById("accAvatarBtn")?.addEventListener("click", () => {
           if (!state.user) { openModal("authModal"); return; }
           document.getElementById("avatarFileInput")?.click();
@@ -4755,6 +4825,54 @@
       }
       document.getElementById("openCalBtn")?.addEventListener("click", () => openCalendarModal(true));
       document.getElementById("openRashiBtn")?.addEventListener("click", () => openRashiModal());
+
+      function openPrivacyModal() {
+        const body = document.getElementById("privacyModalBody");
+        if (!body) return;
+        document.getElementById("privacyModalTitle").textContent = `🔒 ${tr("गोपनीयता नीति", "Privacy Policy")}`;
+        body.innerHTML = `
+          <div style="font-size:0.82rem;line-height:1.58;display:flex;flex-direction:column;gap:8px;">
+            <p style="margin:0;"><strong>${tr("हामीले लिने जानकारी:", "Data We Collect:")}</strong> ${tr("तपाईंले Google साइन-इन गर्दा नाम, इमेल र प्रोफाइल फोटो, साथै तपाईंले राख्नुभएको विज्ञापन, फोटो, च्याट सन्देश, र बूस्ट अर्डर विवरण।", "When you sign in with Google, we store your name, email, and profile photo, plus ads, compressed photos, chats, and boost orders you submit.")}</p>
+            <p style="margin:0;"><strong>${tr("सुरक्षा:", "Security:")}</strong> ${tr("सबै डेटा सुरक्षित HTTPS र Firebase Security Rules मार्फत सुरक्षित राखिन्छ। हामी कहिल्यै तपाईंको पासवर्ड माग्दैनौं वा तेस्रो पक्षलाई बेच्दैनौं।", "All data is transmitted over HTTPS and protected by Firebase Security Rules. We never ask for your password or sell your personal data.")}</p>
+            <p style="margin:0;"><strong>${tr("डेटा हटाउने अधिकार:", "Data Deletion:")}</strong> ${tr("तपाईंले Account भित्रको 'खाता हटाउनुहोस्' बटनबाट वा इमेल गरेर आफ्नो खाता र डेटा हटाउन अनुरोध गर्न सक्नुहुन्छ।", "You can delete your account and local data anytime from Account → Delete Account, or request full cloud removal by email.")}</p>
+            <p style="margin:0;"><strong>${tr("सम्पर्क:", "Contact:")}</strong> bijayadhikari010@gmail.com</p>
+          </div>
+          <div style="display:flex;justify-content:flex-end;margin-top:12px;">
+            <button type="button" class="btn btn-primary btn-sm" data-close-modal="privacyModal">${tr("बन्द गर्नुहोस्", "Close")}</button>
+          </div>
+        `;
+        body.querySelector("[data-close-modal='privacyModal']")?.addEventListener("click", () => closeModal("privacyModal"));
+        openModal("privacyModal");
+      }
+
+      function openDeleteAccModal() {
+        const body = document.getElementById("deleteAccModalBody");
+        if (!body || !state.user) return;
+        document.getElementById("deleteAccModalTitle").textContent = `⚠️ ${tr("खाता हटाउनुहोस्", "Delete Account")}`;
+        body.innerHTML = `
+          <div style="font-size:0.84rem;line-height:1.5;margin-bottom:12px;">
+            ${tr("के तपाईं निश्चित हुनुहुन्छ? यसले तपाईंको खाता लगआउट गरी यो डिभाइसमा सेभ भएको स्थानीय खाता डेटा हटाउँछ। क्लाउड डेटा पूर्ण रूपमा हटाउन इमेल: bijayadhikari010@gmail.com मा पठाउन सक्नुहुन्छ।", "Are you sure? This will sign you out and remove your local account data from this device. For full cloud record deletion, email bijayadhikari010@gmail.com.")}
+          </div>
+          <div style="display:flex;gap:8px;justify-content:flex-end;">
+            <button type="button" class="btn btn-secondary btn-sm" data-close-modal="deleteAccModal">${tr("रद्द गर्नुहोस्", "Cancel")}</button>
+            <button type="button" class="btn btn-danger btn-sm" id="confirmDeleteAccBtn">${tr("हो, खाता हटाउनुहोस्", "Yes, Delete")}</button>
+          </div>
+        `;
+        body.querySelector("[data-close-modal='deleteAccModal']")?.addEventListener("click", () => closeModal("deleteAccModal"));
+        document.getElementById("confirmDeleteAccBtn")?.addEventListener("click", () => {
+          const uid = state.user?.id;
+          state.accounts = state.accounts.filter((a) => String(a.id) !== String(uid));
+          state.user = null;
+          persist();
+          closeModal("deleteAccModal");
+          applyStaticText();
+          setView("home");
+          toast(tr("खाता सफलतापूर्वक हटाइयो।", "Account removed from this device."));
+        });
+        openModal("deleteAccModal");
+      }
+      document.getElementById("fLinkPrivacy")?.addEventListener("click", () => openPrivacyModal());
+      
       document.getElementById("liveClockText")?.addEventListener("click", () => openCalendarModal(true));
 
       document.getElementById("liveWeatherText")?.addEventListener("click", () => {
