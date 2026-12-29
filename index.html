@@ -1644,6 +1644,45 @@
       gap: 12px;
       margin-bottom: 12px;
     }
+    .wx-hero.wx-night {
+      background: linear-gradient(135deg, #0f172a 0%, #1e3a5f 60%, #312e81 100%) !important;
+      color: #f8fafc !important;
+    }
+    .wx-sec-title {
+      font-size: 0.72rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--muted);
+      margin: 12px 0 6px;
+    }
+    .wx-strip {
+      display: flex;
+      gap: 6px;
+      overflow-x: auto;
+      padding-bottom: 4px;
+      -webkit-overflow-scrolling: touch;
+      scrollbar-width: none;
+    }
+    .wx-strip::-webkit-scrollbar { display: none; }
+    .wx-hr-item, .wx-day-item {
+      flex: 0 0 auto;
+      min-width: 56px;
+      background: var(--surface-soft, #f1f5f9);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 8px 6px;
+      text-align: center;
+      font-size: 0.72rem;
+      line-height: 1.3;
+    }
+    .wx-hr-item.now, .wx-day-item.today {
+      border-color: var(--brand, #0b4f9c);
+      background: rgba(11, 79, 156, 0.08);
+      font-weight: 700;
+    }
+    .wx-ic-sm { font-size: 1.25rem; margin: 3px 0; line-height: 1; }
+    .wx-rain-pct { font-size: 0.65rem; font-weight: 700; color: #0284c7; min-height: 12px; }
     .wx-grid {
       display: grid;
       grid-template-columns: repeat(2, 1fr);
@@ -2953,20 +2992,24 @@
         }
         const w = document.getElementById("liveWeatherText");
         if (w) {
-          const info = describeWeather(state.userCoords.code);
+          const hrChip = new Date().getHours();
+          const isDayChip = state.userCoords.isDay !== undefined ? Boolean(state.userCoords.isDay) : (hrChip >= 6 && hrChip < 18);
+          const info = describeWeather(state.userCoords.code, isDayChip);
           const cond = state.lang === "en" ? info.en : info.ne;
           w.textContent = `${info.icon} ${state.userCoords.label} • ${toDigits(state.userCoords.temp)}°C ${cond} ▾`;
         }
       }
 
-      function describeWeather(code) {
+      function describeWeather(code, isDay = true) {
         const c = Number(code || 0);
-        if (c === 0) return { icon: "☀️", ne: "सफा घाम", en: "Clear Sky" };
-        if (c <= 2) return { icon: "⛅", ne: "आंशिक बादल", en: "Partly Cloudy" };
+        const day = isDay !== false && Number(isDay) !== 0;
+        if (c === 0) return { icon: day ? "☀️" : "🌙", ne: day ? "सफा घाम" : "सफा रात", en: day ? "Clear Sky" : "Clear Night" };
+        if (c <= 2) return { icon: day ? "⛅" : "☁️", ne: "आंशिक बादल", en: "Partly Cloudy" };
         if (c === 3) return { icon: "☁️", ne: "पूर्ण बादल", en: "Overcast" };
         if (c === 45 || c === 48) return { icon: "🌫️", ne: "हुस्सु / कुहिरो", en: "Foggy" };
-        if (c >= 51 && c <= 57) return { icon: "🌦️", ne: "हल्का सिमसिमे वर्षा", en: "Drizzle" };
-        if (c >= 61 && c <= 65) return { icon: "🌧️", ne: "वर्षा", en: "Rain" };
+        if (c >= 51 && c <= 57) return { icon: "🌧️", ne: "हल्का सिमसिमे वर्षा", en: "Light Drizzle" };
+        if (c === 61) return { icon: "🌧️", ne: "हल्का वर्षा", en: "Light Rain" };
+        if (c >= 62 && c <= 65) return { icon: "🌧️", ne: "वर्षा", en: "Rain" };
         if (c >= 66 && c <= 67) return { icon: "🌨️", ne: "चिसो वर्षा", en: "Freezing Rain" };
         if (c >= 71 && c <= 77) return { icon: "❄️", ne: "हिउँ पर्ने", en: "Snowfall" };
         if (c >= 80 && c <= 82) return { icon: "🌦️", ne: "झरी / वर्षा", en: "Rain Showers" };
@@ -2979,7 +3022,9 @@
         const body = document.getElementById("weatherModalBody");
         if (!body) return;
         const wc = state.userCoords;
-        const info = describeWeather(wc.code);
+        const hrNow = new Date().getHours();
+        const isDayNow = wc.isDay !== undefined ? Boolean(wc.isDay) : (hrNow >= 6 && hrNow < 18);
+        const info = describeWeather(wc.code, isDayNow);
         const condText = state.lang === "en" ? info.en : info.ne;
         const placeName = wc.label || state.district || "Kaski";
         const tip = wc.temp <= 8
@@ -2994,7 +3039,7 @@
         };
         document.getElementById("weatherModalTitle").textContent = `${info.icon} ${placeName} — ${tr("मौसम विवरण", "Climate Details")}`;
         body.innerHTML = `
-          <div class="wx-hero">
+          <div class="wx-hero ${isDayNow ? "" : "wx-night"}">
             <div>
               <div style="font-size:0.75rem;opacity:0.9;font-weight:700;">📍 ${esc(placeName)} • ${tr("प्रत्यक्ष", "Live")}</div>
               <div style="font-size:2rem;font-weight:800;line-height:1.1;margin:4px 0;">${toDigits(wc.temp ?? 14)}°C</div>
@@ -3012,8 +3057,40 @@
             <div class="wx-card"><div class="wx-lbl">${tr("वर्षा सम्भावना", "Rain Chance")}</div><div class="wx-val">${toDigits(wc.rainProb ?? 0)}% (${toDigits(wc.rain ?? 0)} mm)</div></div>
             <div class="wx-card"><div class="wx-lbl">${tr("सूर्योदय (Sunrise)", "Sunrise")}</div><div class="wx-val">🌅 ${fmtClock(wc.sunrise)}</div></div>
             <div class="wx-card"><div class="wx-lbl">${tr("सूर्यास्त (Sunset)", "Sunset")}</div><div class="wx-val">🌇 ${fmtClock(wc.sunset)}</div></div>
-            <div class="wx-card" style="grid-column:1 / -1;"><div class="wx-lbl">${tr("वायुमण्डलीय चाप (Pressure)", "Pressure")}</div><div class="wx-val">${toDigits(wc.pressure ?? "-")} hPa</div></div>
+            <div class="wx-card"><div class="wx-lbl">${tr("वायुमण्डलीय चाप (Pressure)", "Pressure")}</div><div class="wx-val">${toDigits(wc.pressure ?? "-")} hPa</div></div>
+            <div class="wx-card"><div class="wx-lbl">${tr("UV / दृश्यता (Visibility)", "UV / Visibility")}</div><div class="wx-val">UV ${toDigits(wc.uvMax ?? "-")} • ${wc.visibilityKm != null ? toDigits(wc.visibilityKm) + " km" : "-"}</div></div>
           </div>
+          ${Array.isArray(wc.hourly) && wc.hourly.length ? `
+          <div class="wx-sec-title">🕒 ${tr("आगामी घण्टाको मौसम (Hourly)", "Hourly Forecast")}</div>
+          <div class="wx-strip">
+            ${wc.hourly.map((h, idx) => {
+              const hi = describeWeather(h.code, h.isDay);
+              const label = idx === 0 ? tr("अहिले", "Now") : toDigits(String(h.time || "").split("T")[1]?.slice(0, 5) || "");
+              return `<div class="wx-hr-item ${idx === 0 ? "now" : ""}">
+                <div style="font-weight:700;">${toDigits(h.temp)}°</div>
+                <div class="wx-ic-sm">${hi.icon}</div>
+                <div class="wx-rain-pct">${h.prob >= 15 ? toDigits(h.prob) + "%" : ""}</div>
+                <div style="color:var(--muted);">${label}</div>
+              </div>`;
+            }).join("")}
+          </div>` : ""}
+          ${Array.isArray(wc.daily) && wc.daily.length ? `
+          <div class="wx-sec-title">📅 ${tr("७ दिनको पूर्वानुमान (7-Day Forecast)", "7-Day Forecast")}</div>
+          <div class="wx-strip">
+            ${wc.daily.map((d, idx) => {
+              const di = describeWeather(d.code, true);
+              const dt = new Date(d.date + "T12:00:00");
+              const dayNamesEn = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
+              const dayNamesNe = ["आइत", "सोम", "मंगल", "बुध", "बिहि", "शुक्र", "शनि"];
+              const dLbl = idx === 0 ? tr("आज", "Today") : (state.lang === "en" ? dayNamesEn[dt.getDay()] : dayNamesNe[dt.getDay()]);
+              return `<div class="wx-day-item ${idx === 0 ? "today" : ""}">
+                <div style="font-weight:700;">${dLbl}</div>
+                <div class="wx-ic-sm">${di.icon}</div>
+                <div style="font-weight:700;">${toDigits(d.max)}° <span style="color:var(--muted);font-weight:500;">${toDigits(d.min)}°</span></div>
+                <div class="wx-rain-pct">${d.prob >= 15 ? "💧" + toDigits(d.prob) + "%" : ""}</div>
+              </div>`;
+            }).join("")}
+          </div>` : ""}
           <div class="item-box" style="margin-top:10px;margin-bottom:10px;font-size:0.78rem;">
             💡 <strong>${tr("मौसम सुझाव:", "Weather Tip:")}</strong> ${tip}
           </div>
@@ -3032,7 +3109,7 @@
 
       async function fetchWeather(lat, lng) {
         try {
-          const url = `https://api.open-meteo.com/v1/forecast?latitude=${lat}&longitude=${lng}&current=temperature_2m,relative_humidity_2m,apparent_temperature,precipitation,weather_code,pressure_msl,wind_speed_10m&daily=temperature_2m_max,temperature_2m_min,sunrise,sunset,precipitation_probability_max&timezone=Asia%2FKathmandu`;
+          const url = `https://api.open-meteo.com/v1/forecast?latitude=${lat}&longitude=${lng}&current=temperature_2m,relative_humidity_2m,apparent_temperature,precipitation,weather_code,pressure_msl,wind_speed_10m,is_day,visibility&hourly=temperature_2m,precipitation_probability,weather_code,is_day&daily=weather_code,temperature_2m_max,temperature_2m_min,sunrise,sunset,precipitation_probability_max,uv_index_max&forecast_days=7&timezone=Asia%2FKathmandu`;
           const res = await fetch(url);
           if (!res.ok) return;
           const data = await res.json();
@@ -3044,6 +3121,20 @@
             state.userCoords.rain = Number(data.current.precipitation ?? 0);
             state.userCoords.pressure = Math.round(data.current.pressure_msl ?? 1013);
             state.userCoords.code = Number(data.current.weather_code || 0);
+            state.userCoords.isDay = Number(data.current.is_day ?? 1) === 1;
+            state.userCoords.visibilityKm = data.current.visibility != null ? Number((data.current.visibility / 1000).toFixed(1)) : null;
+          }
+          if (data.hourly && Array.isArray(data.hourly.time)) {
+            const nowStr = (data.current?.time || "").slice(0, 13);
+            let startIdx = data.hourly.time.findIndex((t) => String(t).slice(0, 13) >= nowStr);
+            if (startIdx < 0) startIdx = 0;
+            state.userCoords.hourly = data.hourly.time.slice(startIdx, startIdx + 12).map((t, i) => ({
+              time: t,
+              temp: Math.round(data.hourly.temperature_2m?.[startIdx + i] ?? 0),
+              prob: Math.round(data.hourly.precipitation_probability?.[startIdx + i] ?? 0),
+              code: Number(data.hourly.weather_code?.[startIdx + i] ?? 0),
+              isDay: Number(data.hourly.is_day?.[startIdx + i] ?? 1) === 1
+            }));
           }
           if (data.daily) {
             if (Array.isArray(data.daily.temperature_2m_max)) state.userCoords.maxTemp = Math.round(data.daily.temperature_2m_max[0]);
@@ -3051,6 +3142,16 @@
             if (Array.isArray(data.daily.precipitation_probability_max)) state.userCoords.rainProb = Math.round(data.daily.precipitation_probability_max[0] ?? 0);
             if (Array.isArray(data.daily.sunrise)) state.userCoords.sunrise = data.daily.sunrise[0];
             if (Array.isArray(data.daily.sunset)) state.userCoords.sunset = data.daily.sunset[0];
+            if (Array.isArray(data.daily.uv_index_max)) state.userCoords.uvMax = Math.round(data.daily.uv_index_max[0] ?? 0);
+            if (Array.isArray(data.daily.time)) {
+              state.userCoords.daily = data.daily.time.slice(0, 7).map((d, i) => ({
+                date: d,
+                code: Number(data.daily.weather_code?.[i] ?? 0),
+                max: Math.round(data.daily.temperature_2m_max?.[i] ?? 0),
+                min: Math.round(data.daily.temperature_2m_min?.[i] ?? 0),
+                prob: Math.round(data.daily.precipitation_probability_max?.[i] ?? 0)
+              }));
+            }
           }
           updateClock();
           persist();
@@ -5490,7 +5591,7 @@
       <img src="icon-192.png" alt="BazaarHub Nepal" style="width:72px;height:72px;border-radius:18px;box-shadow:0 6px 18px rgba(11,79,156,0.18);margin:2px auto 12px;display:block;" />
       <h3 id="installGuideTitle" style="margin:0 0 6px;font-size:1.15rem;">BazaarHub App Install</h3>
       <p id="installGuideSub" style="margin:0 0 14px;font-size:0.86rem;color:var(--muted);line-height:1.45;"></p>
-      <div id="installGuideSteps" style="text-align:left;background:var(--surface-2, #f1f5f9);border-radius:12px;padding:12px 14px;font-size:0.88rem;line-height:1.65;margin-bottom:14px;"></div>
+      <div id="installGuideSteps" style="text-align:left;background:var(--surface-soft, #f1f5f9);border-radius:12px;padding:12px 14px;font-size:0.88rem;line-height:1.65;margin-bottom:14px;"></div>
       <button type="button" class="btn btn-primary" id="installModalActionBtn" style="width:100%;justify-content:center;padding:12px;font-size:0.96rem;background:#16a34a;border-color:#15803d;color:#fff;margin-bottom:8px;">↓ Install App (No Warning)</button>
       <a href="./BazaarHub.apk" download="BazaarHub.apk" id="installApkBtn" style="display:none;width:100%;text-align:center;font-size:0.8rem;color:var(--muted);text-decoration:underline;margin:4px 0 6px;">Or download BazaarHub.apk (2.8 MB)</a>
       <button type="button" class="btn btn-secondary" data-close-modal="installGuideModal" style="width:100%;justify-content:center;margin-top:8px;">OK</button>
